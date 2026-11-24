@@ -131,9 +131,10 @@ export default function Header() {
 
                     {/* --- DROITE (Desktop uniquement) --- */}
                     <div className="hidden lg:flex flex-1 h-full items-center justify-end border-l border-[var(--header-border,rgba(0,210,255,0.25))]">
-                        <HeaderLink to="/dem-pro" label="DEM PRO" hoverLabel="Pour les pro" className="flex-[1.15] min-w-[145px] xl:min-w-[165px]" />
-                        <HeaderLink to="/chef-de-flotte" label="Chef de Flotte" hoverLabel="gestionnaires de flotte" className="flex-[1.05] min-w-[135px] xl:min-w-[155px]" />
-                        <HeaderLink to="/contact" label="Contact" className="flex-[0.9] min-w-[110px] xl:min-w-[130px] px-5 xl:px-7" />
+                        <HeaderLink to="/commander" label="Commander" hoverLabel="Une course" className="flex-[1.05] min-w-[125px] xl:min-w-[145px] bg-cyan/10 text-cyan" />
+                        <HeaderLink to="/dem-pro" label="DEM PRO" hoverLabel="Pour les pro" className="flex-[1.05] min-w-[125px] xl:min-w-[145px]" />
+                        <HeaderLink to="/chef-de-flotte" label="Chef de Flotte" hoverLabel="gestionnaires de flotte" className="flex-[1.05] min-w-[130px] xl:min-w-[150px]" />
+                        <HeaderLink to="/contact" label="Contact" className="flex-[0.85] min-w-[100px] xl:min-w-[120px] px-4 xl:px-6" />
                     </div>
 
                     {/* Mobile: Sharp Brutalist Hamburger Button */}
@@ -167,6 +168,7 @@ export default function Header() {
                 socialItems={socialsData}
                 items={[
                     { label: 'Accueil', ariaLabel: 'Accueil', link: '/' },
+                    { label: 'Commander une course', ariaLabel: 'Commander une course', link: '/commander' },
                     { label: 'Notre Histoire', ariaLabel: 'Notre Histoire', link: '/notre-histoire' },
                     { label: 'Nos Services', ariaLabel: 'Nos Services', link: '/services' },
                     { label: 'Actualités', ariaLabel: 'Actualités', link: '/actualites' },

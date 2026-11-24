@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowUpRight, QrCode } from 'lucide-react';
 import SectionHeading from '../atoms/SectionHeading.jsx';
 
@@ -77,6 +78,15 @@ export default function HeroHomePage({
                             />
 
                         </div>
+
+                        {/* Bouton direct : Commander une course en ligne */}
+                        <Link
+                            to="/commander"
+                            className="group flex items-center justify-between gap-3 px-5 py-4 bg-cyan text-[#021520] hover:bg-white transition-all duration-300 border border-cyan cursor-pointer font-['DM_Sans',sans-serif] font-black text-sm uppercase tracking-wider"
+                        >
+                            <span>Commander une course en ligne</span>
+                            <ArrowUpRight size={18} className="text-[#021520] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                        </Link>
 
                         {/* Dual Store Download Buttons (Sharp & Responsive) */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

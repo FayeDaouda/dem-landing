@@ -19,6 +19,7 @@ import Privacy from './Privacy.jsx'
 import Terms from './Terms.jsx'
 import DeleteAccount from './DeleteAccount.jsx'
 import OrderRequest from './OrderRequest.jsx'
+import CommanderCourse from './pages/CommanderCourse.jsx'
 import NotFound from './pages/NotFound.jsx'
 
 createRoot(document.getElementById('root')).render(
@@ -49,6 +50,8 @@ createRoot(document.getElementById('root')).render(
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/delete-account" element={<DeleteAccount />} />
+          <Route path="/commander" element={<CommanderCourse />} />
+          <Route path="/commander-course" element={<CommanderCourse />} />
           <Route path="/commander/:merchantId" element={<OrderRequest />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
