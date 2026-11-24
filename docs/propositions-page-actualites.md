@@ -86,8 +86,6 @@ Cochez les articles à retenir pour publication dans `actualitesData.js` :
   - Gain de temps à chaque commande de course (et prêt pour commander en 2 clics sur le futur DEM Market).
 - [ ] **Partager le lien de suivi GPS au destinataire**
   - Envoyer le lien de suivi en un clic à la personne qui attend le colis pour qu'elle voie l'arrivée du coursier en direct et limiter les appels.
-- [ ] **Demander l'aide d'Adja (l'assistante IA sur WhatsApp) 7j/7**
-  - Poser une question sur une course, un tarif ou un besoin urgent avec relais humain disponible à tout moment.
 
 ### Pour les Coursiers
 
@@ -118,7 +116,6 @@ Cochez les articles à retenir pour publication dans `actualitesData.js` :
 - [ ] **Commande de course directe depuis le site web** : nouveau parcours en ligne avec carte Google Maps, estimation tarifaire en direct et suivi GPS partageable.
 - [ ] **DEM Pro : 3 formules (Starter, Business, Premium) à 0 % de commission** : catalogue produits, lien de commande partageable, wallet intégré, factures automatiques et CRM.
 - [ ] **Livraisons programmées & Tournées groupées** : planification à l'avance ou envoi de plusieurs colis en une seule tournée optimisée.
-- [ ] **Adja, l'assistante IA sur WhatsApp** : support instantané entraîné sur la toponymie dakaroise, avec relais humain.
 - [ ] **Espace Chef de Flotte & formules dédiées** : gestion de flotte en temps réel avec formules 10 jours et 1 mois.
 - [ ] **Phase 1 DEM Pro** *(à basculer en `DISPONIBLE` dès mise en ligne, ou à présenter en `TRÈS BIENTÔT` avant déploiement)* :
   - Abonnement mensuel (jusqu'à −15 % d'économie par rapport à la semaine).
@@ -141,12 +138,3 @@ Cochez les articles à retenir pour publication dans `actualitesData.js` :
   - Déploiement progressif vers les grands pôles économiques (Diamniadio, Mbour / Saly, Thiès).
 - [ ] **Programme de fidélité & badges clients / coursiers**
   - Avantages progressifs et récompenses pour les utilisateurs réguliers.
-
----
-
-## 5. Rappel — Points à garder strictement internes (ne pas publier)
-
-- Les seuils internes de déclenchement de la Phase 2 (70 Pro Business actifs, 35 demandes, 10 enseignes ancres).
-- Les noms de concurrents du benchmark interne (garder uniquement le message positif : *0 % de commission, vous gardez 100 % de vos ventes*).
-- Les primes commerciales, scripts internes et prénoms de l'équipe opérationnelle.
-- La future grille tarifaire Phase 2 (19 900 F / 44 900 F) tant que la Phase 1 n'est pas déployée et communiquée.
