@@ -241,16 +241,15 @@ function generatePathString(sectionRect, mainRect, m0Rect, m1Rect, r0Rect, r1Rec
   // Distance entre le haut de .dj-main et le haut de <section>
   const mainOffsetFromSectionTop = mainRect.top - sectionRect.top;
 
-  // c0 : Point de départ caché DANS la hero section (au-dessus du bord supérieur de DeliveryJourney)
-  const startY = -mainOffsetFromSectionTop - (isDesktop ? 270 : 190);
+  // c0 : Point de départ caché hors-champ à DROITE dans OrderDirectSection (au-dessus de DeliveryJourney)
+  const entryY = -mainOffsetFromSectionTop - (isDesktop ? 340 : 210);
+  const turnDownY = -mainOffsetFromSectionTop - (isDesktop ? 140 : 80);
 
-  // X de c0 : aligné avec le marqueur Client (m0Rect)
+  // X d'alignement avec le marqueur Client (m0Rect)
   const startX = m0Rect.left - mainRect.left + m0Rect.width / 2;
 
-  const c0 = {
-    x: startX,
-    y: startY,
-  };
+  // Bord droit hors-champ (en coordonnées locales de .dj-main)
+  const rightEntryX = window.innerWidth - mainRect.left + 120;
 
   // c1 : Le Client (sur la droite en row 0)
   const c1 = {
@@ -265,17 +264,19 @@ function generatePathString(sectionRect, mainRect, m0Rect, m1Rect, r0Rect, r1Rec
   };
 
   if (!isDesktop) {
-    return `M ${c0.x} ${c0.y} L ${c0.x} 0 C ${c0.x} ${c1.y / 2}, ${c1.x} ${c1.y / 2}, ${c1.x} ${c1.y} C ${c1.x} ${(c1.y + c2.y) / 2}, ${c2.x} ${(c1.y + c2.y) / 2}, ${c2.x} ${c2.y}`;
+    return `M ${rightEntryX} ${entryY} C ${startX + 40} ${entryY}, ${startX} ${entryY + 40}, ${startX} ${turnDownY} L ${startX} 0 C ${startX} ${c1.y / 2}, ${c1.x} ${c1.y / 2}, ${c1.x} ${c1.y} C ${c1.x} ${(c1.y + c2.y) / 2}, ${c2.x} ${(c1.y + c2.y) / 2}, ${c2.x} ${c2.y}`;
   }
 
   // Corridor entre Row 0 (Client) et Row 1 (Destinataire)
   const corridorY = (r0Rect.bottom - mainRect.top + r1Rect.top - mainRect.top) / 2;
 
-  // Tracé fluide :
+  // Tracé fluide : entrée par la droite -> virage vers le bas -> descente vers Client -> couloir -> Destinataire
   return `
-    M ${c0.x} ${c0.y}
-    L ${c0.x} ${-mainOffsetFromSectionTop + 40}
-    C ${c0.x} ${c1.y - 120}, ${c1.x} ${c1.y - 70}, ${c1.x} ${c1.y}
+    M ${rightEntryX} ${entryY}
+    L ${startX + 180} ${entryY}
+    C ${startX + 55} ${entryY}, ${startX} ${entryY + 55}, ${startX} ${turnDownY}
+    L ${startX} ${-mainOffsetFromSectionTop + 40}
+    C ${startX} ${c1.y - 120}, ${c1.x} ${c1.y - 70}, ${c1.x} ${c1.y}
     C ${c1.x} ${c1.y + 60}, ${c1.x - 40} ${corridorY}, ${c1.x - 120} ${corridorY}
     L ${c2.x + 120} ${corridorY}
     C ${c2.x + 40} ${corridorY}, ${c2.x} ${corridorY + 50}, ${c2.x} ${c2.y}
@@ -344,7 +345,7 @@ export default function DeliveryJourney() {
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: sectionRef.current,
-          start: 'top 75%',
+          start: 'top 95%',
           end: 'bottom 80%',
           scrub: 0.6,
         },

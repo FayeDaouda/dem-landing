@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import HeroHomePage from '../components/sections/HeroHomePage.jsx';
+import OrderDirectSection from '../components/sections/OrderDirectSection.jsx';
 import Mission from '../components/sections/Mission.jsx';
 import DeliveryJourney from '../components/sections/DeliveryJourney.jsx';
 import HorizontalGallery from '../components/sections/HorizontalGallery.jsx';
@@ -56,6 +57,9 @@ export default function Home() {
         subtitle="Livraison express partout à Dakar"
         image={imgMission}
       />
+
+      {/* ── COMMANDER UNE COURSE DIRECTEMENT ── */}
+      <OrderDirectSection />
 
       {/* ── DELIVERY JOURNEY ── */}
       <DeliveryJourney />

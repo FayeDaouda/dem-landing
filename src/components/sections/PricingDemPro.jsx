@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Check, ArrowRight } from 'lucide-react';
+import { Check, ArrowRight, Code2, Sparkles, Tag, Webhook, Terminal } from 'lucide-react';
 import MiniTitleWithBar from '../atoms/MiniTitleWithBar.jsx';
 import SectionHeading from '../atoms/SectionHeading.jsx';
 
@@ -10,6 +10,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function PricingDemPro({ onSelectPlan }) {
   const sectionRef = useRef(null);
+  const [billingCycle, setBillingCycle] = useState('weekly'); // 'weekly' | 'monthly'
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -92,14 +93,14 @@ export default function PricingDemPro({ onSelectPlan }) {
     }
   };
 
-  // Données des 3 cartes d'offres officielles DEM Pro
+  // Données des 3 cartes d'offres officielles DEM Pro (Nouveaux prix actifs + prix barrés Black Friday)
   const plans = [
     {
       key: 'starter',
       name: 'DEM Pro Starter',
       tagline: 'Le tremplin',
-      priceK: '2 300',
-      priceUnit: 'FCFA / semaine',
+      monthly: { oldPrice: '12 500', price: '9 900', discount: '-21%', unit: 'FCFA / mois', alt: 'ou 2 900 F / sem · -15 % au mois' },
+      weekly: { oldPrice: '3 500', price: '2 900', discount: '-17%', unit: 'FCFA / semaine', alt: 'ou 9 900 F / mois (-15 %)' },
       badge: 'PRODUIT D\'APPEL',
       isFeatured: false,
       desc: 'Pour démarrer, organiser ses courses et son catalogue privé.',
@@ -120,8 +121,8 @@ export default function PricingDemPro({ onSelectPlan }) {
       key: 'business',
       name: 'DEM Pro Business',
       tagline: 'Le best-seller',
-      priceK: '3 200',
-      priceUnit: 'FCFA / semaine',
+      monthly: { oldPrice: '19 900', price: '15 900', discount: '-20%', unit: 'FCFA / mois', alt: 'ou 4 500 F / sem · -12 % au mois' },
+      weekly: { oldPrice: '5 500', price: '4 500', discount: '-18%', unit: 'FCFA / semaine', alt: 'ou 15 900 F / mois (-12 %)' },
       badge: 'LE PLUS CHOISI',
       isFeatured: true,
       desc: 'Vendre en ligne, encaisser, analyser. Tout ce qu’un commerçant sérieux veut vraiment.',
@@ -144,15 +145,17 @@ export default function PricingDemPro({ onSelectPlan }) {
     {
       key: 'premium',
       name: 'DEM Pro Premium',
-      tagline: 'L’offre complète',
-      priceK: '7 400',
-      priceUnit: 'FCFA / semaine',
+      tagline: 'L’offre complète · API Incluse',
+      monthly: { oldPrice: '44 900', price: '34 900', discount: '-22%', unit: 'FCFA / mois', alt: 'ou 9 900 F / sem · -12 % au mois' },
+      weekly: { oldPrice: '12 500', price: '9 900', discount: '-21%', unit: 'FCFA / semaine', alt: 'ou 34 900 F / mois (-12 %)' },
       badge: 'VOLUME & API',
       isFeatured: false,
-      desc: 'Volume illimité, API, service dédié. Pour les gros vendeurs et ceux qui ont déjà un site.',
+      hasApiHighlight: true,
+      desc: 'Volume illimité, API DEM pour connecter votre site et accompagnement dédié. Pensé pour les gros vendeurs et e-commerçants.',
       highlights: [
         <span className="bg-[#006091] text-white px-2 py-0.5 font-bold tracking-tight">Toutes les fonctionnalités de l'offre <span className="font-bold text-[#99d9fa]">Business</span></span>,
-        'API DEM (brancher son site)',
+        <span className="font-extrabold text-[#006091]">API DEM incluse (connectez votre site e-commerce)</span>,
+        <span className="font-bold text-dark">Assistance connexion API clé en main</span>,
         'Courses groupées (8 simultanées)',
         'Courses programmées (8 simultanées)',
         '8 catalogues de 8 produits chacun',
@@ -181,7 +184,7 @@ export default function PricingDemPro({ onSelectPlan }) {
         { name: 'Export CSV + PDF', starter: false, business: 'Inclus', premium: 'Inclus' },
         { name: 'Mes clients (CRM)', starter: false, business: 'Inclus', premium: 'Inclus' },
         { name: 'Factures avec logo', starter: false, business: 'Inclus', premium: 'Inclus' },
-        { name: 'API DEM (brancher son site)', starter: false, business: false, premium: 'Inclus' },
+        { name: 'API DEM (brancher son site)', starter: false, business: false, premium: 'Inclus + Assistance' },
         { name: 'Utilisateurs par compte', starter: '1', business: '3', premium: '6' },
         { name: 'Adresses enregistrées', starter: '3', business: '5', premium: '8' },
         { name: 'Support', starter: 'Standard', business: 'Prioritaire', premium: 'Dédié' },
@@ -251,9 +254,40 @@ export default function PricingDemPro({ onSelectPlan }) {
             </h2>
           </div>
           {/* <p className="mt-4 text-xs uppercase font-bold tracking-widest text-[#0086C8] font-['Raleway',sans-serif]">Transparence, E-commerce &amp; Rentabilité</p> */}
-          <p className="mt-6 text-base md:text-lg text-slate-600 max-w-3xl leading-relaxed font-['Poppins',sans-serif]">
-            Chaque formule débloque plus d'outils pour développer votre business plus rapidement, et en toute simplicité : plus votre offre est complète, plus vendre et gérer devient simple.
-          </p>
+          <div className="mt-6 flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <p className="text-base md:text-lg text-slate-600 max-w-3xl leading-relaxed font-['Poppins',sans-serif] m-0">
+              Chaque formule débloque plus d'outils pour développer votre business plus rapidement, et en toute simplicité : plus votre offre est complète, plus vendre et gérer devient simple.
+            </p>
+
+            {/* Sélecteur Hebdomadaire / Mensuel */}
+            <div className="inline-flex border border-dark/20 bg-slate-100 p-1 shrink-0 self-start md:self-end">
+              <button
+                type="button"
+                onClick={() => setBillingCycle('weekly')}
+                className={`px-4 py-2 text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
+                  billingCycle === 'weekly'
+                    ? 'bg-dark text-white shadow'
+                    : 'text-slate-600 hover:text-dark'
+                }`}
+              >
+                Hebdomadaire
+              </button>
+              <button
+                type="button"
+                onClick={() => setBillingCycle('monthly')}
+                className={`px-4 py-2 text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-2 ${
+                  billingCycle === 'monthly'
+                    ? 'bg-dark text-white shadow'
+                    : 'text-slate-600 hover:text-dark'
+                }`}
+              >
+                <span>Mensuel</span>
+                <span className="px-1.5 py-0.5 bg-cyan text-dark text-[9px] font-mono font-black">
+                  ÉCONOMIQUE
+                </span>
+              </button>
+            </div>
+          </div>
         </div>
 
 
@@ -261,6 +295,7 @@ export default function PricingDemPro({ onSelectPlan }) {
         <div data-pr="plans-grid" className="grid grid-cols-1 lg:grid-cols-3 border border-black/10 divide-y lg:divide-y-0 lg:divide-x divide-black/10 bg-white mb-24">
           {plans.map((plan) => {
             const isFeatured = plan.isFeatured;
+            const currentPricing = plan[billingCycle];
 
             return (
               <div
@@ -273,6 +308,20 @@ export default function PricingDemPro({ onSelectPlan }) {
                 }`}
               >
                 <div>
+                  {/* Pins / Badge Black Friday */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-black text-[#FFD700] border border-[#FFD700]/60 text-[10px] font-mono font-black uppercase tracking-widest shadow-md">
+                      <Tag size={11} className="text-[#FFD700]" />
+                      <span>BLACK FRIDAY · {currentPricing.discount}</span>
+                    </span>
+                    {plan.hasApiHighlight && (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#006091] text-white text-[10px] font-mono font-black uppercase tracking-wider">
+                        <Code2 size={12} className="text-cyan" />
+                        <span>API INCLUSE</span>
+                      </span>
+                    )}
+                  </div>
+
                   {/* Titre & Eyebrow élégant en Serif Italique */}
                   <div className="mb-6">
                     <span
@@ -291,23 +340,44 @@ export default function PricingDemPro({ onSelectPlan }) {
                     </h3>
                   </div>
 
-                  {/* Prix en FCFA / semaine */}
+                  {/* Prix barré + Nouveau prix actif Black Friday */}
                   <div className="mb-6 pb-6 border-b border-black/10">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span
+                        className={`text-base lg:text-lg font-bold line-through decoration-2 ${
+                          plan.key === 'premium'
+                            ? 'text-slate-400 decoration-[#FF5C5C]'
+                            : 'text-white/50 decoration-[#FFD700]'
+                        }`}
+                      >
+                        {currentPricing.oldPrice} FCFA
+                      </span>
+                      <span className="px-1.5 py-0.5 bg-[#FFD700] text-[#021520] text-[10px] font-mono font-black uppercase">
+                        {currentPricing.discount}
+                      </span>
+                    </div>
                     <div className="flex items-baseline gap-2">
                       <span
                         className={`text-4xl lg:text-5xl font-black font-['DM_Sans',sans-serif] tracking-tight ${
                           plan.key === 'business' ? 'text-cyan' : plan.key === 'starter' ? 'text-white' : 'text-dark'
                         }`}
                       >
-                        {plan.priceK}
+                        {currentPricing.price}
                       </span>
                       <span
                         className={`text-xs uppercase font-extrabold tracking-wider font-['DM_Sans',sans-serif] ${
                           plan.key === 'premium' ? 'text-slate-600' : 'text-white/90'
                         }`}
                       >
-                        {plan.priceUnit}
+                        {currentPricing.unit}
                       </span>
+                    </div>
+                    <div
+                      className={`text-[11px] font-mono mt-1.5 ${
+                        plan.key === 'premium' ? 'text-[#006091] font-bold' : 'text-cyan/90 font-semibold'
+                      }`}
+                    >
+                      {currentPricing.alt}
                     </div>
                     <p
                       className={`text-xs mt-3 leading-relaxed m-0 font-['Poppins',sans-serif] ${
@@ -317,6 +387,18 @@ export default function PricingDemPro({ onSelectPlan }) {
                       {plan.desc}
                     </p>
                   </div>
+
+                  {/* Mise en avant dédiée API sur la carte Premium */}
+                  {plan.hasApiHighlight && (
+                    <div className="mb-6 p-3.5 bg-[#021520] text-white ">
+                      <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-cyan mb-1">
+                        <span>API DEM E-Commerce</span>
+                      </div>
+                      <p className="text-[11px] text-white/80 m-0 leading-relaxed font-['Poppins',sans-serif]">
+                        Connectez votre site web ou boutique en ligne directement à la flotte DEM : création de courses automatique, calcul de tarifs en direct et suivi temps réel.
+                      </p>
+                    </div>
+                  )}
 
                   {/* Liste des points clés de l'offre */}
                   <ul className="space-y-3 mb-8">
@@ -360,6 +442,67 @@ export default function PricingDemPro({ onSelectPlan }) {
           })}
         </div>
 
+        {/* ── 3b. SPOTLIGHT API DEM PREMIUM (VISIBILITÉ DÉDIÉE) ── */}
+        <div className="mb-20 bg-[#021520] text-white border border-cyan/30 p-8 lg:p-12 relative overflow-hidden">
+          <span className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-cyan" />
+          <span className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-cyan" />
+          <span className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-cyan" />
+          <span className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-cyan" />
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-12 space-y-4">
+              <MiniTitleWithBar content="INCLUS DANS LE COMPTE DEM PRO PREMIUM" color="cyan-white" />
+              <h3 className="mt-3 font-extrabold text-2xl sm:text-4xl lg:text-5xl font-['DM_Sans',sans-serif] text-white leading-[1.08] tracking-tight">
+                Branchez votre site web directement à <span className="text-cyan">l'API DEM</span>.
+              </h3>
+              <p className="text-sm sm:text-base text-white/75 leading-relaxed font-['Poppins',sans-serif] max-w-3xl m-0">
+                Vous avez déjà un site e-commerce, une application mobile ou un logiciel de gestion ? Avec le compte <strong>DEM Pro Premium</strong>, automatisez 100 % de vos livraisons sans aucune saisie manuelle, avec l'accompagnement technique de notre équipe pour connecter votre site clé en main.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                <div className="p-3.5 bg-white/[0.04] border border-white/10">
+                  <div className="text-xs font-black uppercase text-cyan mb-1">1. Dispatch auto</div>
+                  <p className="text-[11px] text-white/70 m-0">Chaque commande validée sur votre site déclenche un coursier DEM.</p>
+                </div>
+                <div className="p-3.5 bg-white/[0.04] border border-white/10">
+                  <div className="text-xs font-black uppercase text-cyan mb-1">2. Tarif en direct</div>
+                  <p className="text-[11px] text-white/70 m-0">Affichez le prix exact de la livraison au panier de vos clients.</p>
+                </div>
+                <div className="p-3.5 bg-white/[0.04] border border-white/10">
+                  <div className="text-xs font-black uppercase text-cyan mb-1">3. Suivi &amp; Webhooks</div>
+                  <p className="text-[11px] text-white/70 m-0">Statuts en temps réel et lien de suivi GPS transmis automatiquement.</p>
+                </div>
+              </div>
+            </div>
+
+            {/* <div className="lg:col-span-5 bg-[#041d2c] border border-white/15 p-5 font-mono text-xs text-white/85 space-y-3">
+              <div className="flex items-center justify-between border-b border-white/10 pb-2 text-[10px] uppercase tracking-widest text-cyan">
+                <span className="flex items-center gap-1.5">
+                  <Terminal size={13} />
+                  POST /api/v1/orders
+                </span>
+                <span className="text-[#00E08C]">201 CREATED</span>
+              </div>
+              <pre className="m-0 overflow-x-auto text-[11px] leading-relaxed text-cyan/90">
+{`{
+  "pickup": "Boutique Plateau, Dakar",
+  "delivery": "Almadies, Dakar",
+  "receiverPhone": "+221771234567",
+  "priority": "EXPRESS"
+}`}
+              </pre>
+              <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+                <span className="text-[11px] text-white/60">Assistance intégration incluse</span>
+                <Link
+                  to={`/contact?subject=${encodeURIComponent("Je suis DEM Pro")}&message=${encodeURIComponent("Bonjour, je souhaite activer le compte DEM Pro Premium et connecter l'API DEM à mon site web.")}`}
+                  className="px-3.5 py-2 bg-cyan hover:bg-white text-[#021520] font-black text-[11px] uppercase tracking-wider transition-colors"
+                >
+                  Demander l'accès API →
+                </Link>
+              </div>
+            </div> */}
+          </div>
+        </div>
+
         {/* ── 4. TABLEAU COMPARATIF COMPLET (MATRICE DÉTAILLÉE) ── */}
         <div data-pr="comparison" className="border border-black/10 bg-white mb-28">
           
@@ -388,14 +531,34 @@ export default function PricingDemPro({ onSelectPlan }) {
                     Fonctionnalité
                   </th>
                   <th className="py-5 px-6 font-bold text-xs uppercase tracking-wider text-center w-1/5 font-['DM_Sans',sans-serif]">
-                    Starter (2 300 F)
+                    <span className="block">Starter</span>
+                    <span className="text-[11px] text-white/50 line-through mr-1.5">
+                      {billingCycle === 'monthly' ? '12 500 F' : '3 500 F'}
+                    </span>
+                    <span className="text-[#FFD700] font-black">
+                      {billingCycle === 'monthly' ? '9 900 F/m' : '2 900 F/s'}
+                    </span>
                   </th>
                   <th className="py-5 px-6 font-bold text-xs uppercase tracking-wider text-center w-1/5 bg-cyan text-dark font-['DM_Sans',sans-serif] relative">
-                    <span className="block font-black">Business (3 200 F)</span>
-                    <span className="text-[10px] tracking-widest block font-bold uppercase">LE PLUS CHOISI</span>
+                    <span className="block font-black">Business</span>
+                    <span className="text-[11px] text-dark/60 line-through mr-1.5">
+                      {billingCycle === 'monthly' ? '19 900 F' : '5 500 F'}
+                    </span>
+                    <span className="font-black">
+                      {billingCycle === 'monthly' ? '15 900 F/m' : '4 500 F/s'}
+                    </span>
+                    <span className="text-[10px] tracking-widest block font-bold uppercase mt-0.5">
+                      BLACK FRIDAY · {billingCycle === 'monthly' ? '-20%' : '-18%'}
+                    </span>
                   </th>
                   <th className="py-5 px-6 font-bold text-xs uppercase tracking-wider text-center w-1/5 font-['DM_Sans',sans-serif]">
-                    Premium (7 400 F)
+                    <span className="block">Premium · API</span>
+                    <span className="text-[11px] text-white/50 line-through mr-1.5">
+                      {billingCycle === 'monthly' ? '44 900 F' : '12 500 F'}
+                    </span>
+                    <span className="text-[#FFD700] font-black">
+                      {billingCycle === 'monthly' ? '34 900 F/m' : '9 900 F/s'}
+                    </span>
                   </th>
                 </tr>
               </thead>
@@ -461,7 +624,7 @@ export default function PricingDemPro({ onSelectPlan }) {
               </span>
             </div>
             <span className="text-slate-500 italic text-[11px]">
-              * Tarifs par semaine en FCFA TTC, sans engagement. Les 100 F de mise en relation restent au client, le coursier garde 100 %.
+              * Tarifs en FCFA TTC (au mois ou à la semaine), 0 % de commission sur vos ventes, sans engagement.
             </span>
           </div>
 

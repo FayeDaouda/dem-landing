@@ -14,11 +14,20 @@ export default function AncragePricingSection() {
             
             <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-black/10 border border-black/10">
               <div className="p-5">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-slate-500 block mb-1">
-                  DEM Pro Starter
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-slate-500">
+                    DEM Pro Starter
+                  </span>
+                  <span className="px-1.5 py-0.5 bg-black text-[#FFD700] text-[9px] font-mono font-black uppercase">
+                    Black Friday -17%
+                  </span>
+                </div>
+                <span className="text-xs font-bold text-slate-400 line-through block">3 500 FCFA / sem</span>
+                <span className="text-xl font-black text-dark block mb-0.5">
+                  2 900 FCFA <span className="text-xs font-normal text-slate-500">/ sem</span>
                 </span>
-                <span className="text-xl font-black text-dark block mb-1">
-                  2 300 FCFA <span className="text-xs font-normal text-slate-500">/ sem</span>
+                <span className="text-[11px] font-mono text-[#0086C8] block mb-2">
+                  ou 9 900 FCFA / mois <span className="line-through text-slate-400 ml-1">12 500 F</span>
                 </span>
                 <p className="text-xs text-slate-600 m-0 leading-relaxed">
                   Produit d'appel, accessible à tous pour démarrer sans risque.
@@ -26,26 +35,44 @@ export default function AncragePricingSection() {
               </div>
 
               <div className="p-5 bg-cyan/10">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#0086C8] font-bold block mb-1">
-                  DEM Pro Business (Cible)
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-[#0086C8] font-bold">
+                    DEM Pro Business (Cible)
+                  </span>
+                  <span className="px-1.5 py-0.5 bg-black text-[#FFD700] text-[9px] font-mono font-black uppercase">
+                    Black Friday -18%
+                  </span>
+                </div>
+                <span className="text-xs font-bold text-slate-500 line-through block">5 500 FCFA / sem</span>
+                <span className="text-xl font-black text-dark block mb-0.5">
+                  4 500 FCFA <span className="text-xs font-normal text-slate-500">/ sem</span>
                 </span>
-                <span className="text-xl font-black text-dark block mb-1">
-                  3 200 FCFA <span className="text-xs font-normal text-slate-500">/ sem</span>
+                <span className="text-[11px] font-mono text-[#006091] font-bold block mb-2">
+                  ou 15 900 FCFA / mois <span className="line-through text-slate-500 font-normal ml-1">19 900 F</span>
                 </span>
                 <p className="text-xs text-slate-700 m-0 leading-relaxed font-semibold">
-                  Le meilleur rapport — seulement +900 F pour passer à la vitesse supérieure.
+                  Le best-seller — 0 % de commission sur vos ventes, boutique en ligne, stock et accès ordinateur.
                 </p>
               </div>
 
               <div className="p-5">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-slate-500 block mb-1">
-                  DEM Pro Premium
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-slate-500">
+                    DEM Pro Premium · API
+                  </span>
+                  <span className="px-1.5 py-0.5 bg-black text-[#FFD700] text-[9px] font-mono font-black uppercase">
+                    Black Friday -21%
+                  </span>
+                </div>
+                <span className="text-xs font-bold text-slate-400 line-through block">12 500 FCFA / sem</span>
+                <span className="text-xl font-black text-dark block mb-0.5">
+                  9 900 FCFA <span className="text-xs font-normal text-slate-500">/ sem</span>
                 </span>
-                <span className="text-xl font-black text-dark block mb-1">
-                  7 400 FCFA <span className="text-xs font-normal text-slate-500">/ sem</span>
+                <span className="text-[11px] font-mono text-[#0086C8] block mb-2">
+                  ou 34 900 FCFA / mois <span className="line-through text-slate-400 ml-1">44 900 F</span>
                 </span>
                 <p className="text-xs text-slate-600 m-0 leading-relaxed">
-                  Pour les gros vendeurs et ceux qui ont déjà un site : l'API DEM, le plus de volume et un support dédié.
+                  Pour les gros vendeurs et ceux qui ont déjà un site : l'API DEM, l'assistance intégration et un support dédié.
                 </p>
               </div>
             </div>
