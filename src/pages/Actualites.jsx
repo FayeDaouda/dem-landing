@@ -4,12 +4,12 @@ import PageHeroSection from '../components/sections/PageHeroSection.jsx';
 import MiniTitleWithBar from '../components/atoms/MiniTitleWithBar.jsx';
 import ContactCTA from '../components/sections/ContactCTA.jsx';
 import AstucesTerrainVsDemSection from '../components/sections/AstucesTerrainVsDemSection.jsx';
+import NouveautesVsAvenirSection from '../components/sections/NouveautesVsAvenirSection.jsx';
 import {
   actualitesDakarData,
   actualitesCategories,
   FEATURED_ARTICLE_INDEX
 } from '../data/actualitesData.js';
-import { featuresRoadmapData } from '../data/nouveautesData.js';
 
 export default function Actualites() {
   // Navigation & filtres Bloc 1 (Actualités)
@@ -556,149 +556,15 @@ export default function Actualites() {
 
 
       {/* ═════════════════════════════════════════════════════════════════════ */}
-      {/* ── BLOC 2 — NOUVEAUTÉS DEM ── */}
+      {/* ── BLOC 2 & 4 — NOUVEAUTÉS DEM || À VENIR SUR DEM ── */}
       {/* ═════════════════════════════════════════════════════════════════════ */}
-      <section id="bloc-nouveautes" className="py-20 lg:py-28 px-6 lg:px-16 border-b border-black/10 bg-white scroll-mt-14">
-        <div className="max-w-[1400px] mx-auto">
-          <div className="mb-12">
-            <MiniTitleWithBar content="2 · DEM" />
-            <h2 className="text-3xl sm:text-5xl font-black uppercase text-[#021520] tracking-tight mt-3 mb-4 font-['DM_Sans',sans-serif]">
-              Nouveautés DEM
-            </h2>
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed font-['Poppins',sans-serif] max-w-3xl">
-              Les dernières évolutions de nos services et de nos applications pour simplifier chaque livraison.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {featuresRoadmapData.releasedFeatures.map((feat) => (
-              <div
-                key={feat.id}
-                className="p-8 bg-slate-50 border border-black/10 hover:border-[#0086C8] hover:shadow-md transition-all duration-300 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="mb-3">
-                    {/* <span className="font-serif italic text-base text-[#0086C8] block">
-                      {feat.badge}
-                    </span> */}
-                  </div>
-
-                  <h3 className="text-xl sm:text-2xl font-bold uppercase text-[#021520] mb-3 font-['DM_Sans',sans-serif]">
-                    {feat.title}
-                  </h3>
-
-                  <p className="text-sm text-slate-600 leading-relaxed font-['Poppins',sans-serif] mb-6">
-                    {feat.description}
-                  </p>
-                </div>
-
-                {/* <ul className="space-y-2 pt-4 border-t border-black/5 text-xs text-slate-700 font-['Poppins',sans-serif]">
-                  {feat.benefits.map((b, bIdx) => (
-                    <li key={bIdx} className="flex items-start gap-2">
-                      <span className="text-[#0086C8] font-bold">✓</span>
-                      <span>{b}</span>
-                    </li>
-                  ))}
-                </ul> */}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <NouveautesVsAvenirSection />
 
 
       {/* ═════════════════════════════════════════════════════════════════════ */}
       {/* ── BLOC 3 — ASTUCES : DAKAR VS APP DEM ── */}
       {/* ═════════════════════════════════════════════════════════════════════ */}
       <AstucesTerrainVsDemSection />
-
-
-      {/* ═════════════════════════════════════════════════════════════════════ */}
-      {/* ── BLOC 4 — BIENTÔT : À VENIR SUR DEM ── */}
-      {/* ═════════════════════════════════════════════════════════════════════ */}
-      <section id="bloc-bientot" className="py-20 lg:py-28 px-6 lg:px-16 border-b border-black/10 bg-white scroll-mt-14">
-        <div className="max-w-[1400px] mx-auto">
-          <div className="mb-12">
-            <MiniTitleWithBar content="4 · BIENTÔT" />
-            <h2 className="text-3xl sm:text-5xl font-black uppercase text-[#021520] tracking-tight mt-3 mb-4 font-['DM_Sans',sans-serif]">
-              À venir sur DEM
-            </h2>
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed font-['Poppins',sans-serif] max-w-3xl">
-              Ce qui arrive prochainement dans l'écosystème DEM : nouveaux services, rencontres communautaires et évolutions de notre flotte.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-            {/* Carte 1 : DEM Food */}
-            <div className="p-8 bg-amber-50/40 border border-amber-500/30 hover:border-amber-500 transition-all duration-300 flex flex-col justify-between group">
-              <div>
-                <span className="inline-block px-2.5 py-1 bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-mono font-bold uppercase tracking-widest mb-4">
-                  FOOD DELIVERY · TRÈS BIENTÔT
-                </span>
-                <h3 className="text-xl sm:text-2xl font-black uppercase text-[#021520] mb-3 font-['DM_Sans',sans-serif]">
-                  DEM Food arrive bientôt
-                </h3>
-                <p className="text-sm text-slate-700 leading-relaxed font-['Poppins',sans-serif]">
-                  Bientôt, votre burger, votre pizza ou vos pâtes préférées livrés par DEM, directement depuis l'app. Commandez, suivez, recevez : la même simplicité, maintenant pour vos envies du quotidien. Restez connectés.
-                </p>
-              </div>
-              
-            </div>
-
-            {/* Carte 2 : Le rendez-vous écosystème */}
-            <div className="p-8 bg-[#FAFCFD] border border-black/10 hover:border-[#0086C8] transition-all duration-300 flex flex-col justify-between group">
-              <div>
-                <span className="inline-block px-2.5 py-1 bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-mono font-bold uppercase tracking-widest mb-4">
-                  ÉVÉNEMENT · COMMUNAUTÉ DEM
-                </span>
-                <h3 className="text-xl sm:text-2xl font-black uppercase text-[#021520] mb-3 font-['DM_Sans',sans-serif]">
-                  Le rendez-vous de l'écosystème DEM
-                </h3>
-                <p className="text-sm text-slate-600 leading-relaxed font-['Poppins',sans-serif]">
-                  Coursiers, chefs de flotte, commerçants, partenaires et clients : pour la première fois, toute la communauté DEM se retrouve au même endroit. Un moment pour se rencontrer, échanger et découvrir ce qui arrive. Date et lieu bientôt dévoilés.
-                </p>
-              </div>
-            </div>
-
-            {/* Carte 3 : Flotte agrandie */}
-            <div className="p-8 bg-[#FAFCFD] border border-black/10 hover:border-[#0086C8] transition-all duration-300 flex flex-col justify-between group">
-              <div>
-                <span className="inline-block px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-mono font-bold uppercase tracking-widest mb-4">
-                  FLOTTE · EXTENSION
-                </span>
-                <h3 className="text-xl sm:text-2xl font-black uppercase text-[#021520] mb-3 font-['DM_Sans',sans-serif]">
-                  La flotte DEM va s'agrandir
-                </h3>
-                <p className="text-sm text-slate-600 leading-relaxed font-['Poppins',sans-serif]">
-                  De nouvelles motos électriques vont bientôt rejoindre la flotte DEM. Plus de coursiers sur la route, c'est plus de disponibilité partout à Dakar. On vous en dit plus très vite.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Boîte à idées communautaire */}
-          <div className="p-8 sm:p-10 bg-[#021520] text-white border border-black/15 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-md">
-            <div>
-              <span className="text-xs font-mono uppercase tracking-widest text-[#00D2FF] font-bold block mb-2">
-                BOÎTE À IDÉES OUVERTE
-              </span>
-              <h3 className="text-2xl sm:text-3xl font-black uppercase text-white font-['DM_Sans',sans-serif] mb-2">
-                Et vous, que voulez-vous voir sur DEM ?
-              </h3>
-              <p className="text-sm text-white/70 font-['Poppins',sans-serif] m-0 max-w-2xl leading-relaxed">
-                Un service, une fonctionnalité, une idée : dites-le-nous. Chaque suggestion est lue par l'équipe.
-              </p>
-            </div>
-
-            <Link
-              to="/contact"
-              className="px-6 py-3.5 bg-[#00D2FF] !text-[#021520] hover:bg-white transition-colors text-xs font-black uppercase tracking-wider inline-flex items-center justify-center gap-2 shrink-0 font-['DM_Sans',sans-serif]"
-            >
-              <span>PROPOSER UNE IDÉE →</span>
-            </Link>
-          </div>
-        </div>
-      </section>
 
 
       {/* ═════════════════════════════════════════════════════════════════════ */}
