@@ -11,16 +11,21 @@ import { Icon } from './ui.jsx'
 //   un repère fixe au centre, l'adresse se met à jour en direct, puis
 //   « Confirmer ce point ». Position actuelle à un tap.
 // Chargé à la demande (Leaflet) depuis la boutique.
-export default function MapPicker({ value, accuracy, onChange, reverse, openOnMount = false, onOpenChange }) {
+// Options de la page « Envoyer ma position » (dem.sn/position/:token) :
+// `hidePreview` (la page a sa propre carte, seul le plein écran sert) et
+// `theme="dem"` (repère bleu nuit + point cyan, carte adoucie, bouton DEM).
+// Sans elles, rien ne change pour la boutique.
+export default function MapPicker({ value, accuracy, onChange, reverse, openOnMount = false, onOpenChange, hidePreview = false, theme }) {
   const [open, setOpen] = useState(openOnMount)
   const setOpenAndNotify = v => { setOpen(v); onOpenChange?.(v) }
 
   return (
     <>
-      <MapPreview value={value} accuracy={accuracy} onOpen={() => setOpenAndNotify(true)} />
+      {!hidePreview && <MapPreview value={value} accuracy={accuracy} onOpen={() => setOpenAndNotify(true)} />}
       {open && createPortal(
         <MapSheet
           initial={value}
+          theme={theme}
           reverse={reverse}
           onCancel={() => setOpenAndNotify(false)}
           onConfirm={(lat, lng, address) => { setOpenAndNotify(false); onChange(lat, lng, 'map', address) }}
@@ -79,7 +84,8 @@ function MapPreview({ value, accuracy, onOpen }) {
 }
 
 // ── Plein écran : la carte bouge sous un repère fixe ─────────────────────────
-function MapSheet({ initial, reverse, onCancel, onConfirm }) {
+function MapSheet({ initial, reverse, onCancel, onConfirm, theme }) {
+  const dem = theme === 'dem'
   const el = useRef(null)
   const map = useRef(null)
   const seq = useRef(0)
@@ -137,14 +143,15 @@ function MapSheet({ initial, reverse, onCancel, onConfirm }) {
   }
 
   return (
-    <div className="ds ds-mapsheet" role="dialog" aria-modal="true" aria-label="Placer le point de livraison">
+    <div className={`ds ds-mapsheet${dem ? ' ds-mapsheet--dem' : ''}`} role="dialog" aria-modal="true" aria-label={dem ? 'Placer ma position' : 'Placer le point de livraison'}>
       <div ref={el} className="ds-mapsheet-map" />
 
       {/* Repère fixe au centre : se soulève pendant le déplacement */}
       <div className={`ds-mapsheet-pin ${moving ? 'is-moving' : ''}`} aria-hidden="true">
         <svg viewBox="0 0 34 44" width="40" height="52">
-          <path d="M17 43s15-13.6 15-25.5A15 15 0 0 0 2 17.5C2 29.4 17 43 17 43z" fill="#d93a3a" stroke="#fff" strokeWidth="2.5" />
-          <circle cx="17" cy="17.5" r="5.5" fill="#fff" />
+          <path d="M17 43s15-13.6 15-25.5A15 15 0 0 0 2 17.5C2 29.4 17 43 17 43z" fill={dem ? '#03045E' : '#d93a3a'} stroke="#fff" strokeWidth="2.5" />
+          <circle cx="17" cy="17.5" r={dem ? 6.5 : 5.5} fill={dem ? '#00B4D8' : '#fff'} />
+          {dem && <circle cx="17" cy="17.5" r="2.6" fill="#fff" />}
         </svg>
         <span className="ds-mapsheet-shadow" />
       </div>
@@ -153,7 +160,7 @@ function MapSheet({ initial, reverse, onCancel, onConfirm }) {
         <button type="button" className="ds-mapsheet-round" onClick={onCancel} aria-label="Fermer la carte">
           <Icon name="x" size={20} />
         </button>
-        <div className="ds-mapsheet-title">Déplacez la carte sous le repère</div>
+        <div className="ds-mapsheet-title">{dem ? 'Placez le repère là où vous êtes' : 'Déplacez la carte sous le repère'}</div>
       </div>
 
       <button type="button" className="ds-mapsheet-round ds-mapsheet-locate" onClick={locate} disabled={gps} aria-label="Ma position actuelle">
@@ -161,7 +168,7 @@ function MapSheet({ initial, reverse, onCancel, onConfirm }) {
       </button>
 
       <div className="ds-mapsheet-panel">
-        <small>Point de livraison</small>
+        <small>{dem ? 'Votre position' : 'Point de livraison'}</small>
         <div className="ds-mapsheet-address">
           <Icon name="pin" size={18} />
           {address == null || moving
@@ -173,7 +180,7 @@ function MapSheet({ initial, reverse, onCancel, onConfirm }) {
           disabled={!center || moving}
           onClick={() => onConfirm(center.lat, center.lng, address)}
         >
-          <Icon name="check" size={18} strokeWidth={2.6} /> Confirmer ce point
+          <Icon name="check" size={18} strokeWidth={2.6} /> {dem ? 'C’est ici' : 'Confirmer ce point'}
         </button>
       </div>
     </div>
