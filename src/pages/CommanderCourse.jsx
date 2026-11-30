@@ -337,20 +337,20 @@ function InteractiveDakarMap({
 
   // Initialisation de l'instance google.maps.Map
   useEffect(() => {
-    if (!gmapsReady || !mapContainerRef.current || mapInstanceRef.current) return;
+    if (!gmapsReady || !mapContainerRef.current) return;
+    if (mapInstanceRef.current && mapInstanceRef.current.getDiv() === mapContainerRef.current) return;
     const gmaps = window.google.maps;
 
     const map = new gmaps.Map(mapContainerRef.current, {
       center: { lat: 14.7167, lng: -17.4677 },
       zoom: 12,
-      styles: DEM_GOOGLE_MAP_STYLE,
       disableDefaultUI: true,
       zoomControl: true,
       zoomControlOptions: {
         position: gmaps.ControlPosition.RIGHT_BOTTOM,
       },
       gestureHandling: 'greedy',
-      backgroundColor: '#021520',
+      backgroundColor: '#F1F5F9',
       clickableIcons: false,
     });
 
@@ -361,6 +361,10 @@ function InteractiveDakarMap({
     });
 
     mapInstanceRef.current = map;
+
+    return () => {
+      mapInstanceRef.current = null;
+    };
   }, [gmapsReady]);
 
   // Mise à jour des marqueurs Google Maps + Tracé DirectionsService / Polyline
@@ -500,24 +504,20 @@ function InteractiveDakarMap({
   }, [gmapsReady, pickup, delivery, driverLocation, routeCoords]);
 
   return (
-    <div className="relative w-full h-full min-h-[360px] lg:min-h-[640px] bg-[#041d2c] border border-white/15 overflow-hidden flex flex-col">
-      {/* Corner crosshairs */}
-      <span className="absolute top-0 left-0 w-2.5 h-2.5 border-t-2 border-l-2 border-cyan pointer-events-none z-20" />
-      <span className="absolute top-0 right-0 w-2.5 h-2.5 border-t-2 border-r-2 border-cyan pointer-events-none z-20" />
-      <span className="absolute bottom-0 left-0 w-2.5 h-2.5 border-b-2 border-l-2 border-cyan pointer-events-none z-20" />
-      <span className="absolute bottom-0 right-0 w-2.5 h-2.5 border-b-2 border-r-2 border-cyan pointer-events-none z-20" />
-
-      {/* Top HUD Bar : Mode placement au clic sur Google Maps */}
-      <div className="relative z-20 bg-[#021520]/95 border-b border-white/15 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-        
-        <div className="flex items-center gap-1.5">
+    <div className="relative w-full h-full min-h-[380px] lg:min-h-[600px] bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col">
+      {/* Barre supérieure simple : placer Départ ou Destination sur la carte */}
+      <div className="relative z-20 bg-white border-b border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-semibold text-slate-500">
+          Cliquez ou déplacez la carte pour placer :
+        </span>
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => onSetPlacementTarget('pickup')}
-            className={`px-3 py-1 text-[11px] font-mono font-bold uppercase tracking-wider border transition-all cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               placementTarget === 'pickup'
-                ? 'bg-[#00E08C] text-[#021520] border-[#00E08C]'
-                : 'bg-white/5 text-white/70 border-white/15 hover:border-white/40'
+                ? 'bg-[#00897B] text-white shadow-sm'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
             ● Départ
@@ -525,10 +525,10 @@ function InteractiveDakarMap({
           <button
             type="button"
             onClick={() => onSetPlacementTarget('delivery')}
-            className={`px-3 py-1 text-[11px] font-mono font-bold uppercase tracking-wider border transition-all cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               placementTarget === 'delivery'
-                ? 'bg-cyan text-[#021520] border-cyan'
-                : 'bg-white/5 text-white/70 border-white/15 hover:border-white/40'
+                ? 'bg-[#0086C8] text-white shadow-sm'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
             ■ Destination
@@ -537,63 +537,61 @@ function InteractiveDakarMap({
       </div>
 
       {/* Conteneur Google Maps + Épingle centrale en mode "Placer sur la carte" */}
-      <div className="relative w-full flex-1 min-h-[320px] flex flex-col">
-        <div ref={mapContainerRef} className="w-full flex-1 min-h-[320px] z-10" />
+      <div className="relative w-full h-[380px] lg:h-[520px]">
+        <div ref={mapContainerRef} className="w-full h-full z-10" />
 
         {isMapPlacementMode && gmapsReady && (
           <>
-            {/* Épingle centrale flottante (identique à MapPlacementPin de l'app mobile) */}
+            {/* Épingle centrale flottante */}
             <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
               <div className="flex flex-col items-center -translate-y-5 animate-bounce">
                 <div
-                  className="px-2.5 py-1 text-[10px] font-mono font-black uppercase tracking-wider border border-[#021520] shadow-lg mb-1"
+                  className="px-2.5 py-1 rounded-md text-[11px] font-bold text-white shadow-lg mb-1"
                   style={{
-                    backgroundColor: placementTarget === 'pickup' ? '#00E08C' : '#00D2FF',
-                    color: '#021520',
+                    backgroundColor: placementTarget === 'pickup' ? '#00897B' : '#0086C8',
                   }}
                 >
                   {placementTarget === 'pickup' ? 'Point de départ' : 'Destination'}
                 </div>
                 <div
-                  className="w-8 h-8 rounded-full border-4 border-[#021520] flex items-center justify-center shadow-2xl"
+                  className="w-8 h-8 rounded-full border-4 border-white flex items-center justify-center shadow-xl"
                   style={{
-                    backgroundColor: placementTarget === 'pickup' ? '#00E08C' : '#00D2FF',
-                    boxShadow: `0 0 24px ${placementTarget === 'pickup' ? '#00E08C' : '#00D2FF'}`,
+                    backgroundColor: placementTarget === 'pickup' ? '#00897B' : '#0086C8',
                   }}
                 >
-                  <div className="w-2.5 h-2.5 rounded-full bg-[#021520]" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-white" />
                 </div>
                 <div
                   className="w-1 h-4"
                   style={{
-                    backgroundColor: placementTarget === 'pickup' ? '#00E08C' : '#00D2FF',
+                    backgroundColor: placementTarget === 'pickup' ? '#00897B' : '#0086C8',
                   }}
                 />
-                <div className="w-4 h-1.5 rounded-full bg-black/50" />
+                <div className="w-4 h-1.5 rounded-full bg-black/40" />
               </div>
             </div>
 
             {/* Panneau de confirmation en bas de la carte */}
-            <div className="absolute inset-x-4 bottom-4 z-30 bg-[#021520]/95 border-2 border-cyan p-4 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="absolute inset-x-4 bottom-4 z-30 bg-white border border-slate-200 rounded-xl p-4 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <div className="text-xs font-black uppercase tracking-wider text-white flex items-center gap-2">
+                <div className="text-xs font-bold text-[#021520] flex items-center gap-1.5">
                   <MapPin
                     size={15}
-                    style={{ color: placementTarget === 'pickup' ? '#00E08C' : '#00D2FF' }}
+                    style={{ color: placementTarget === 'pickup' ? '#00897B' : '#0086C8' }}
                   />
                   <span>
                     Placez {placementTarget === 'pickup' ? 'le point de départ' : 'la destination'}
                   </span>
                 </div>
-                <p className="text-[11px] text-white/70 m-0 mt-0.5">
-                  Déplacez la carte sous l'épingle centrale (ou cliquez directement sur un lieu) puis validez.
+                <p className="text-xs text-slate-500 m-0 mt-0.5">
+                  Glissez la carte sous l'épingle puis validez.
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={onCancelPlacementMode}
-                  className="px-3 py-2.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer"
                 >
                   Annuler
                 </button>
@@ -605,16 +603,13 @@ function InteractiveDakarMap({
                       onConfirmCenterPlacement(center.lat(), center.lng());
                     }
                   }}
-                  className="px-4 py-2.5 font-black text-xs uppercase tracking-wider cursor-pointer shadow-lg flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-lg font-bold text-xs text-white cursor-pointer shadow-sm flex items-center gap-1.5"
                   style={{
-                    backgroundColor: placementTarget === 'pickup' ? '#00E08C' : '#00D2FF',
-                    color: '#021520',
+                    backgroundColor: placementTarget === 'pickup' ? '#00897B' : '#0086C8',
                   }}
                 >
-                  <Check size={15} />
-                  <span>
-                    {placementTarget === 'pickup' ? 'Valider ce départ' : 'Valider cette destination'}
-                  </span>
+                  <Check size={14} />
+                  <span>Valider</span>
                 </button>
               </div>
             </div>
@@ -623,21 +618,21 @@ function InteractiveDakarMap({
       </div>
 
       {!gmapsReady && !gmapsError && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#021520] z-10 p-6 text-center">
-          <div className="w-10 h-10 border-2 border-cyan border-t-transparent rounded-full animate-spin mb-3" />
-          <p className="text-xs font-mono uppercase tracking-widest text-white/60">
-            Chargement de Google Maps Dakar…
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-50 z-10 p-6 text-center">
+          <div className="w-8 h-8 border-2 border-[#0086C8] border-t-transparent rounded-full animate-spin mb-3" />
+          <p className="text-xs font-medium text-slate-500">
+            Chargement de la carte…
           </p>
         </div>
       )}
 
       {gmapsError && (
-        <div className="absolute inset-x-4 top-16 z-30 bg-[#021520]/95 border border-[#FF7A00] p-4 shadow-2xl space-y-2.5">
-          <div className="flex items-start gap-2.5 text-xs text-[#FF7A00]">
-            <AlertTriangle size={16} className="shrink-0 mt-0.5" />
+        <div className="absolute inset-x-4 top-16 z-30 bg-white border border-amber-300 rounded-xl p-4 shadow-xl space-y-2.5">
+          <div className="flex items-start gap-2.5 text-xs text-amber-800">
+            <AlertTriangle size={16} className="shrink-0 mt-0.5 text-amber-600" />
             <div>
-              <strong className="block uppercase">Configuration Clé Google Maps Web</strong>
-              <span className="text-white/80">{gmapsError}</span>
+              <strong className="block">Clé Google Maps Web requise</strong>
+              <span className="text-slate-600">{gmapsError}</span>
             </div>
           </div>
           <div className="flex gap-2">
@@ -646,7 +641,7 @@ function InteractiveDakarMap({
               value={customKeyInput}
               onChange={(e) => setCustomKeyInput(e.target.value)}
               placeholder="Collez votre clé Google Maps JS API (AIza...)"
-              className="flex-1 px-3 py-1.5 bg-white/10 border border-white/20 text-xs text-white font-mono focus:outline-none focus:border-cyan"
+              className="flex-1 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-[#021520] font-mono focus:outline-none focus:border-[#0086C8]"
             />
             <button
               type="button"
@@ -658,7 +653,7 @@ function InteractiveDakarMap({
                 setGmapsError(null);
                 setMapsKey(customKeyInput.trim());
               }}
-              className="px-3 py-1.5 bg-cyan text-[#021520] font-bold text-xs uppercase cursor-pointer"
+              className="px-3 py-1.5 bg-[#0086C8] text-white rounded-lg font-bold text-xs cursor-pointer"
             >
               Charger
             </button>
@@ -667,18 +662,18 @@ function InteractiveDakarMap({
       )}
 
       {/* Bandeau bas récapitulatif des points */}
-      <div className="relative z-20 bg-[#021520]/95 border-t border-white/15 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="relative z-20 bg-slate-50 border-t border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#00E08C] shrink-0" />
-          <span className="text-white/50 font-mono text-[10px] uppercase shrink-0">Départ:</span>
-          <span className="text-white font-semibold truncate">
+          <span className="w-2.5 h-2.5 rounded-full bg-[#00897B] shrink-0" />
+          <span className="text-slate-400 font-medium shrink-0">Départ :</span>
+          <span className="text-[#021520] font-semibold truncate">
             {pickup?.address || 'Non sélectionné'}
           </span>
         </div>
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          <span className="w-2.5 h-2.5 bg-cyan shrink-0" />
-          <span className="text-white/50 font-mono text-[10px] uppercase shrink-0">Arrivée:</span>
-          <span className="text-white font-semibold truncate">
+          <span className="w-2.5 h-2.5 rounded-sm bg-[#0086C8] shrink-0" />
+          <span className="text-slate-400 font-medium shrink-0">Arrivée :</span>
+          <span className="text-[#021520] font-semibold truncate">
             {delivery?.address || 'Non sélectionnée'}
           </span>
         </div>
@@ -877,41 +872,41 @@ function AddressAutocompleteField({
   return (
     <div ref={containerRef} className="relative">
       <div className="flex items-center justify-between mb-1.5">
-        <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white/80">
+        <label className="flex items-center gap-2 text-xs font-bold text-[#021520]">
           <span
-            className="w-2.5 h-2.5 inline-block shrink-0"
+            className="w-2.5 h-2.5 rounded-full inline-block shrink-0"
             style={{ backgroundColor: badgeColor }}
           />
           {label}
           {coords?.lat != null && (
-            <span className="text-[10px] font-mono text-[#00E08C] bg-[#00E08C]/10 border border-[#00E08C]/30 px-1.5 py-0.5">
+            <span className="text-[10px] font-semibold text-[#00897B] bg-[#00897B]/10 border border-[#00897B]/25 px-1.5 py-0.5 rounded">
               GPS OK
             </span>
           )}
         </label>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => {
               setOpen(false);
               if (onStartMapPlacement) onStartMapPlacement();
             }}
-            className={`inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer px-2 py-0.5 border ${
+            className={`inline-flex items-center gap-1 text-[11px] font-semibold transition-colors cursor-pointer px-2 py-1 rounded-md border ${
               isPlacingOnMap
-                ? 'bg-cyan text-[#021520] border-cyan'
-                : 'bg-white/5 text-white/85 border-white/20 hover:border-cyan hover:text-cyan'
+                ? 'bg-[#0086C8] text-white border-[#0086C8]'
+                : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-[#0086C8] hover:text-[#0086C8]'
             }`}
           >
             <MapPin size={12} />
-            <span>{isPlacingOnMap ? 'Placement actif…' : 'Sur la carte'}</span>
+            <span>{isPlacingOnMap ? 'Sur la carte…' : 'Carte'}</span>
           </button>
 
           <button
             type="button"
             onClick={handleUseGps}
             disabled={gpsLoading}
-            className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-cyan hover:text-white transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0086C8] hover:text-[#021520] transition-colors cursor-pointer px-1.5 py-1"
           >
             <Crosshair size={13} className={gpsLoading ? 'animate-spin' : ''} />
             <span>{gpsLoading ? 'GPS…' : 'Ma position'}</span>
@@ -929,7 +924,7 @@ function AddressAutocompleteField({
             if (onFocusField) onFocusField();
           }}
           placeholder={placeholder}
-          className="w-full pl-10 pr-9 py-3.5 bg-white/[0.06] border border-white/20 focus:border-cyan text-white placeholder-white/40 text-sm focus:outline-none transition-colors"
+          className="w-full pl-10 pr-9 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#0086C8] text-[#021520] placeholder-slate-400 text-sm focus:outline-none transition-colors"
         />
         <MapPin
           size={16}
@@ -944,7 +939,7 @@ function AddressAutocompleteField({
               onSelectLocation({ address: '', lat: null, lng: null });
             }}
             aria-label="Effacer l'adresse"
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white cursor-pointer"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#021520] cursor-pointer"
           >
             <X size={15} />
           </button>
@@ -952,39 +947,39 @@ function AddressAutocompleteField({
       </div>
 
       {gpsError && (
-        <p className="text-xs text-[#FF5C5C] mt-1.5">{gpsError}</p>
+        <p className="text-xs text-red-600 mt-1.5">{gpsError}</p>
       )}
 
-      {/* Liste déroulante des suggestions (Action Carte + Google Places + Quartiers de Dakar) */}
+      {/* Liste déroulante des suggestions */}
       {open && (remotePredictions.length > 0 || localZoneMatches.length > 0) && (
-        <div className="absolute left-0 right-0 top-full mt-1 z-50 bg-[#071f2e] border border-cyan/40 shadow-2xl max-h-64 overflow-y-auto">
+        <div className="absolute left-0 right-0 top-full mt-1.5 z-50 bg-white border border-slate-200 rounded-xl shadow-xl max-h-64 overflow-y-auto">
           <button
             type="button"
             onClick={() => {
               setOpen(false);
               if (onStartMapPlacement) onStartMapPlacement();
             }}
-            className="w-full text-left px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider text-cyan bg-cyan/10 hover:bg-cyan/20 border-b border-cyan/30 flex items-center justify-between cursor-pointer"
+            className="w-full text-left px-3.5 py-2.5 text-xs font-bold text-[#0086C8] bg-cyan/10 hover:bg-cyan/20 border-b border-slate-100 flex items-center justify-between cursor-pointer"
           >
             <span className="flex items-center gap-2">
-              <MapPin size={14} className="text-cyan shrink-0" />
-              <span>Placer le repère directement sur la carte</span>
+              <MapPin size={14} className="text-[#0086C8] shrink-0" />
+              <span>Placer le repère sur la carte</span>
             </span>
-            <span className="font-mono text-[10px]">Carte →</span>
+            <span className="text-[11px]">Carte →</span>
           </button>
           {remotePredictions.length > 0 && (
             <div>
-              <div className="px-3 py-1.5 bg-white/5 text-[10px] font-mono uppercase tracking-widest text-cyan border-b border-white/10">
-                Adresses suggérées (Google Maps)
+              <div className="px-3.5 py-1.5 bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100">
+                Google Maps
               </div>
               {remotePredictions.map((pred) => (
                 <button
                   key={pred.place_id}
                   type="button"
                   onClick={() => handlePickGooglePrediction(pred)}
-                  className="w-full text-left px-3.5 py-2.5 text-xs sm:text-sm text-white hover:bg-cyan/15 border-b border-white/5 flex items-center gap-2.5 transition-colors cursor-pointer"
+                  className="w-full text-left px-3.5 py-2.5 text-xs sm:text-sm text-[#021520] hover:bg-cyan/10 border-b border-slate-100 flex items-center gap-2.5 transition-colors cursor-pointer"
                 >
-                  <MapPin size={14} className="text-cyan shrink-0" />
+                  <MapPin size={14} className="text-[#0086C8] shrink-0" />
                   <span className="truncate">{pred.description}</span>
                 </button>
               ))}
@@ -993,23 +988,23 @@ function AddressAutocompleteField({
 
           {localZoneMatches.length > 0 && (
             <div>
-              <div className="px-3 py-1.5 bg-white/5 text-[10px] font-mono uppercase tracking-widest text-white/60 border-b border-white/10 flex items-center justify-between">
+              <div className="px-3.5 py-1.5 bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100 flex items-center justify-between">
                 <span>Quartiers de Dakar</span>
-                {loadingRemote && <span className="text-cyan">Recherche…</span>}
+                {loadingRemote && <span className="text-[#0086C8]">Recherche…</span>}
               </div>
               {localZoneMatches.map((z) => (
                 <button
                   key={z.name}
                   type="button"
                   onClick={() => handlePickDakarZone(z)}
-                  className="w-full text-left px-3.5 py-2.5 text-xs sm:text-sm text-white/90 hover:bg-cyan/15 border-b border-white/5 flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                  className="w-full text-left px-3.5 py-2.5 text-xs sm:text-sm text-[#021520] hover:bg-cyan/10 border-b border-slate-100 flex items-center justify-between gap-2 transition-colors cursor-pointer"
                 >
                   <span className="flex items-center gap-2">
-                    <Navigation size={13} className="text-[#00E08C] shrink-0" />
+                    <Navigation size={13} className="text-[#00897B] shrink-0" />
                     <span className="font-semibold">{z.name}</span>
-                    <span className="text-white/40 text-xs">· Dakar</span>
+                    <span className="text-slate-400 text-xs">· Dakar</span>
                   </span>
-                  <span className="text-[10px] font-mono text-cyan uppercase">Choisir →</span>
+                  <span className="text-[11px] font-semibold text-[#0086C8]">Choisir</span>
                 </button>
               ))}
             </div>
@@ -1115,6 +1110,24 @@ export default function CommanderCourse() {
   const [promoMessage, setPromoMessage] = useState(null);
   const [promoError, setPromoError] = useState(null);
   const [checkingPromo, setCheckingPromo] = useState(false);
+
+  // ── Vérification OTP sur le numéro de l'expéditeur (pour que clientPhone === senderPhone) ──
+  const [otpSentForPhone, setOtpSentForPhone] = useState('');
+  const [otpCode, setOtpCode] = useState('');
+  const [otpSending, setOtpSending] = useState(false);
+  const [otpError, setOtpError] = useState(null);
+  const [otpCooldown, setOtpCooldown] = useState(0);
+
+  useEffect(() => {
+    if (otpCooldown <= 0) return;
+    const t = setTimeout(() => setOtpCooldown((c) => Math.max(0, c - 1)), 1000);
+    return () => clearTimeout(t);
+  }, [otpCooldown]);
+
+  const getUserTokenKey = useCallback(
+    (e164Phone) => `dem_web_user_token_${apiUrl}_${e164Phone}`,
+    [apiUrl]
+  );
 
   // ── Soumission & Suivi de commande ──
   const [submittingOrder, setSubmittingOrder] = useState(false);
@@ -1360,8 +1373,34 @@ export default function CommanderCourse() {
     }
   }
 
-  // ── Création directe de la commande sur POST /orders (sans validation SMS) ──
-  async function executeCreateOrder() {
+  // ── Envoi du code OTP SMS sur le numéro de l'expéditeur ──
+  async function sendSenderOtp(e164Sender) {
+    setOtpSending(true);
+    setOtpError(null);
+    try {
+      const res = await fetch(`${API_URL}/auth/send-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: e164Sender }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.message || "Impossible d'envoyer le code SMS.");
+      }
+      setOtpSentForPhone(e164Sender);
+      setOtpCode('');
+      setOtpCooldown(Number(data.resendAfter) || 45);
+      return true;
+    } catch (err) {
+      setOtpError(err.message);
+      return false;
+    } finally {
+      setOtpSending(false);
+    }
+  }
+
+  // ── Création de la commande sur POST /orders avec le vrai JWT de l'expéditeur ──
+  async function executeCreateOrder(overrideToken = null) {
     // Résolution de secours si l'utilisateur a tapé un nom de quartier sans cliquer la liste
     let pLat = pickupCoords.lat;
     let pLng = pickupCoords.lng;
@@ -1392,6 +1431,17 @@ export default function CommanderCourse() {
       return;
     }
 
+    const e164Sender = toE164Senegal(senderPhone);
+    const userTokenKey = getUserTokenKey(e164Sender);
+    const userToken = overrideToken || localStorage.getItem(userTokenKey) || '';
+
+    // Si ce numéro d'expéditeur n'est pas encore vérifié sur ce navigateur, on envoie le code SMS
+    if (!userToken) {
+      setSubmitError(null);
+      await sendSenderOtp(e164Sender);
+      return;
+    }
+
     setSubmittingOrder(true);
     setSubmitError(null);
 
@@ -1412,7 +1462,7 @@ export default function CommanderCourse() {
       deliveryAddress: deliveryAddress.trim(),
       deliveryLatitude: Number(dLat),
       deliveryLongitude: Number(dLng),
-      senderPhone: toE164Senegal(senderPhone),
+      senderPhone: e164Sender,
       ...(senderName.trim() ? { senderName: senderName.trim() } : {}),
       receiverPhone: toE164Senegal(receiverPhone),
       ...(receiverName.trim() ? { receiverName: receiverName.trim() } : {}),
@@ -1423,30 +1473,21 @@ export default function CommanderCourse() {
     };
 
     try {
-      let activeToken = await ensureSilentWebToken(false);
-      if (!activeToken) {
-        throw new Error('Impossible d’établir la connexion avec le serveur DEM.');
-      }
-
-      let res = await fetch(`${API_URL}/orders`, {
+      const res = await fetch(`${API_URL}/orders`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${activeToken}`,
+          Authorization: `Bearer ${userToken}`,
         },
         body: JSON.stringify(payload),
       });
 
       if (res.status === 401) {
-        activeToken = await ensureSilentWebToken(true);
-        res = await fetch(`${API_URL}/orders`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${activeToken}`,
-          },
-          body: JSON.stringify(payload),
-        });
+        // Token expiré : on demande une nouvelle vérification OTP sur le numéro expéditeur
+        localStorage.removeItem(userTokenKey);
+        setSubmittingOrder(false);
+        await sendSenderOtp(e164Sender);
+        return;
       }
 
       const data = await res.json().catch(() => ({}));
@@ -1455,13 +1496,50 @@ export default function CommanderCourse() {
       }
 
       const createdOrder = data.order || data;
+      setToken(userToken);
       setActiveOrder(createdOrder);
       setPaymentSession(null);
+      setOtpSentForPhone('');
+      setOtpCode('');
       setSearchParams({ track: createdOrder.id });
       setStep('tracking');
     } catch (err) {
       setSubmitError(err.message);
     } finally {
+      setSubmittingOrder(false);
+    }
+  }
+
+  // ── Validation du code OTP puis création immédiate de la course ──
+  async function handleVerifyOtpAndCreateOrder(e) {
+    e.preventDefault();
+    const e164Sender = toE164Senegal(senderPhone);
+    const cleanedCode = otpCode.replace(/\D/g, '').trim();
+    if (cleanedCode.length < 4) {
+      setOtpError('Veuillez saisir le code reçu par SMS.');
+      return;
+    }
+
+    setSubmittingOrder(true);
+    setOtpError(null);
+    setSubmitError(null);
+
+    try {
+      const res = await fetch(`${API_URL}/auth/verify-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: e164Sender, code: cleanedCode }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.token) {
+        throw new Error(data.message || 'Code SMS invalide ou expiré.');
+      }
+
+      localStorage.setItem(getUserTokenKey(e164Sender), data.token);
+      setToken(data.token);
+      await executeCreateOrder(data.token);
+    } catch (err) {
+      setOtpError(err.message);
       setSubmittingOrder(false);
     }
   }
@@ -1626,89 +1704,75 @@ export default function CommanderCourse() {
     isValidSenegalMobile(receiverPhone);
 
   return (
-    <div
-      data-header-theme="black"
-      className="w-full min-h-screen bg-[#021520] text-white pt-24 pb-20 font-['DM_Sans',sans-serif] selection:bg-cyan selection:text-[#021520]"
-    >
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+    <div className="w-full min-h-screen bg-[#F8FAFC] text-[#021520] pt-28 sm:pt-32 lg:pt-36 pb-16 font-['DM_Sans',sans-serif] selection:bg-[#00D2FF] selection:text-[#021520]">
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-8 lg:px-10">
 
-        {/* ── EN-TÊTE DE LA CONSOLE DE COMMANDE ── */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 mb-8 border-b border-white/15">
+        {/* ── EN-TÊTE SIMPLE & ÉPURÉ ── */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-7 border-b border-slate-200">
           <div>
-            <h1 className="text-3xl sm:text-5xl font-black uppercase tracking-tight leading-none">
-              Commander une <span className="text-cyan">Course DEM</span>
+            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#021520] m-0">
+              Commander une <span className="text-[#0086C8]">course</span> depuis le site web
             </h1>
-            <p className="text-sm sm:text-base text-white/70 mt-2 max-w-2xl font-['Poppins',sans-serif]">
-              Estimez votre tarif instantanément, commandez votre coursier moto en quelques clics et suivez votre livraison en temps réel.
+            <p className="text-sm text-slate-500 mt-1.5 m-0 font-['Poppins',sans-serif]">
+              Choisissez votre trajet à Dakar, voyez le prix exact et lancez votre coursier sans inscription.
             </p>
           </div>
 
-          {/* Barre d'actions */}
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <div className="px-3.5 py-2 bg-white/[0.04] border border-white/10 text-xs text-white/70 font-mono">
-              Commande directe · Sans inscription
-            </div>
-          </div>
+          <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-600 self-start md:self-auto">
+            <span className="w-2 h-2 rounded-full bg-[#00897B]" />
+            Commande directe · Espèces au coursier
+          </span>
         </div>
 
-        {/* ── GRILLE PRINCIPALE : ASSISTANT (GAUCHE) + CARTE INTERACTIVE (DROITE) ── */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* ── GRILLE PRINCIPALE : FORMULAIRE (GAUCHE) + CARTE (DROITE) ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
 
-          {/* ── COLONNE GAUCHE : FORMULAIRE & SUIVI (5 COLONNES) ── */}
-          <div className="lg:col-span-5 bg-[#041d2c] border border-white/15 p-5 sm:p-7 relative shadow-2xl">
-            {/* 4 Corner Crosshairs */}
-            <span className="absolute -top-[1px] -left-[1px] w-2.5 h-2.5 border-t-2 border-l-2 border-cyan pointer-events-none" />
-            <span className="absolute -top-[1px] -right-[1px] w-2.5 h-2.5 border-t-2 border-r-2 border-cyan pointer-events-none" />
-            <span className="absolute -bottom-[1px] -left-[1px] w-2.5 h-2.5 border-b-2 border-l-2 border-cyan pointer-events-none" />
-            <span className="absolute -bottom-[1px] -right-[1px] w-2.5 h-2.5 border-b-2 border-r-2 border-cyan pointer-events-none" />
+          {/* ── COLONNE GAUCHE : FORMULAIRE & SUIVI ── */}
+          <div className="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-sm">
 
-            {/* Barre de progression des étapes (sauf en mode suivi) */}
+            {/* Barre d'étapes minimaliste */}
             {step !== 'tracking' && (
-              <div className="mb-6">
-                <div className="grid grid-cols-3 gap-2 mb-2">
-                  {[
-                    { num: 1, label: '01. Trajet & Prix' },
-                    { num: 2, label: '02. Détails Colis' },
-                    { num: 3, label: '03. Validation' },
-                  ].map((item) => {
-                    const active = step === item.num;
-                    const done = step > item.num;
-                    return (
-                      <button
-                        key={item.num}
-                        type="button"
-                        onClick={() => {
-                          if (item.num === 1) setStep(1);
-                          if (item.num === 2 && isRouteValid) setStep(2);
-                          if (item.num === 3 && isDetailsValid) setStep(3);
-                        }}
-                        className={`text-left py-2 px-2.5 border-b-2 transition-all cursor-pointer ${
-                          active
-                            ? 'border-cyan text-cyan font-black'
-                            : done
-                            ? 'border-[#00E08C] text-[#00E08C] font-bold'
-                            : 'border-white/15 text-white/40 font-semibold'
-                        }`}
-                      >
-                        <span className="text-[11px] font-mono uppercase tracking-wider block truncate">
-                          {item.label}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+              <div className="grid grid-cols-3 gap-2 p-1 bg-slate-100 rounded-xl mb-6">
+                {[
+                  { num: 1, label: '1. Trajet' },
+                  { num: 2, label: '2. Infos' },
+                  { num: 3, label: '3. Confirmer' },
+                ].map((item) => {
+                  const active = step === item.num;
+                  const done = step > item.num;
+                  return (
+                    <button
+                      key={item.num}
+                      type="button"
+                      onClick={() => {
+                        if (item.num === 1) setStep(1);
+                        if (item.num === 2 && isRouteValid) setStep(2);
+                        if (item.num === 3 && isDetailsValid) setStep(3);
+                      }}
+                      className={`py-2 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                        active
+                          ? 'bg-white text-[#021520] shadow-sm'
+                          : done
+                          ? 'text-[#00897B] hover:bg-white/60'
+                          : 'text-slate-400'
+                      }`}
+                    >
+                      {done ? `✓ ${item.label.slice(3)}` : item.label}
+                    </button>
+                  );
+                })}
               </div>
             )}
 
             {/* ================================================================
-                ÉTAPE 1 : TRAJET & TARIF EN TEMPS RÉEL
+                ÉTAPE 1 : TRAJET & TARIF
                ================================================================ */}
             {step === 1 && (
-              <div className="space-y-5">
+              <div className="space-y-4">
                 <AddressAutocompleteField
-                  label="Point de départ (Collecte)"
-                  badgeColor="#00E08C"
-                  placeholder="Quartier, rue, repère ou commerce à Dakar…"
+                  label="Départ (Collecte)"
+                  badgeColor="#00897B"
+                  placeholder="Quartier, rue ou repère à Dakar…"
                   value={pickupAddress}
                   coords={pickupCoords}
                   isPlacingOnMap={isMapPlacementMode && placementTarget === 'pickup'}
@@ -1725,18 +1789,15 @@ export default function CommanderCourse() {
                   }}
                 />
 
-                {/* Bouton inverser + Raccourcis quartiers */}
+                {/* Ligne inverser + quartiers populaires */}
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 overflow-x-auto py-1 no-scrollbar">
-                    <span className="text-[10px] font-mono uppercase text-white/45 shrink-0">
-                      Accès rapide :
-                    </span>
-                    {QUICK_ZONES.slice(0, 4).map((q) => (
+                  <div className="flex items-center gap-1.5 overflow-x-auto py-0.5 no-scrollbar">
+                    {QUICK_ZONES.slice(0, 5).map((q) => (
                       <button
                         key={q}
                         type="button"
                         onClick={() => handleQuickZonePick(q)}
-                        className="px-2 py-0.5 bg-white/5 hover:bg-cyan/15 border border-white/10 hover:border-cyan/40 text-[11px] text-white/80 hover:text-cyan transition-colors shrink-0 cursor-pointer"
+                        className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-cyan/15 hover:text-[#0086C8] text-[11px] font-semibold text-slate-600 transition-colors shrink-0 cursor-pointer"
                       >
                         {q}
                       </button>
@@ -1747,7 +1808,7 @@ export default function CommanderCourse() {
                     type="button"
                     onClick={handleSwapAddresses}
                     title="Inverser départ et destination"
-                    className="p-2 bg-white/5 hover:bg-cyan/20 border border-white/15 hover:border-cyan text-white/80 hover:text-cyan transition-colors shrink-0 cursor-pointer"
+                    className="p-2 rounded-lg bg-slate-100 hover:bg-cyan/15 text-slate-600 hover:text-[#0086C8] transition-colors shrink-0 cursor-pointer"
                   >
                     <ArrowUpDown size={15} />
                   </button>
@@ -1755,8 +1816,8 @@ export default function CommanderCourse() {
 
                 <AddressAutocompleteField
                   label="Destination (Livraison)"
-                  badgeColor="#00D2FF"
-                  placeholder="Où livrer le colis ? (Quartier, rue, client…)"
+                  badgeColor="#0086C8"
+                  placeholder="Où livrer le colis ?"
                   value={deliveryAddress}
                   coords={deliveryCoords}
                   isPlacingOnMap={isMapPlacementMode && placementTarget === 'delivery'}
@@ -1770,101 +1831,83 @@ export default function CommanderCourse() {
                   }}
                 />
 
-                {/* Autres quartiers rapides */}
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {QUICK_ZONES.slice(4).map((q) => (
-                    <button
-                      key={q}
-                      type="button"
-                      onClick={() => handleQuickZonePick(q)}
-                      className="px-2.5 py-1 bg-white/[0.03] hover:bg-cyan/15 border border-white/10 hover:border-cyan/40 text-[11px] text-white/70 hover:text-cyan transition-colors cursor-pointer"
-                    >
-                      + {q}
-                    </button>
-                  ))}
-                </div>
-
-                {/* ── AFFICHAGE DES TARIFS SIMPLE vs EXPRESS ── */}
+                {/* ── FORMULES SIMPLE vs EXPRESS ── */}
                 {activeQuotes ? (
-                  <div className="pt-3 border-t border-white/10 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-mono uppercase tracking-wider text-white/70 font-bold">
-                        Choisissez votre formule
-                      </span>
-                      <span className="text-xs font-mono text-cyan">
-                        {displayedDistanceKm ? `≈ ${displayedDistanceKm} km` : ''}{' '}
-                        {displayedDurationMin ? `· ~${displayedDurationMin} min à moto` : ''}
+                  <div className="pt-4 border-t border-slate-100 space-y-3">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-bold text-[#021520]">Formule de livraison</span>
+                      <span className="font-semibold text-slate-500">
+                        {displayedDistanceKm ? `≈ ${displayedDistanceKm} km` : ''}
+                        {displayedDurationMin ? ` · ~${displayedDurationMin} min` : ''}
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {/* Livraison Simple */}
+                    <div className="grid grid-cols-2 gap-3">
+                      {/* Simple */}
                       <button
                         type="button"
                         onClick={() => setPriority('NORMAL')}
-                        className={`p-4 text-left border transition-all cursor-pointer relative ${
+                        className={`p-4 rounded-xl text-left border-2 transition-all cursor-pointer ${
                           priority === 'NORMAL'
-                            ? 'bg-cyan/15 border-cyan shadow-[0_0_20px_rgba(0,210,255,0.2)]'
-                            : 'bg-white/[0.03] border-white/15 hover:border-white/35'
+                            ? 'bg-cyan/10 border-[#0086C8]'
+                            : 'bg-white border-slate-200 hover:border-slate-300'
                         }`}
                       >
-                        <div className="flex items-center justify-between mb-1.5">
-                          <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-white">
-                            <Package size={15} className="text-cyan" />
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#021520]">
+                            <Package size={15} className="text-[#0086C8]" />
                             Simple
                           </span>
                           {priority === 'NORMAL' && (
-                            <span className="w-2 h-2 bg-cyan inline-block" />
+                            <Check size={14} className="text-[#0086C8]" />
                           )}
                         </div>
-                        <div className="text-xl font-black text-cyan">
+                        <div className="text-xl font-black text-[#021520]">
                           {formatFcfa(activeQuotes.NORMAL.total)}
                         </div>
-                        <p className="text-[11px] text-white/60 mt-1 m-0">
-                          Collecte et livraison standard rapide
+                        <p className="text-[11px] text-slate-500 mt-1 m-0">
+                          Livraison standard rapide
                         </p>
                       </button>
 
-                      {/* Livraison Express */}
+                      {/* Express */}
                       <button
                         type="button"
                         onClick={() => setPriority('EXPRESS')}
-                        className={`p-4 text-left border transition-all cursor-pointer relative ${
+                        className={`p-4 rounded-xl text-left border-2 transition-all cursor-pointer ${
                           priority === 'EXPRESS'
-                            ? 'bg-[#FF7A00]/15 border-[#FF7A00] shadow-[0_0_20px_rgba(255,122,0,0.25)]'
-                            : 'bg-white/[0.03] border-white/15 hover:border-white/35'
+                            ? 'bg-[#FF7A00]/10 border-[#FF7A00]'
+                            : 'bg-white border-slate-200 hover:border-slate-300'
                         }`}
                       >
-                        <div className="flex items-center justify-between mb-1.5">
-                          <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-white">
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#021520]">
                             <Zap size={15} className="text-[#FF7A00]" />
                             Express
                           </span>
-                          <span className="text-[10px] font-mono font-bold uppercase px-1.5 py-0.5 bg-[#FF7A00]/20 text-[#FF7A00]">
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#FF7A00]/15 text-[#FF7A00]">
                             Prioritaire
                           </span>
                         </div>
                         <div className="text-xl font-black text-[#FF7A00]">
                           {formatFcfa(activeQuotes.EXPRESS.total)}
                         </div>
-                        <p className="text-[11px] text-white/60 mt-1 m-0">
-                          Coursier le plus proche assigné en priorité
+                        <p className="text-[11px] text-slate-500 mt-1 m-0">
+                          Coursier assigné en priorité
                         </p>
                       </button>
                     </div>
 
                     {loadingEstimate && (
-                      <p className="text-[11px] font-mono text-white/50">
-                        Actualisation du tarif en direct…
+                      <p className="text-[11px] text-slate-400 m-0">
+                        Calcul du tarif en cours…
                       </p>
                     )}
                   </div>
                 ) : (
-                  <div className="p-4 bg-white/[0.03] border border-white/10 text-xs text-white/60 flex items-center gap-3">
-                    <Navigation size={18} className="text-cyan shrink-0" />
-                    <span>
-                      Renseignez le point de départ et la destination (ou cliquez sur la carte) pour afficher le prix exact de la course.
-                    </span>
+                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 flex items-center gap-2.5">
+                    <Navigation size={16} className="text-[#0086C8] shrink-0" />
+                    <span>Indiquez le départ et la destination pour voir le prix exact.</span>
                   </div>
                 )}
 
@@ -1872,7 +1915,6 @@ export default function CommanderCourse() {
                   type="button"
                   disabled={!isRouteValid}
                   onClick={() => {
-                    // Assure les coordonnées de secours si l'adresse a été tapée manuellement
                     if (pickupCoords.lat == null) {
                       const z = findMatchingZone(pickupAddress);
                       if (z) setPickupCoords({ lat: z.lat, lng: z.lng });
@@ -1883,62 +1925,58 @@ export default function CommanderCourse() {
                     }
                     setStep(2);
                   }}
-                  className={`w-full py-4 font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${
+                  className={`w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all ${
                     isRouteValid
-                      ? 'bg-cyan text-[#021520] hover:bg-white cursor-pointer shadow-lg shadow-cyan/20'
-                      : 'bg-white/10 text-white/40 cursor-not-allowed border border-white/10'
+                      ? 'bg-[#0086C8] hover:bg-[#021520] text-white cursor-pointer shadow-sm'
+                      : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                   }`}
                 >
-                  <span>Continuer vers les détails</span>
-                  <ChevronRight size={18} />
+                  <span>Continuer</span>
+                  <ChevronRight size={17} />
                 </button>
               </div>
             )}
 
             {/* ================================================================
-                ÉTAPE 2 : DÉTAILS DU COLIS, DESTINATAIRE, EXPÉDITEUR & PROMO
+                ÉTAPE 2 : CONTACTS & COLIS
                ================================================================ */}
             {step === 2 && (
-              <div className="space-y-5">
-                {/* Rappel compact du trajet */}
-                <div className="p-3.5 bg-white/[0.04] border border-white/15 flex items-center justify-between gap-3">
+              <div className="space-y-4">
+                {/* Rappel trajet */}
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
                   <div className="min-w-0 flex-1 text-xs space-y-1">
                     <div className="flex items-center gap-2 truncate">
-                      <span className="w-2 h-2 rounded-full bg-[#00E08C] shrink-0" />
-                      <span className="text-white/60">De :</span>
-                      <span className="font-bold text-white truncate">{pickupAddress}</span>
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                      <span className="font-semibold text-[#021520] truncate">{pickupAddress}</span>
                     </div>
                     <div className="flex items-center gap-2 truncate">
-                      <span className="w-2 h-2 bg-cyan shrink-0" />
-                      <span className="text-white/60">À :</span>
-                      <span className="font-bold text-white truncate">{deliveryAddress}</span>
+                      <span className="w-2 h-2 rounded-sm bg-[#0086C8] shrink-0" />
+                      <span className="font-semibold text-[#021520] truncate">{deliveryAddress}</span>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => setStep(1)}
-                    className="px-2.5 py-1.5 bg-white/5 hover:bg-white/15 border border-white/15 text-[11px] font-mono uppercase text-cyan shrink-0 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-[#0086C8] text-xs font-semibold text-[#0086C8] shrink-0 cursor-pointer"
                   >
                     Modifier
                   </button>
                 </div>
 
-                {/* 1. Coordonnées de l'Expéditeur (Point de départ) */}
-                <div className="p-4 bg-white/[0.03] border border-white/10 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-black uppercase tracking-wider text-[#00E08C] flex items-center gap-2">
-                      <User size={14} />
-                      Expéditeur (au point de départ) *
-                    </span>
-                  </div>
+                {/* Expéditeur */}
+                <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200 space-y-3">
+                  <span className="text-xs font-bold text-[#021520] flex items-center gap-1.5">
+                    <User size={14} className="text-emerald-600" />
+                    Expéditeur *
+                  </span>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-semibold uppercase text-white/60 mb-1">
-                        Téléphone Expéditeur *
+                      <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                        Téléphone *
                       </label>
                       <div className="flex">
-                        <span className="inline-flex items-center px-2.5 bg-white/10 border border-r-0 border-white/20 text-xs font-mono text-white/80">
+                        <span className="inline-flex items-center px-2.5 bg-slate-100 border border-r-0 border-slate-200 rounded-l-lg text-xs font-semibold text-slate-500">
                           +221
                         </span>
                         <input
@@ -1946,37 +1984,37 @@ export default function CommanderCourse() {
                           value={senderPhone}
                           onChange={(e) => setSenderPhone(e.target.value)}
                           placeholder="77 123 45 67"
-                          className="w-full px-3 py-2.5 bg-white/[0.06] border border-white/20 focus:border-cyan text-white text-sm focus:outline-none"
+                          className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-r-lg focus:border-[#0086C8] text-[#021520] text-sm focus:outline-none"
                         />
                       </div>
                       {senderPhone.trim().length > 0 && !isValidSenegalMobile(senderPhone) && (
-                        <p className="text-[11px] text-[#FF5C5C] mt-1">
-                          Format attendu : 70, 71, 75, 76, 77 ou 78 (9 chiffres)
+                        <p className="text-[11px] text-red-600 mt-1">
+                          Numéro à 9 chiffres (70, 71, 75, 76, 77 ou 78)
                         </p>
                       )}
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold uppercase text-white/60 mb-1">
-                        Nom de l'expéditeur
+                      <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                        Nom (optionnel)
                       </label>
                       <input
                         type="text"
                         value={senderName}
                         onChange={(e) => setSenderName(e.target.value)}
                         placeholder="Ex: Fatou Ndiaye"
-                        className="w-full px-3 py-2.5 bg-white/[0.06] border border-white/20 focus:border-cyan text-white text-sm focus:outline-none"
+                        className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg focus:border-[#0086C8] text-[#021520] text-sm focus:outline-none"
                       />
                     </div>
                   </div>
                 </div>
 
-                {/* 2. Coordonnées du Destinataire (Point de livraison) */}
-                <div className="p-4 bg-white/[0.03] border border-white/10 space-y-3">
+                {/* Destinataire */}
+                <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-black uppercase tracking-wider text-cyan flex items-center gap-2">
-                      <Phone size={14} />
-                      Destinataire (à livrer) *
+                    <span className="text-xs font-bold text-[#021520] flex items-center gap-1.5">
+                      <Phone size={14} className="text-[#0086C8]" />
+                      Destinataire *
                     </span>
                     {senderPhone.trim().length > 0 && (
                       <button
@@ -1985,7 +2023,7 @@ export default function CommanderCourse() {
                           setReceiverPhone(senderPhone);
                           if (senderName) setReceiverName(senderName);
                         }}
-                        className="text-[11px] font-mono text-cyan hover:underline cursor-pointer"
+                        className="text-[11px] font-semibold text-[#0086C8] hover:underline cursor-pointer"
                       >
                         Même contact
                       </button>
@@ -1994,11 +2032,11 @@ export default function CommanderCourse() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-semibold uppercase text-white/60 mb-1">
-                        Téléphone Destinataire *
+                      <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                        Téléphone *
                       </label>
                       <div className="flex">
-                        <span className="inline-flex items-center px-2.5 bg-white/10 border border-r-0 border-white/20 text-xs font-mono text-white/80">
+                        <span className="inline-flex items-center px-2.5 bg-slate-100 border border-r-0 border-slate-200 rounded-l-lg text-xs font-semibold text-slate-500">
                           +221
                         </span>
                         <input
@@ -2006,37 +2044,36 @@ export default function CommanderCourse() {
                           value={receiverPhone}
                           onChange={(e) => setReceiverPhone(e.target.value)}
                           placeholder="77 000 00 00"
-                          className="w-full px-3 py-2.5 bg-white/[0.06] border border-white/20 focus:border-cyan text-white text-sm focus:outline-none"
+                          className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-r-lg focus:border-[#0086C8] text-[#021520] text-sm focus:outline-none"
                         />
                       </div>
                       {receiverPhone.trim().length > 0 && !isValidSenegalMobile(receiverPhone) && (
-                        <p className="text-[11px] text-[#FF5C5C] mt-1">
-                          Format attendu : 70, 71, 75, 76, 77 ou 78 (9 chiffres)
+                        <p className="text-[11px] text-red-600 mt-1">
+                          Numéro à 9 chiffres (70, 71, 75, 76, 77 ou 78)
                         </p>
                       )}
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold uppercase text-white/60 mb-1">
-                        Nom du destinataire
+                      <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                        Nom (optionnel)
                       </label>
                       <input
                         type="text"
                         value={receiverName}
                         onChange={(e) => setReceiverName(e.target.value)}
                         placeholder="Ex: Moussa Diop"
-                        className="w-full px-3 py-2.5 bg-white/[0.06] border border-white/20 focus:border-cyan text-white text-sm focus:outline-none"
+                        className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg focus:border-[#0086C8] text-[#021520] text-sm focus:outline-none"
                       />
                     </div>
                   </div>
                 </div>
 
-                {/* 3. Nature du colis & Instructions */}
-                <div className="p-4 bg-white/[0.03] border border-white/10 space-y-3">
-                  <span className="text-xs font-black uppercase tracking-wider text-white/85 flex items-center gap-2">
-                    <Package size={14} className="text-cyan" />
-                    Nature du colis &amp; Repère
-                  </span>
+                {/* Nature du colis & Repère */}
+                <div className="space-y-2.5">
+                  <label className="text-xs font-bold text-[#021520] block">
+                    Colis &amp; repère
+                  </label>
 
                   <div className="flex flex-wrap gap-1.5">
                     {PACKAGE_TAGS.map((tag) => {
@@ -2046,10 +2083,10 @@ export default function CommanderCourse() {
                           key={tag}
                           type="button"
                           onClick={() => setSelectedTag(tag)}
-                          className={`px-2.5 py-1 text-xs font-semibold border transition-colors cursor-pointer ${
+                          className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                             active
-                              ? 'bg-cyan/20 border-cyan text-cyan'
-                              : 'bg-white/5 border-white/10 text-white/70 hover:text-white'
+                              ? 'bg-[#0086C8] border-[#0086C8] text-white'
+                              : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
                           }`}
                         >
                           {tag}
@@ -2058,28 +2095,21 @@ export default function CommanderCourse() {
                     })}
                   </div>
 
-                  <div>
-                    <input
-                      type="text"
-                      value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                      placeholder="Précisions ou repère (ex: face pharmacie, portail noir, appeler à l'arrivée…)"
-                      className="w-full px-3.5 py-2.5 bg-white/[0.06] border border-white/20 focus:border-cyan text-white text-xs sm:text-sm focus:outline-none"
-                    />
-                  </div>
+                  <input
+                    type="text"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Repère ou consigne (ex: face pharmacie, portail noir…)"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#0086C8] text-[#021520] text-xs sm:text-sm focus:outline-none"
+                  />
                 </div>
 
-                {/* 4. Mode de règlement */}
-                <div className="p-4 bg-white/[0.03] border border-white/10 space-y-2">
-                  <span className="text-xs font-black uppercase tracking-wider text-white/85 flex items-center gap-2">
-                    <CreditCard size={14} className="text-[#00E08C]" />
-                    Mode de règlement
+                {/* Mode de règlement simple */}
+                <div className="flex items-center justify-between text-xs text-slate-600 pt-1">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#021520]">
+                    <CreditCard size={14} className="text-emerald-600" />
+                    Règlement en espèces au coursier
                   </span>
-
-                  <div className="text-white text-xs font-bold flex items-center justify-between">
-                    <span>Règlement en espèces au coursier</span>
-                    <span className="text-[10px] font-mono uppercase text-[#00E08C]">Espèces uniquement</span>
-                  </div>
                 </div>
 
                 {/* Boutons Retour / Suivant */}
@@ -2087,111 +2117,7 @@ export default function CommanderCourse() {
                   <button
                     type="button"
                     onClick={() => setStep(1)}
-                    className="px-4 py-3.5 bg-white/5 hover:bg-white/10 border border-white/20 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <ChevronLeft size={16} />
-                    <span>Trajet</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={!isDetailsValid}
-                    onClick={() => setStep(3)}
-                    className={`flex-1 py-3.5 font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${
-                      isDetailsValid
-                        ? 'bg-cyan text-[#021520] hover:bg-white cursor-pointer shadow-lg shadow-cyan/20'
-                        : 'bg-white/10 text-white/40 cursor-not-allowed border border-white/10'
-                    }`}
-                  >
-                    <span>Vérifier &amp; Commander</span>
-                    <ChevronRight size={18} />
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* ================================================================
-                ÉTAPE 3 : RÉCAPITULATIF & AUTHENTIFICATION OTP / ENVOI
-               ================================================================ */}
-            {step === 3 && (
-              <div className="space-y-5">
-                {/* Récapitulatif complet de la course */}
-                <div className="p-4 bg-white/[0.04] border border-white/15 space-y-3">
-                  <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
-                    <span className="text-xs font-mono uppercase tracking-wider text-cyan font-bold">
-                      Récapitulatif de la course
-                    </span>
-                    <span className="px-2 py-0.5 bg-cyan/15 text-cyan font-mono text-[11px] font-bold uppercase">
-                      {priority === 'EXPRESS' ? '⚡ Express' : '📦 Simple'}
-                    </span>
-                  </div>
-
-                  <div className="space-y-2 text-xs">
-                    <div>
-                      <span className="text-white/50 block">Point de collecte :</span>
-                      <span className="font-bold text-white">{pickupAddress}</span>
-                    </div>
-                    <div>
-                      <span className="text-white/50 block">Destination :</span>
-                      <span className="font-bold text-white">{deliveryAddress}</span>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2 pt-1">
-                      <div>
-                        <span className="text-white/50 block">Expéditeur :</span>
-                        <span className="font-bold text-white">
-                          {senderName ? `${senderName} · ` : ''}+221 {cleanSenegalDigits(senderPhone)}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-white/50 block">Destinataire :</span>
-                        <span className="font-bold text-white">
-                          {receiverName ? `${receiverName} · ` : ''}+221 {cleanSenegalDigits(receiverPhone)}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="pt-1">
-                      <span className="text-white/50 block">Colis :</span>
-                      <span className="font-bold text-white">
-                        {selectedTag}
-                        {description ? ` (${description})` : ''}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Prix total */}
-                  <div className="pt-3 border-t border-white/10 flex items-center justify-between">
-                    <div>
-                      <span className="text-xs text-white/60 block">Total à régler</span>
-                      {promoDiscount > 0 && (
-                        <span className="text-[11px] text-[#00E08C]">
-                          Promo incluse : -{formatFcfa(promoDiscount)}
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-right">
-                      <span className="text-2xl font-black text-cyan">
-                        {formatFcfa(finalTotalToPay)}
-                      </span>
-                      <span className="block text-[10px] font-mono uppercase text-[#00E08C]">
-                        Espèces au coursier
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {submitError && (
-                  <div className="p-3.5 bg-[#FF5C5C]/15 border border-[#FF5C5C]/40 text-xs text-[#FFB3B3] flex items-start gap-2.5">
-                    <AlertTriangle size={16} className="text-[#FF5C5C] shrink-0 mt-0.5" />
-                    <span>{submitError}</span>
-                  </div>
-                )}
-
-                {/* BOUTON DIRECT "CONFIRMER LA COURSE" SANS AUCUN SMS / OTP */}
-                <div className="flex gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setStep(2)}
-                    className="px-4 py-4 bg-white/5 hover:bg-white/10 border border-white/20 text-xs font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
+                    className="px-4 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1 cursor-pointer"
                   >
                     <ChevronLeft size={16} />
                     <span>Retour</span>
@@ -2199,30 +2125,188 @@ export default function CommanderCourse() {
 
                   <button
                     type="button"
-                    disabled={submittingOrder}
-                    onClick={executeCreateOrder}
-                    className="flex-1 py-4 bg-cyan hover:bg-white text-[#021520] font-black text-sm uppercase tracking-wider transition-all cursor-pointer shadow-lg shadow-cyan/25 disabled:opacity-50"
+                    disabled={!isDetailsValid}
+                    onClick={() => setStep(3)}
+                    className={`flex-1 py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all ${
+                      isDetailsValid
+                        ? 'bg-[#0086C8] hover:bg-[#021520] text-white cursor-pointer shadow-sm'
+                        : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                    }`}
                   >
-                    {submittingOrder
-                      ? 'Envoi de la course…'
-                      : `Confirmer la course — ${formatFcfa(finalTotalToPay)}`}
+                    <span>Vérifier</span>
+                    <ChevronRight size={17} />
                   </button>
                 </div>
               </div>
             )}
 
             {/* ================================================================
-                VUE SUIVI EN DIRECT (LIVE TRACKING & PAIEMENT EN LIGNE)
+                ÉTAPE 3 : RÉCAPITULATIF & CONFIRMATION
+               ================================================================ */}
+            {step === 3 && (
+              <div className="space-y-5">
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
+                    <span className="text-xs font-bold text-[#021520]">Récapitulatif</span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-cyan/15 text-[#0086C8] text-[11px] font-bold">
+                      {priority === 'EXPRESS' ? '⚡ Express' : '📦 Simple'}
+                    </span>
+                  </div>
+
+                  <div className="space-y-2 text-xs">
+                    <div>
+                      <span className="text-slate-400 block">Départ</span>
+                      <span className="font-semibold text-[#021520]">{pickupAddress}</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-400 block">Destination</span>
+                      <span className="font-semibold text-[#021520]">{deliveryAddress}</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 pt-1">
+                      <div>
+                        <span className="text-slate-400 block">Expéditeur</span>
+                        <span className="font-semibold text-[#021520]">
+                          {senderName ? `${senderName} · ` : ''}+221 {cleanSenegalDigits(senderPhone)}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-slate-400 block">Destinataire</span>
+                        <span className="font-semibold text-[#021520]">
+                          {receiverName ? `${receiverName} · ` : ''}+221 {cleanSenegalDigits(receiverPhone)}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="pt-1">
+                      <span className="text-slate-400 block">Colis</span>
+                      <span className="font-semibold text-[#021520]">
+                        {selectedTag}
+                        {description ? ` (${description})` : ''}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
+                    <div>
+                      <span className="text-xs font-semibold text-slate-500 block">Total à payer</span>
+                      <span className="text-[11px] text-emerald-700 font-medium">Espèces au coursier</span>
+                    </div>
+                    <span className="text-2xl font-black text-[#0086C8]">
+                      {formatFcfa(finalTotalToPay)}
+                    </span>
+                  </div>
+                </div>
+
+                {submitError && (
+                  <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-2.5">
+                    <AlertTriangle size={16} className="text-red-500 shrink-0 mt-0.5" />
+                    <span>{submitError}</span>
+                  </div>
+                )}
+
+                {otpError && (
+                  <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-2.5">
+                    <AlertTriangle size={16} className="text-red-500 shrink-0 mt-0.5" />
+                    <span>{otpError}</span>
+                  </div>
+                )}
+
+                {/* Vérification SMS de l'expéditeur (uniquement si pas encore vérifié sur ce navigateur) */}
+                {otpSentForPhone === toE164Senegal(senderPhone) ? (
+                  <form
+                    onSubmit={handleVerifyOtpAndCreateOrder}
+                    className="p-4 rounded-xl bg-cyan/10 border border-[#0086C8]/30 space-y-3"
+                  >
+                    <div>
+                      <span className="text-xs font-bold text-[#021520] block">
+                        Confirmez votre numéro par SMS
+                      </span>
+                      <p className="text-xs text-slate-600 m-0 mt-0.5">
+                        Code envoyé au <strong>+221 {cleanSenegalDigits(senderPhone)}</strong> pour associer la course à votre numéro.
+                      </p>
+                    </div>
+
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        autoFocus
+                        value={otpCode}
+                        onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
+                        placeholder="Code à 6 chiffres"
+                        className="flex-1 px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl focus:border-[#0086C8] text-[#021520] text-center font-mono text-base font-bold tracking-widest focus:outline-none"
+                      />
+                      <button
+                        type="submit"
+                        disabled={submittingOrder || otpCode.length < 4}
+                        className="px-5 py-2.5 rounded-xl bg-[#0086C8] hover:bg-[#021520] text-white font-bold text-xs transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                      >
+                        {submittingOrder ? 'Envoi…' : 'Valider'}
+                      </button>
+                    </div>
+
+                    <div className="flex items-center justify-between text-[11px] text-slate-500">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOtpSentForPhone('');
+                          setOtpCode('');
+                          setOtpError(null);
+                        }}
+                        className="hover:text-[#021520] cursor-pointer"
+                      >
+                        ← Retour
+                      </button>
+                      <button
+                        type="button"
+                        disabled={otpCooldown > 0 || otpSending}
+                        onClick={() => sendSenderOtp(toE164Senegal(senderPhone))}
+                        className="font-semibold text-[#0086C8] hover:underline disabled:text-slate-400 cursor-pointer"
+                      >
+                        {otpCooldown > 0 ? `Renvoyer dans ${otpCooldown}s` : 'Renvoyer le code'}
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <div className="flex gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setStep(2)}
+                      className="px-4 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                    >
+                      <ChevronLeft size={16} />
+                      <span>Retour</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={submittingOrder || otpSending}
+                      onClick={() => executeCreateOrder()}
+                      className="flex-1 py-3.5 rounded-xl bg-[#0086C8] hover:bg-[#021520] text-white font-bold text-sm transition-all cursor-pointer shadow-sm disabled:opacity-50"
+                    >
+                      {otpSending
+                        ? 'Envoi du code SMS…'
+                        : submittingOrder
+                        ? 'Envoi de la course…'
+                        : `Confirmer — ${formatFcfa(finalTotalToPay)}`}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* ================================================================
+                VUE SUIVI EN DIRECT
                ================================================================ */}
             {step === 'tracking' && (
-              <div className="space-y-5">
-                <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-200 pb-3">
                   <div>
-                    <span className="text-[10px] font-mono uppercase tracking-widest text-cyan block">
-                      Suivi de course en direct
+                    <span className="text-[11px] font-semibold text-[#0086C8] block">
+                      Suivi en direct
                     </span>
-                    <h2 className="text-lg font-black uppercase text-white">
-                      Commande #{(activeOrder?.id || trackedOrderIdFromUrl || '').slice(0, 8)}
+                    <h2 className="text-lg font-extrabold text-[#021520] m-0">
+                      Course #{(activeOrder?.id || trackedOrderIdFromUrl || '').slice(0, 8)}
                     </h2>
                   </div>
 
@@ -2234,80 +2318,80 @@ export default function CommanderCourse() {
                       setSearchParams({});
                       setStep(1);
                     }}
-                    className="px-3 py-1.5 bg-white/5 hover:bg-white/15 border border-white/20 text-[11px] font-mono uppercase text-white cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-[#021520] cursor-pointer"
                   >
-                    + Nouvelle course
+                    + Nouvelle
                   </button>
                 </div>
 
-                {/* Statut visuel de la course */}
+                {/* Statut visuel */}
                 {(() => {
                   const st = activeOrder?.status || 'PENDING';
                   const statusConfig = {
                     PENDING: {
                       title: "Recherche d'un coursier proche…",
-                      desc: 'Nous notifions les coursiers DEM disponibles autour du point de départ.',
-                      color: '#00D2FF',
+                      desc: 'Nous notifions les coursiers DEM disponibles autour du départ.',
+                      color: '#0086C8',
                       stepIdx: 1,
                     },
                     SCHEDULED: {
                       title: 'Course programmée',
-                      desc: 'Votre course est enregistrée et sera dispatchée à l’heure prévue.',
-                      color: '#00D2FF',
+                      desc: 'Votre course est enregistrée et sera lancée à l’heure prévue.',
+                      color: '#0086C8',
                       stepIdx: 1,
                     },
                     ACCEPTED: {
                       title: 'Coursier en route vers le départ',
-                      desc: 'Un coursier a accepté votre demande et se dirige vers le point de collecte.',
-                      color: '#FF7A00',
+                      desc: 'Un coursier a accepté votre course et arrive au point de collecte.',
+                      color: '#D97706',
                       stepIdx: 2,
                     },
                     PICKED_UP: {
                       title: 'Colis récupéré · En livraison',
                       desc: 'Votre coursier est en route vers le destinataire.',
-                      color: '#00E08C',
+                      color: '#059669',
                       stepIdx: 3,
                     },
                     DELIVERED: {
                       title: 'Course livrée avec succès !',
-                      desc: 'Le colis a été remis au destinataire. Merci de votre confiance.',
-                      color: '#00E08C',
+                      desc: 'Le colis a été remis au destinataire. Merci !',
+                      color: '#059669',
                       stepIdx: 4,
                     },
                     CANCELLED: {
                       title: 'Course annulée',
                       desc: 'Cette course a été annulée.',
-                      color: '#FF5C5C',
+                      color: '#DC2626',
                       stepIdx: 0,
                     },
                   }[st] || {
                     title: 'Mise à jour du statut…',
                     desc: 'Connexion au serveur DEM…',
-                    color: '#00D2FF',
+                    color: '#0086C8',
                     stepIdx: 1,
                   };
 
                   return (
                     <div
-                      className="p-4 border"
+                      className="p-4 rounded-xl border"
                       style={{
-                        borderColor: `${statusConfig.color}55`,
-                        backgroundColor: `${statusConfig.color}12`,
+                        borderColor: `${statusConfig.color}35`,
+                        backgroundColor: `${statusConfig.color}0C`,
                       }}
                     >
-                      <div className="flex items-center gap-3 mb-2">
+                      <div className="flex items-center gap-2.5 mb-1.5">
                         {st === 'PENDING' ? (
-                          <RefreshCw size={18} className="animate-spin text-cyan shrink-0" />
+                          <RefreshCw size={17} className="animate-spin text-[#0086C8] shrink-0" />
                         ) : st === 'DELIVERED' ? (
-                          <CheckCircle2 size={18} className="text-[#00E08C] shrink-0" />
+                          <CheckCircle2 size={17} className="text-emerald-600 shrink-0" />
                         ) : (
-                          <Truck size={18} style={{ color: statusConfig.color }} className="shrink-0" />
+                          <Truck size={17} style={{ color: statusConfig.color }} className="shrink-0" />
                         )}
-                        <h3 className="text-sm sm:text-base font-black uppercase m-0">
+                        <h3 className="text-sm font-extrabold text-[#021520] m-0">
                           {statusConfig.title}
                         </h3>
                       </div>
-                      <p className="text-xs text-white/75 m-0">{statusConfig.desc}</p>
+                      <p className="text-xs text-slate-600 m-0">{statusConfig.desc}</p>
 
                       {st !== 'CANCELLED' && (
                         <div className="grid grid-cols-4 gap-1.5 mt-4">
@@ -2316,16 +2400,14 @@ export default function CommanderCourse() {
                             return (
                               <div key={lbl}>
                                 <div
-                                  className="h-1.5 mb-1 transition-all"
+                                  className="h-1.5 rounded-full mb-1 transition-all"
                                   style={{
-                                    backgroundColor: reached
-                                      ? statusConfig.color
-                                      : 'rgba(255,255,255,0.12)',
+                                    backgroundColor: reached ? statusConfig.color : '#E2E8F0',
                                   }}
                                 />
                                 <span
-                                  className={`text-[10px] font-mono uppercase block ${
-                                    reached ? 'text-white font-bold' : 'text-white/40'
+                                  className={`text-[10px] font-semibold block ${
+                                    reached ? 'text-[#021520]' : 'text-slate-400'
                                   }`}
                                 >
                                   {lbl}
@@ -2341,22 +2423,20 @@ export default function CommanderCourse() {
 
                 {/* Carte du Coursier assigné */}
                 {activeOrder?.driver && (
-                  <div className="p-4 bg-white/[0.05] border border-cyan/30 flex items-center justify-between gap-4">
+                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 bg-cyan/15 border border-cyan/40 flex items-center justify-center text-xl shrink-0">
+                      <div className="w-11 h-11 rounded-full bg-cyan/15 flex items-center justify-center text-lg shrink-0">
                         🏍
                       </div>
                       <div>
-                        <span className="text-[10px] font-mono uppercase tracking-wider text-cyan block">
-                          Votre Coursier DEM
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[#0086C8] block">
+                          Votre coursier
                         </span>
-                        <div className="font-black text-base text-white">
+                        <div className="font-bold text-sm text-[#021520]">
                           {activeOrder.driver.name || 'Coursier DEM'}
                         </div>
-                        <div className="text-xs text-white/60 font-mono">
-                          {activeOrder.driver.vehiclePlate
-                            ? `Matricule : ${activeOrder.driver.vehiclePlate}`
-                            : 'Moto Express'}
+                        <div className="text-xs text-slate-500">
+                          {activeOrder.driver.vehiclePlate || 'Moto Express'}
                           {activeOrder.driver.averageRating
                             ? ` · ⭐ ${Number(activeOrder.driver.averageRating).toFixed(1)}`
                             : ''}
@@ -2367,7 +2447,7 @@ export default function CommanderCourse() {
                     {activeOrder.driver.phone && (
                       <a
                         href={`tel:${activeOrder.driver.phone}`}
-                        className="px-4 py-2.5 bg-[#00E08C] text-[#021520] font-black text-xs uppercase tracking-wider flex items-center gap-1.5 shrink-0 hover:bg-white transition-colors"
+                        className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 !text-white font-bold text-xs flex items-center gap-1.5 shrink-0 transition-colors"
                       >
                         <Phone size={14} />
                         <span>Appeler</span>
@@ -2376,36 +2456,31 @@ export default function CommanderCourse() {
                   </div>
                 )}
 
-                {/* Détails du trajet et montant */}
+                {/* Détails du trajet */}
                 {activeOrder && (
-                  <div className="p-4 bg-white/[0.03] border border-white/10 space-y-2.5 text-xs">
+                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
                     <div className="flex justify-between gap-2">
-                      <span className="text-white/50">Collecte :</span>
-                      <span className="font-bold text-white text-right">{activeOrder.pickupAddress}</span>
+                      <span className="text-slate-400">Départ</span>
+                      <span className="font-semibold text-[#021520] text-right">{activeOrder.pickupAddress}</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-white/50">Destination :</span>
-                      <span className="font-bold text-white text-right">{activeOrder.deliveryAddress}</span>
+                      <span className="text-slate-400">Destination</span>
+                      <span className="font-semibold text-[#021520] text-right">{activeOrder.deliveryAddress}</span>
                     </div>
-                    <div className="pt-2 border-t border-white/10 flex items-center justify-between">
-                      <span className="text-white/60 font-semibold">Montant de la course</span>
-                      <div className="flex items-center gap-2">
-                        <span className="text-base font-black text-cyan">
-                          {formatFcfa(
-                            (activeOrder.price || 0) +
-                              (activeOrder.demFee || 0) -
-                              (activeOrder.discountAmount || 0)
-                          )}
-                        </span>
-                        <span className="px-2 py-0.5 text-[10px] font-mono font-bold uppercase bg-[#00E08C]/15 text-[#00E08C]">
-                          ESPÈCES AU COURSIER
-                        </span>
-                      </div>
+                    <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
+                      <span className="text-slate-500 font-semibold">Montant (espèces)</span>
+                      <span className="text-base font-black text-[#0086C8]">
+                        {formatFcfa(
+                          (activeOrder.price || 0) +
+                            (activeOrder.demFee || 0) -
+                            (activeOrder.discountAmount || 0)
+                        )}
+                      </span>
                     </div>
                   </div>
                 )}
 
-                {/* Partage du lien de suivi & Annulation */}
+                {/* Partage & Annulation */}
                 <div className="flex flex-wrap gap-2.5">
                   <button
                     type="button"
@@ -2416,10 +2491,10 @@ export default function CommanderCourse() {
                       setCopiedLink(true);
                       setTimeout(() => setCopiedLink(false), 2500);
                     }}
-                    className="flex-1 py-3 px-4 bg-white/5 hover:bg-white/10 border border-white/20 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+                    className="flex-1 py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#021520] text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    {copiedLink ? <Check size={15} className="text-[#00E08C]" /> : <Copy size={15} className="text-cyan" />}
-                    <span>{copiedLink ? 'Lien de suivi copié !' : 'Copier le lien de suivi'}</span>
+                    {copiedLink ? <Check size={15} className="text-emerald-600" /> : <Copy size={15} className="text-[#0086C8]" />}
+                    <span>{copiedLink ? 'Lien copié !' : 'Partager le suivi'}</span>
                   </button>
 
                   {token &&
@@ -2428,9 +2503,9 @@ export default function CommanderCourse() {
                       <button
                         type="button"
                         onClick={() => setShowCancelModal(true)}
-                        className="py-3 px-4 bg-[#FF5C5C]/10 hover:bg-[#FF5C5C]/25 border border-[#FF5C5C]/40 text-[#FF5C5C] text-xs font-bold uppercase tracking-wider cursor-pointer"
+                        className="py-3 px-4 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold cursor-pointer"
                       >
-                        Annuler la course
+                        Annuler
                       </button>
                     )}
                 </div>
@@ -2438,7 +2513,7 @@ export default function CommanderCourse() {
             )}
           </div>
 
-          {/* ── COLONNE DROITE : CARTE INTERACTIVE DE DAKAR (7 COLONNES) ── */}
+          {/* ── COLONNE DROITE : CARTE INTERACTIVE ── */}
           <div ref={mapSectionRef} className="lg:col-span-7">
             <InteractiveDakarMap
               pickup={{
@@ -2473,35 +2548,20 @@ export default function CommanderCourse() {
               onRouteDistanceComputed={setOsrmDistanceKm}
             />
 
-            {/* Garanties DEM sous la carte */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
-              <div className="p-4 bg-white/[0.03] border border-white/10 flex items-start gap-3">
-                <Clock size={18} className="text-cyan shrink-0 mt-0.5" />
-                <div>
-                  <div className="text-xs font-bold uppercase text-white">Prise en charge rapide</div>
-                  <p className="text-[11px] text-white/60 m-0 mt-0.5">
-                    Le coursier vérifié le plus proche reçoit votre course instantanément.
-                  </p>
-                </div>
-              </div>
-              <div className="p-4 bg-white/[0.03] border border-white/10 flex items-start gap-3">
-                <ShieldCheck size={18} className="text-[#00E08C] shrink-0 mt-0.5" />
-                <div>
-                  <div className="text-xs font-bold uppercase text-white">Tarif fixe &amp; transparent</div>
-                  <p className="text-[11px] text-white/60 m-0 mt-0.5">
-                    À partir de 900 FCFA. Le prix affiché avant confirmation est garanti.
-                  </p>
-                </div>
-              </div>
-              <div className="p-4 bg-white/[0.03] border border-white/10 flex items-start gap-3">
-                <Share2 size={18} className="text-cyan shrink-0 mt-0.5" />
-                <div>
-                  <div className="text-xs font-bold uppercase text-white">Suivi GPS partageable</div>
-                  <p className="text-[11px] text-white/60 m-0 mt-0.5">
-                    Suivez le coursier sur cette page ou partagez le lien au destinataire.
-                  </p>
-                </div>
-              </div>
+            {/* Garanties discrètes sous la carte */}
+            <div className="flex flex-wrap items-center justify-center sm:justify-between gap-4 mt-4 px-2 text-xs text-slate-500">
+              <span className="inline-flex items-center gap-1.5">
+                <Clock size={14} className="text-[#0086C8]" />
+                Prise en charge rapide
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck size={14} className="text-emerald-600" />
+                Tarif fixe dès 900 FCFA
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Share2 size={14} className="text-[#0086C8]" />
+                Suivi GPS partageable
+              </span>
             </div>
           </div>
 
@@ -2512,26 +2572,26 @@ export default function CommanderCourse() {
       {showCancelModal && (
         <div
           onClick={() => setShowCancelModal(false)}
-          className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-[9999] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="max-w-md w-full bg-[#041d2c] border border-white/20 p-6 space-y-4"
+            className="max-w-md w-full bg-white border border-slate-200 rounded-2xl shadow-2xl p-6 space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-black uppercase text-white m-0">
+              <h3 className="text-base font-extrabold text-[#021520] m-0">
                 Annuler cette course ?
               </h3>
               <button
                 type="button"
                 onClick={() => setShowCancelModal(false)}
-                className="text-white/60 hover:text-white cursor-pointer"
+                className="text-slate-400 hover:text-[#021520] cursor-pointer"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <p className="text-xs text-white/70 m-0">
+            <p className="text-xs text-slate-500 m-0">
               Indiquez le motif d'annulation :
             </p>
 
@@ -2541,10 +2601,10 @@ export default function CommanderCourse() {
                   key={r}
                   type="button"
                   onClick={() => setCancelReason(r)}
-                  className={`w-full text-left px-3.5 py-2.5 text-xs font-semibold border transition-colors cursor-pointer ${
+                  className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
                     cancelReason === r
-                      ? 'bg-[#FF5C5C]/20 border-[#FF5C5C] text-white'
-                      : 'bg-white/5 border-white/10 text-white/70'
+                      ? 'bg-red-50 border-red-400 text-red-700'
+                      : 'bg-slate-50 border-slate-200 text-slate-600'
                   }`}
                 >
                   {r}
@@ -2556,7 +2616,7 @@ export default function CommanderCourse() {
               <button
                 type="button"
                 onClick={() => setShowCancelModal(false)}
-                className="flex-1 py-3 bg-white/10 text-white text-xs font-bold uppercase cursor-pointer"
+                className="flex-1 py-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer"
               >
                 Garder la course
               </button>
@@ -2564,7 +2624,7 @@ export default function CommanderCourse() {
                 type="button"
                 disabled={cancellingOrder}
                 onClick={handleCancelOrder}
-                className="flex-1 py-3 bg-[#FF5C5C] text-white text-xs font-black uppercase cursor-pointer"
+                className="flex-1 py-3 rounded-xl bg-red-600 text-white text-xs font-bold cursor-pointer"
               >
                 {cancellingOrder ? 'Annulation…' : 'Confirmer'}
               </button>
