@@ -99,8 +99,8 @@ export default function PricingDemPro({ onSelectPlan }) {
       key: 'starter',
       name: 'DEM Pro Starter',
       tagline: 'Le tremplin',
-      monthly: { oldPrice: '12 500', price: '9 900', discount: '-21%', unit: 'FCFA / mois', alt: 'ou 2 900 F / sem · -15 % au mois' },
-      weekly: { oldPrice: '3 500', price: '2 900', discount: '-17%', unit: 'FCFA / semaine', alt: 'ou 9 900 F / mois (-15 %)' },
+      monthly: { oldPrice: '12 500', price: '9 900', discount: '-21%', unit: 'FCFA / mois', alt: 'ou 2 900 FCFA / semaine' },
+      weekly: { oldPrice: '3 500', price: '2 900', discount: '-17%', unit: 'FCFA / semaine', alt: 'ou 9 900 FCFA / mois' },
       badge: 'PRODUIT D\'APPEL',
       isFeatured: false,
       desc: 'Pour démarrer, organiser ses courses et son catalogue privé.',
@@ -121,8 +121,8 @@ export default function PricingDemPro({ onSelectPlan }) {
       key: 'business',
       name: 'DEM Pro Business',
       tagline: 'Le best-seller',
-      monthly: { oldPrice: '19 900', price: '15 900', discount: '-20%', unit: 'FCFA / mois', alt: 'ou 4 500 F / sem · -12 % au mois' },
-      weekly: { oldPrice: '5 500', price: '4 500', discount: '-18%', unit: 'FCFA / semaine', alt: 'ou 15 900 F / mois (-12 %)' },
+      monthly: { oldPrice: '19 900', price: '15 900', discount: '-20%', unit: 'FCFA / mois', alt: 'ou 4 500 FCFA / semaine' },
+      weekly: { oldPrice: '5 500', price: '4 500', discount: '-18%', unit: 'FCFA / semaine', alt: 'ou 15 900 FCFA / mois' },
       badge: 'LE PLUS CHOISI',
       isFeatured: true,
       desc: 'Vendre en ligne, encaisser, analyser. Tout ce qu’un commerçant sérieux veut vraiment.',
@@ -146,8 +146,8 @@ export default function PricingDemPro({ onSelectPlan }) {
       key: 'premium',
       name: 'DEM Pro Premium',
       tagline: 'L’offre complète · API Incluse',
-      monthly: { oldPrice: '44 900', price: '34 900', discount: '-22%', unit: 'FCFA / mois', alt: 'ou 9 900 F / sem · -12 % au mois' },
-      weekly: { oldPrice: '12 500', price: '9 900', discount: '-21%', unit: 'FCFA / semaine', alt: 'ou 34 900 F / mois (-12 %)' },
+      monthly: { oldPrice: '44 900', price: '34 900', discount: '-22%', unit: 'FCFA / mois', alt: 'ou 9 900 FCFA / semaine' },
+      weekly: { oldPrice: '12 500', price: '9 900', discount: '-21%', unit: 'FCFA / semaine', alt: 'ou 34 900 FCFA / mois' },
       badge: 'VOLUME & API',
       isFeatured: false,
       hasApiHighlight: true,
@@ -372,13 +372,17 @@ export default function PricingDemPro({ onSelectPlan }) {
                         {currentPricing.unit}
                       </span>
                     </div>
-                    <div
-                      className={`text-[11px] font-mono mt-1.5 ${
-                        plan.key === 'premium' ? 'text-[#006091] font-bold' : 'text-cyan/90 font-semibold'
+                    <button
+                      type="button"
+                      onClick={() => setBillingCycle(billingCycle === 'weekly' ? 'monthly' : 'weekly')}
+                      className={`mt-3 inline-flex items-center gap-2 px-3 py-1.5 text-sm sm:text-base font-extrabold font-['DM_Sans',sans-serif] tracking-tight transition-colors cursor-pointer ${
+                        plan.key === 'premium'
+                          ? 'bg-[#006091]/10 text-[#006091] border border-[#006091]/25 hover:bg-[#006091] hover:text-white'
+                          : 'bg-white/10 text-white border border-white/20 hover:bg-cyan hover:text-dark hover:border-cyan'
                       }`}
                     >
-                      {currentPricing.alt}
-                    </div>
+                      <span>{currentPricing.alt}</span>
+                    </button>
                     <p
                       className={`text-xs mt-3 leading-relaxed m-0 font-['Poppins',sans-serif] ${
                         plan.key === 'premium' ? 'text-slate-600' : 'text-white/80'
@@ -538,6 +542,9 @@ export default function PricingDemPro({ onSelectPlan }) {
                     <span className="text-[#FFD700] font-black">
                       {billingCycle === 'monthly' ? '9 900 F/m' : '2 900 F/s'}
                     </span>
+                    <span className="block text-[10px] font-mono font-normal normal-case text-white/65 mt-0.5">
+                      {billingCycle === 'monthly' ? 'ou 2 900 F / sem' : 'ou 9 900 F / mois'}
+                    </span>
                   </th>
                   <th className="py-5 px-6 font-bold text-xs uppercase tracking-wider text-center w-1/5 bg-cyan text-dark font-['DM_Sans',sans-serif] relative">
                     <span className="block font-black">Business</span>
@@ -546,6 +553,9 @@ export default function PricingDemPro({ onSelectPlan }) {
                     </span>
                     <span className="font-black">
                       {billingCycle === 'monthly' ? '15 900 F/m' : '4 500 F/s'}
+                    </span>
+                    <span className="block text-[10px] font-mono font-semibold normal-case text-dark/75 mt-0.5">
+                      {billingCycle === 'monthly' ? 'ou 4 500 F / sem' : 'ou 15 900 F / mois'}
                     </span>
                     <span className="text-[10px] tracking-widest block font-bold uppercase mt-0.5">
                       BLACK FRIDAY · {billingCycle === 'monthly' ? '-20%' : '-18%'}
@@ -558,6 +568,9 @@ export default function PricingDemPro({ onSelectPlan }) {
                     </span>
                     <span className="text-[#FFD700] font-black">
                       {billingCycle === 'monthly' ? '34 900 F/m' : '9 900 F/s'}
+                    </span>
+                    <span className="block text-[10px] font-mono font-normal normal-case text-white/65 mt-0.5">
+                      {billingCycle === 'monthly' ? 'ou 9 900 F / sem' : 'ou 34 900 F / mois'}
                     </span>
                   </th>
                 </tr>

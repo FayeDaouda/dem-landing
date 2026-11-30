@@ -18,6 +18,36 @@ import img1 from "../assets/img/actu/img1.jpeg"
 // Règle d'intégrité : Aucune statistique inventée, aucune mention directe de concurrents.
 export const actualitesDakarData = [
   {
+    id: "actu-joj-dakar-2026-mobilisation-capitale",
+    slug: "joj-dakar-2026-la-capitale-dresse-le-bilan-de-sa-mobilisation",
+    title: "JOJ Dakar 2026 : la capitale dresse le bilan de sa mobilisation",
+    category: "DAKAR · INFRASTRUCTURES & MOBILITÉ",
+    date: "Édition du 20 Novembre 2026",
+    readTime: "3 min de lecture",
+    featured: true,
+    image: "https://fr.apanews.net/wp-content/uploads/sites/2/2026/11/file_000000000ba881f4a8ab15499af.png",
+    question: "Par rapport au changement de mobilité, quelles suggestions auriez-vous eues ?",
+    excerpt: "Plus de 23 milliards de FCFA mobilisés par la Ville de Dakar pour les Jeux Olympiques de la Jeunesse 2026 : 21 terrains synthétiques, réhabilitation de sites emblématiques, voiries désencombrées et facilitation des transports vers la banlieue.",
+    author: {
+      name: "APA News",
+      role: "Agence de Presse Africaine",
+      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&auto=format&fit=crop&q=80",
+      url: "https://fr.apanews.net/community/joj-dakar-2026-la-capitale-dresse-le-bilan-de-sa-mobilisation/"
+    },
+    tags: ["JOJ Dakar 2026", "Ville de Dakar", "Infrastructures", "Mobilité", "Banlieue"],
+    content: [
+      "La Ville de Dakar a dressé le bilan de sa contribution aux Jeux Olympiques de la Jeunesse (JOJ) Dakar 2026. Une mobilisation majeure portée par la municipalité, représentant une enveloppe globale de plus de 23 milliards de FCFA — dont plus de 18 milliards sur fonds propres de la mairie, complétés par une subvention de l'État de 5 milliards de FCFA.",
+      "Au-delà de l'événement sportif, ce programme laisse un héritage urbain concret aux Dakarois : réalisation de 21 terrains de football en gazon synthétique dans les différentes communes, réhabilitation de lieux emblématiques comme la Place de l'Indépendance, les allées Cheikh Sidaty Aïdara et l'aménagement de la Place de la Nation, ainsi que le renforcement de l'éclairage public et des voiries.",
+      "Sur le plan de la mobilité et du cadre de vie, les services techniques ont mené d'importantes opérations de désencombrement des voies publiques, déployé 2 000 bacs à ordures et 2 500 décorations lumineuses, et mis en place des mesures de facilitation des transports reliant Dakar aux communes de la banlieue (Pikine, Guédiawaye, Keur Massar), avec des espaces d'animation à la Place de la Nation, Yoff, Parcelles Assainies et Grand-Yoff.",
+      "Ce que ça change pour Dakar : des axes plus fluides, mieux éclairés et une meilleure connexion entre le centre et la banlieue. Une dynamique urbaine qui accompagne directement la transformation de la mobilité et de la livraison au quotidien — un cap dans lequel DEM s'inscrit pleinement avec l'extension de sa couverture."
+    ],
+    keyPoints: [
+      { title: "23 milliards de FCFA mobilisés", desc: "Plus de 18 milliards sur fonds propres de la Ville de Dakar et 5 milliards de subvention de l'État." },
+      { title: "Voiries, éclairage & mobilité", desc: "Désencombrement des voies publiques et facilitation des transports entre Dakar, Pikine, Guédiawaye et Keur Massar." },
+      { title: "Héritage durable", desc: "21 terrains synthétiques et réhabilitation de la Place de l'Indépendance et de la Place de la Nation." }
+    ]
+  },
+  {
     id: "actu-taxis-electriques-dakar",
     slug: "dakar-passe-a-lelectrique-100-premiers-taxis-sur-les-routes",
     title: "Dakar passe à l'électrique : 100 premiers taxis sur les routes",

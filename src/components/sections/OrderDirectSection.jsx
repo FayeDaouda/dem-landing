@@ -2,30 +2,17 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowRight, MapPin, Navigation, Clock, Banknote, Zap, ShieldCheck } from 'lucide-react';
+import { ArrowRight, MapPin, Navigation, Banknote, Zap, ShieldCheck } from 'lucide-react';
 import MiniTitleWithBar from '../atoms/MiniTitleWithBar.jsx';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const STEPS = [
-  {
-    num: '01',
-    icon: MapPin,
-    title: 'Départ & destination',
-    desc: 'Tapez un quartier de Dakar ou placez votre repère directement sur la carte.',
-  },
-  {
-    num: '02',
-    icon: Zap,
-    title: 'Prix affiché à l’avance',
-    desc: 'Standard ou Express : le tarif exact est calculé avant de confirmer.',
-  },
-  {
-    num: '03',
-    icon: Navigation,
-    title: 'Suivi GPS en direct',
-    desc: 'Un coursier DEM récupère votre colis et vous partagez le lien de suivi.',
-  },
+const PERKS = [
+  { icon: MapPin, label: 'Choix sur la carte' },
+  { icon: Zap, label: 'Tarif immédiat' },
+  { icon: Navigation, label: 'Suivi GPS live' },
+  { icon: Banknote, label: 'Espèces au coursier' },
+  { icon: ShieldCheck, label: 'Sans compte' },
 ];
 
 export default function OrderDirectSection() {
@@ -33,7 +20,7 @@ export default function OrderDirectSection() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // 1. Titre principal : curtain reveal par ligne
+      // 1. Titre & texte : curtain reveal
       gsap.fromTo(
         '[data-od="reveal"]',
         { yPercent: 105, opacity: 0 },
@@ -51,96 +38,48 @@ export default function OrderDirectSection() {
         }
       );
 
-      // 2. Étapes : curtain stagger
+      // 2. Pastilles avantages : pop stagger
       gsap.fromTo(
-        '[data-od="step"]',
-        { y: 45, opacity: 0, clipPath: 'inset(100% 0 0 0)' },
+        '[data-od="perk"]',
+        { y: 18, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          clipPath: 'inset(0% 0 0 0)',
-          duration: 0.9,
+          duration: 0.65,
           ease: 'expo.out',
-          stagger: 0.14,
+          stagger: 0.07,
           scrollTrigger: {
-            trigger: '[data-od="steps-grid"]',
-            start: 'top 85%',
+            trigger: '[data-od="perks-row"]',
+            start: 'top 88%',
             once: true,
           },
         }
       );
 
-      // 3. Carte visuelle droite : slide + scale
+      // 3. Bouton CTA : apparition + léger appel visuel sur la flèche
       gsap.fromTo(
-        '[data-od="visual-card"]',
-        { x: 50, opacity: 0, scale: 0.96 },
+        '[data-od="cta-wrap"]',
+        { y: 28, opacity: 0, scale: 0.97 },
         {
-          x: 0,
+          y: 0,
           opacity: 1,
           scale: 1,
-          duration: 1.15,
+          duration: 0.9,
           ease: 'expo.out',
           scrollTrigger: {
-            trigger: '[data-od="visual-card"]',
-            start: 'top 82%',
+            trigger: '[data-od="cta-wrap"]',
+            start: 'top 90%',
             once: true,
           },
         }
       );
 
-      // 4. Tracé SVG de la route Dakar (draw effect)
-      const routePath = sectionRef.current.querySelector('[data-od="route-path"]');
-      if (routePath) {
-        const len = routePath.getTotalLength();
-        gsap.set(routePath, { strokeDasharray: len, strokeDashoffset: len });
-        gsap.to(routePath, {
-          strokeDashoffset: 0,
-          duration: 1.8,
-          ease: 'power2.inOut',
-          scrollTrigger: {
-            trigger: '[data-od="visual-card"]',
-            start: 'top 80%',
-            once: true,
-          },
-        });
-      }
-
-      // 5. Compteur animé du prix estimé (0 -> 1 500 FCFA)
-      const priceEl = sectionRef.current.querySelector('[data-od="price-counter"]');
-      if (priceEl) {
-        const counter = { val: 0 };
-        gsap.to(counter, {
-          val: 1500,
-          duration: 1.6,
-          ease: 'power2.out',
-          onUpdate: () => {
-            priceEl.textContent = Math.round(counter.val).toLocaleString('fr-FR');
-          },
-          scrollTrigger: {
-            trigger: '[data-od="visual-card"]',
-            start: 'top 82%',
-            once: true,
-          },
-        });
-      }
-
-      // 6. Flottement continu du badge statut coursier
-      gsap.to('[data-od="float-badge"]', {
-        y: -7,
-        duration: 2.4,
+      gsap.to('[data-od="cta-arrow"]', {
+        x: 4,
+        duration: 0.85,
         repeat: -1,
         yoyo: true,
         ease: 'sine.inOut',
-      });
-
-      // 7. Pulsation radar sur les repères carte
-      gsap.to('[data-od="radar-ring"]', {
-        scale: 2.1,
-        opacity: 0,
-        duration: 1.8,
-        repeat: -1,
-        ease: 'power2.out',
-        stagger: 0.6,
       });
     }, sectionRef);
 
@@ -153,15 +92,13 @@ export default function OrderDirectSection() {
       id="commander-direct"
       className="relative w-full py-20 lg:py-28 px-6 lg:px-16 bg-white text-[#021520] border-b border-black/10 overflow-hidden font-['DM_Sans',sans-serif]"
     >
-
-
       <div className="relative max-w-[1400px] mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
-          {/* ── COLONNE GAUCHE : MESSAGE + ÉTAPES + CTA ── */}
+          {/* ── COLONNE GAUCHE : MESSAGE + PERKS + GROS CTA ── */}
           <div className="lg:col-span-7">
             <div className="overflow-hidden">
               <div data-od="reveal">
-                <MiniTitleWithBar content="COMMANDE DIRECTE EN LIGNE" />
+                <MiniTitleWithBar content="COMMANDE DIRECTE EN LIGNE depuis le site" />
               </div>
             </div>
 
@@ -178,61 +115,53 @@ export default function OrderDirectSection() {
             <div className="mt-5 overflow-hidden">
               <p
                 data-od="reveal"
-                className="text-base md:text-lg text-slate-600 max-w-2xl leading-relaxed font-['Poppins',sans-serif] m-0"
+                className="text-base md:text-lg text-slate-600 max-w-xl leading-relaxed font-['Poppins',sans-serif] m-0"
               >
-                Besoin d’envoyer un colis, un pli ou une commande à Dakar tout de suite ? Lancez votre livraison depuis le site en moins d’une minute : pas d’application à télécharger, pas de compte à créer.
+                Envoyez un colis à Dakar en moins d’une minute : pas d’application à télécharger, pas de compte à créer.
               </p>
             </div>
 
-            {/* 3 étapes */}
+            {/* Ligne de points forts minimaliste */}
             <div
-              data-od="steps-grid"
-              className="mt-9 grid grid-cols-1 sm:grid-cols-3 border border-black/10 divide-y sm:divide-y-0 sm:divide-x divide-black/10 bg-slate-50/70"
+              data-od="perks-row"
+              className="mt-7 flex flex-wrap items-center gap-2.5"
             >
-              {STEPS.map((step) => {
-                const Icon = step.icon;
-                return (
-                  <div key={step.num} data-od="step" className="p-5 flex flex-col gap-2.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-mono font-bold tracking-widest text-[#0086C8]">
-                        {step.num}
-                      </span>
-                      <Icon size={17} className="text-[#021520]" />
-                    </div>
-                    <h3 className="text-sm font-extrabold uppercase tracking-tight text-[#021520] m-0">
-                      {step.title}
-                    </h3>
-                    <p className="text-xs text-slate-600 leading-relaxed font-['Poppins',sans-serif] m-0">
-                      {step.desc}
-                    </p>
-                  </div>
-                );
-              })}
+              {PERKS.map(({ icon: Icon, label }) => (
+                <span
+                  key={label}
+                  data-od="perk"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 bg-slate-50 border border-slate-200 text-xs font-bold text-[#021520]"
+                >
+                  <Icon size={14} className="text-[#0086C8] shrink-0" />
+                  <span>{label}</span>
+                </span>
+              ))}
             </div>
 
-            {/* CTA + garanties */}
-            <div className="mt-9 flex flex-col sm:flex-row sm:items-center gap-5">
+            {/* CTA Principal très visible et interactif */}
+            <div data-od="cta-wrap" className="mt-9">
               <Link
                 to="/commander"
-                className="group inline-flex items-center justify-center gap-3 px-8 py-4 bg-[#021520] hover:bg-[#0086C8] !text-white hover:!text-white font-extrabold text-xs sm:text-sm uppercase tracking-widest transition-all duration-300 shadow-lg"
+                className="group relative overflow-hidden w-full sm:w-auto sm:min-w-[420px] inline-flex items-center justify-between gap-6 px-7 sm:px-9 py-5 sm:py-6 bg-gradient-to-r from-[#021520] via-[#042a40] to-[#006091] hover:from-[#0086C8] hover:to-[#00B4F0] !text-white hover:!text-white border-2 border-[#00D2FF]/50 hover:border-[#00D2FF] shadow-[0_18px_40px_-10px_rgba(0,134,200,0.45)] hover:shadow-[0_24px_48px_-10px_rgba(0,180,240,0.65)] transition-all duration-300 hover:-translate-y-1 active:translate-y-0"
               >
-                <span>Commander une course</span>
-                <ArrowRight
-                  size={17}
-                  className="transition-transform duration-300 group-hover:translate-x-1.5"
-                />
-              </Link>
+                {/* Reflet lumineux au survol */}
+                <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
 
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600 font-['Poppins',sans-serif]">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-[#021520]">
-                  <Banknote size={15} className="text-[#0086C8]" />
-                  Paiement espèces au coursier
+                <div className="relative z-10 flex flex-col text-left">
+
+                  <span className="text-lg sm:text-xl font-black uppercase tracking-wider leading-none">
+                    Commander une course depuis le site
+                  </span>
+                </div>
+
+                <span className="relative z-10 w-12 h-12 bg-[#00D2FF] group-hover:bg-white text-[#021520] flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-105 shadow-md">
+                  <ArrowRight
+                    data-od="cta-arrow"
+                    size={22}
+                    strokeWidth={2.75}
+                  />
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-semibold text-[#021520]">
-                  <ShieldCheck size={15} className="text-[#0086C8]" />
-                  Sans compte requis
-                </span>
-              </div>
+              </Link>
             </div>
           </div>
 

@@ -6,13 +6,11 @@ import {
   Clock,
   Calendar,
   MapPin,
-  Navigation,
-  Coins,
-  Wallet,
-  CloudRain,
+  Link2,
+  Bookmark,
+  Share2,
   Compass,
-  ShieldCheck,
-  Sparkles
+  ShieldAlert
 } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -23,6 +21,34 @@ export default function AstucesTerrainVsDemSection() {
   const comparisons = [
     {
       num: "01",
+      topic: "Vigilance & Sécurité VTC",
+      dakar: {
+        title: "VÉRIFIEZ TOUJOURS VOTRE VTC AVANT DE MONTER",
+        desc: "Les faits divers récents à Dakar nous rappellent l'essentiel : vérifiez toujours la plaque, le modèle du véhicule et l'identité du chauffeur avant d'embarquer. Au moindre doute, surtout le soir, refusez la course — votre sécurité passe avant tout.",
+        icon: ShieldAlert
+      },
+      dem: {
+        title: "OUVREZ DIRECTEMENT UN LIEN DE LOCALISATION",
+        desc: "On vous envoie un lien de localisation DEM ? Cliquez dessus pour l'ouvrir directement dans l'application et lancer votre course sans ressaisir l'adresse.",
+        icon: Link2
+      }
+    },
+    {
+      num: "02",
+      topic: "Partage de trajet & Favoris",
+      dakar: {
+        title: "ENVOYEZ VOTRE TRAJET VTC À UN PROCHE",
+        desc: "Dès que vous entrez dans un VTC, partagez le lien de suivi de votre course (ou votre position en direct) à un proche afin qu'il puisse suivre votre trajet jusqu'à bon port.",
+        icon: Share2
+      },
+      dem: {
+        title: "PRÉ-ENREGISTREZ VOTRE ADRESSE",
+        desc: "Enregistrez une seule fois votre maison, votre bureau ou votre boutique avec votre repère : à chaque nouvelle commande, tout est prêt en deux clics.",
+        icon: Bookmark
+      }
+    },
+    {
+      num: "03",
       topic: "Gestion du temps & trafic",
       dakar: {
         title: "ANTICIPEZ LES HEURES DE POINTE",
@@ -36,59 +62,17 @@ export default function AstucesTerrainVsDemSection() {
       }
     },
     {
-      num: "02",
-      topic: "Localisation & Adressage",
+      num: "04",
+      topic: "Localisation & Suivi GPS",
       dakar: {
         title: "DONNEZ UN REPÈRE CLAIR",
         desc: "À Dakar, un bon repère vaut mieux qu'une longue explication : « en face de la pharmacie », « derrière la mosquée ». Le chauffeur ou le coursier vous trouve du premier coup.",
         icon: MapPin
       },
       dem: {
-        title: "AJOUTEZ UN REPÈRE À VOTRE ADRESSE",
-        desc: "Précisez-le directement dans l'app : votre coursier arrive sans avoir besoin de vous appeler.",
-        icon: Navigation
-      }
-    },
-    {
-      num: "03",
-      topic: "Paiement & Monnaie",
-      dakar: {
-        title: "PRÉVOYEZ LA MONNAIE",
-        desc: "Billet trop gros, pas de monnaie : c'est l'une des tensions les plus courantes. Préparez l'appoint ou payez par mobile money quand c'est possible.",
-        icon: Coins
-      },
-      dem: {
-        title: "PAYEZ EN MOBILE MONEY",
-        desc: "Dans l'app DEM, payez en mobile money ou en espèces : vous choisissez, sans mauvaise surprise.",
-        icon: Wallet
-      }
-    },
-    {
-      num: "04",
-      topic: "Météo & Imprévus",
-      dakar: {
-        title: "PENDANT L'HIVERNAGE, PRUDENCE",
-        desc: "Après une grosse pluie, certaines rues sont inondées. Ralentissez, évitez les flaques profondes et prévoyez plus de temps pour vos trajets.",
-        icon: CloudRain
-      },
-      dem: {
         title: "SUIVEZ VOTRE COURSE EN TEMPS RÉEL",
-        desc: "Pluie, bouchons, imprévus : suivez votre coursier sur la carte et partagez le lien de suivi à votre destinataire.",
+        desc: "Pluie, bouchons, imprévus : suivez votre coursier sur la carte et partagez le lien de suivi GPS à votre destinataire.",
         icon: Compass
-      }
-    },
-    {
-      num: "05",
-      topic: "Sécurité & Assistance",
-      dakar: {
-        title: "LA SÉCURITÉ D'ABORD",
-        desc: "Casque attaché à moto, ceinture en voiture, téléphone rangé en roulant : quelques secondes qui peuvent tout changer.",
-        icon: ShieldCheck
-      },
-      dem: {
-        title: "UNE QUESTION ? ÉCRIVEZ À ADJA",
-        desc: "Adja, notre assistant IA, répond en quelques secondes, et un membre de l'équipe prend le relais si besoin.",
-        icon: Sparkles
       }
     }
   ];
@@ -169,7 +153,7 @@ export default function AstucesTerrainVsDemSection() {
 
         {/* En-tête de section */}
         <div className="mb-16">
-          <MiniTitleWithBar content="3 · ASTUCES" />
+          <MiniTitleWithBar content="4 · CONSEILS" />
 
           {/* Titre animé */}
           <div className="mt-4 overflow-hidden">

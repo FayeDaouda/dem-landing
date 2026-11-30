@@ -12,6 +12,7 @@ export default function PageHeroSection({
     watermark = 'DEM',
     buttonText,
     buttonLink = '#',
+    rightContent = null,
 }) {
     const sectionRef = useRef(null);
 
@@ -70,6 +71,15 @@ export default function PageHeroSection({
                 );
             }
 
+            // Contenu droit optionnel : slide in
+            const rightEl = sectionRef.current?.querySelector('[data-hero="right"]');
+            if (rightEl) {
+                gsap.fromTo(rightEl,
+                    { x: 40, opacity: 0 },
+                    { x: 0, opacity: 1, duration: 1.1, ease: 'expo.out', delay: 0.45 }
+                );
+            }
+
         }, sectionRef);
 
         return () => ctx.revert();
@@ -94,59 +104,69 @@ export default function PageHeroSection({
             </div>
 
             <div className="w-full max-w-[1600px] mx-auto px-5 sm:px-8 lg:px-16 relative z-10">
+                <div className={rightContent ? 'grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center' : ''}>
+                    <div className={rightContent ? 'lg:col-span-7' : ''}>
 
-                {/* Label section */}
-                {contentMiniBar && (
-                    <div className="mb-3 sm:mb-5">
-                        <div className="inline-flex items-center gap-2.5 sm:gap-3 flex-wrap">
-                            {/* Ligne décorative */}
-                            <div
-                                data-hero="line"
-                                className="w-7 sm:w-10 h-[2px] bg-[#0086C8] shrink-0"
-                            />
-                            <span
-                                data-hero="label"
-                                className="font-['Raleway',sans-serif] uppercase font-bold text-[10.5px] sm:text-xs tracking-[0.14em] sm:tracking-widest text-[#0086C8] break-words"
-                            >
-                                {contentMiniBar}
-                            </span>
-                        </div>
-                    </div>
-                )}
+                        {/* Label section */}
+                        {contentMiniBar && (
+                            <div className="mb-3 sm:mb-5">
+                                <div className="inline-flex items-center gap-2.5 sm:gap-3 flex-wrap">
+                                    {/* Ligne décorative */}
+                                    <div
+                                        data-hero="line"
+                                        className="w-7 sm:w-10 h-[2px] bg-[#0086C8] shrink-0"
+                                    />
+                                    <span
+                                        data-hero="label"
+                                        className="font-['Raleway',sans-serif] uppercase font-bold text-[10.5px] sm:text-xs tracking-[0.14em] sm:tracking-widest text-[#0086C8] break-words"
+                                    >
+                                        {contentMiniBar}
+                                    </span>
+                                </div>
+                            </div>
+                        )}
 
-                {/* Titre principal — split word curtain */}
-                <h1
-                    data-hero="h1"
-                    className="font-extrabold text-[28px] sm:text-4xl md:text-6xl lg:text-7xl mb-3 sm:mb-5 md:mb-6 max-w-[850px] leading-[1.12] sm:leading-[1.05] font-['DM_Sans',sans-serif] text-black tracking-tight break-words"
-                >
-                    {firstTitle}
-                </h1>
-
-                {/* Sous-titre — curtain reveal */}
-                {secondTitle && (
-                    <h2
-                        data-hero="h2"
-                        className="text-sm sm:text-lg md:text-2xl text-slate-500 max-w-[700px] font-normal font-['Raleway',sans-serif] leading-relaxed"
-                    >
-                        {secondTitle}
-                    </h2>
-                )}
-
-                {/* Bouton Optionnel */}
-                {buttonText && (
-                    <div data-hero="btn" className="mt-8 sm:mt-10">
-                        <Link
-                            to={buttonLink}
-                            className="inline-flex items-center justify-center gap-3 bg-[#021520] hover:bg-[#0086C8] text-white px-8 py-4 text-xs sm:text-sm font-bold uppercase tracking-widest transition-all duration-300"
+                        {/* Titre principal — split word curtain */}
+                        <h1
+                            data-hero="h1"
+                            className="font-extrabold text-[28px] sm:text-4xl md:text-6xl lg:text-7xl mb-3 sm:mb-5 md:mb-6 max-w-[850px] leading-[1.12] sm:leading-[1.05] font-['DM_Sans',sans-serif] text-black tracking-tight break-words"
                         >
-                            <span className='text-white'>
-                                {buttonText}
-                            </span>
+                            {firstTitle}
+                        </h1>
 
-                        </Link>
+                        {/* Sous-titre — curtain reveal */}
+                        {secondTitle && (
+                            <h2
+                                data-hero="h2"
+                                className="text-sm sm:text-lg md:text-2xl text-slate-500 max-w-[700px] font-normal font-['Raleway',sans-serif] leading-relaxed"
+                            >
+                                {secondTitle}
+                            </h2>
+                        )}
+
+                        {/* Bouton Optionnel */}
+                        {buttonText && (
+                            <div data-hero="btn" className="mt-8 sm:mt-10">
+                                <Link
+                                    to={buttonLink}
+                                    className="inline-flex items-center justify-center gap-3 bg-[#021520] hover:bg-[#0086C8] !text-white hover:!text-white px-8 py-4 text-xs sm:text-sm font-bold uppercase tracking-widest transition-all duration-300"
+                                >
+                                    <span className='text-white'>
+                                        {buttonText}
+                                    </span>
+
+                                </Link>
+                            </div>
+                        )}
+
                     </div>
-                )}
 
+                    {rightContent && (
+                        <div data-hero="right" className="lg:col-span-5">
+                            {rightContent}
+                        </div>
+                    )}
+                </div>
             </div>
         </section>
     );

@@ -24,6 +24,52 @@ export default function Actualites() {
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
 
+  // Réponses des lecteurs aux questions d'articles (persistées en localStorage)
+  const [articleResponses, setArticleResponses] = useState(() => {
+    try {
+      const saved = localStorage.getItem('dem_article_responses');
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+  const [draftByArticle, setDraftByArticle] = useState({});
+  const [sentNoticeByArticle, setSentNoticeByArticle] = useState({});
+
+  const handleQuestionSubmit = (e, articleId) => {
+    e.preventDefault();
+    const draft = draftByArticle[articleId] || {};
+    const text = (draft.text || '').trim();
+    const author = (draft.name || '').trim() || 'Lecteur DEM';
+    if (!text) return;
+
+    const newEntry = {
+      id: Date.now(),
+      author,
+      text,
+      date: new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }),
+    };
+
+    setArticleResponses((prev) => {
+      const next = {
+        ...prev,
+        [articleId]: [newEntry, ...(prev[articleId] || [])],
+      };
+      try {
+        localStorage.setItem('dem_article_responses', JSON.stringify(next));
+      } catch {
+        // ignore storage quota errors
+      }
+      return next;
+    });
+
+    setDraftByArticle((prev) => ({ ...prev, [articleId]: { name: '', text: '' } }));
+    setSentNoticeByArticle((prev) => ({ ...prev, [articleId]: true }));
+    setTimeout(() => {
+      setSentNoticeByArticle((prev) => ({ ...prev, [articleId]: false }));
+    }, 4000);
+  };
+
   // Filtrage des articles selon la catégorie et la recherche
   const filteredArticles = useMemo(() => {
     return actualitesDakarData.filter((article) => {
@@ -36,25 +82,27 @@ export default function Actualites() {
     });
   }, [activeCategory, searchQuery]);
 
-  // Article vedette sélectionné par son index (0, 1, 2, 3...)
-  // Tout article de la liste peut passer en principal en modifiant simplement FEATURED_ARTICLE_INDEX
-  const featuredArticle = useMemo(() => {
+  // Articles mis en avant (tous les articles marqués featured: true)
+  const featuredArticles = useMemo(() => {
+    const flagged = actualitesDakarData.filter((a) => a.featured);
+    if (flagged.length > 0) return flagged;
     const validIndex =
       typeof FEATURED_ARTICLE_INDEX === 'number' &&
         FEATURED_ARTICLE_INDEX >= 0 &&
         FEATURED_ARTICLE_INDEX < actualitesDakarData.length
         ? FEATURED_ARTICLE_INDEX
         : 0;
-    return actualitesDakarData[validIndex];
+    return actualitesDakarData[validIndex] ? [actualitesDakarData[validIndex]] : [];
   }, []);
 
-  // Articles affichés dans la grille : si vue "Tous" sans recherche, on exclut l'article principal déjà mis en avant
+  // Articles affichés dans la grille : si vue "Tous" sans recherche, on exclut les articles principaux déjà mis en avant
   const gridArticles = useMemo(() => {
-    if (activeCategory === "Tous" && !searchQuery && featuredArticle) {
-      return filteredArticles.filter((article) => article.id !== featuredArticle.id);
+    if (activeCategory === "Tous" && !searchQuery && featuredArticles.length > 0) {
+      const featuredIds = new Set(featuredArticles.map((a) => a.id));
+      return filteredArticles.filter((article) => !featuredIds.has(article.id));
     }
     return filteredArticles;
-  }, [filteredArticles, activeCategory, searchQuery, featuredArticle]);
+  }, [filteredArticles, activeCategory, searchQuery, featuredArticles]);
 
   const handleNewsletterSubmit = (e) => {
     e.preventDefault();
@@ -67,17 +115,8 @@ export default function Actualites() {
   const actualitesNavItems = [
     {
       number: "1",
-      badge: "DAKAR",
-      title: "Actualité mobilité Dakar",
-      action: () => {
-        const el = document.getElementById('bloc-actus');
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-      }
-    },
-    {
-      number: "2",
-      badge: "DEM",
-      title: "Nouveautés DEM",
+      badge: "NOUVEAUTÉS",
+      title: "Nouveautés & À venir DEM",
       action: () => {
         setRoadmapFilter("all");
         const el = document.getElementById('bloc-nouveautes');
@@ -85,29 +124,29 @@ export default function Actualites() {
       }
     },
     {
-      number: "3",
-      badge: "ASTUCES",
-      title: "Conseils Dakar & app DEM",
+      number: "2",
+      badge: "RECRUTEMENT",
+      title: "Rejoindre l'équipe DEM",
       action: () => {
-        const el = document.getElementById('bloc-astuces');
+        const el = document.getElementById('bloc-recrutement');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }
+    },
+    {
+      number: "3",
+      badge: "ACTUALITÉS",
+      title: "Actualité mobilité Dakar",
+      action: () => {
+        const el = document.getElementById('bloc-actus');
         if (el) el.scrollIntoView({ behavior: 'smooth' });
       }
     },
     {
       number: "4",
-      badge: "BIENTÔT",
-      title: "À venir sur DEM",
+      badge: "CONSEILS",
+      title: "Conseils Dakar & app DEM",
       action: () => {
-        const el = document.getElementById('bloc-bientot');
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-      }
-    },
-    {
-      number: "5",
-      badge: "RECRUTEMENT",
-      title: "Rejoindre l'équipe DEM",
-      action: () => {
-        const el = document.getElementById('bloc-recrutement');
+        const el = document.getElementById('bloc-astuces');
         if (el) el.scrollIntoView({ behavior: 'smooth' });
       }
     }
@@ -136,7 +175,7 @@ export default function Actualites() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 border border-black/10 divide-y sm:divide-y-0 sm:divide-x divide-black/10 bg-white shadow-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-black/10 divide-y sm:divide-y-0 sm:divide-x divide-black/10 bg-white shadow-sm">
             {actualitesNavItems.map((item) => {
               const innerContent = (
                 <>
@@ -239,14 +278,101 @@ export default function Actualites() {
 
 
       {/* ═════════════════════════════════════════════════════════════════════ */}
-      {/* ── BLOC 1 — ACTU DEM & MOBILITÉ URBAINE À DAKAR ── */}
+      {/* ── BLOC 1 — NOUVEAUTÉS DEM || À VENIR SUR DEM ── */}
+      {/* ═════════════════════════════════════════════════════════════════════ */}
+      <NouveautesVsAvenirSection />
+
+
+      {/* ═════════════════════════════════════════════════════════════════════ */}
+      {/* ── BLOC 2 — RECRUTEMENT : REJOINDRE L'ÉQUIPE DEM ── */}
+      {/* ═════════════════════════════════════════════════════════════════════ */}
+      <section id="bloc-recrutement" className="py-20 lg:py-28 px-6 lg:px-16 border-b border-black/10 bg-slate-50 scroll-mt-14">
+        <div className="max-w-[1400px] mx-auto">
+          <div className="mb-12">
+            <MiniTitleWithBar content="2 · RECRUTEMENT" />
+            <h2 className="text-3xl sm:text-5xl font-black uppercase text-[#021520] tracking-tight mt-3 mb-4 font-['DM_Sans',sans-serif]">
+              Rejoindre l'équipe DEM
+            </h2>
+            <p className="text-base sm:text-lg text-slate-700 font-['Poppins',sans-serif] max-w-3xl font-medium">
+              DEM grandit, et on cherche des gens qui veulent faire bouger Dakar avec nous.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {/* Volet 1 : Travailler chez DEM */}
+            <div className="p-8 sm:p-10 bg-white border border-black/10 flex flex-col justify-between hover:shadow-lg transition-all duration-300">
+              <div>
+               
+                <h3 className="text-2xl sm:text-3xl font-black uppercase text-[#021520] mb-4 font-['DM_Sans',sans-serif]">
+                  Travailler chez DEM
+                </h3>
+                <p className="text-sm text-slate-600 leading-relaxed font-['Poppins',sans-serif] mb-6">
+                  Service client, opérations, tech, marketing, design : si vous avez envie de construire un service 100 % dakarois, on veut vous connaître. Des connaissances en logistique sont un vrai plus. Envoyez-nous votre profil.
+                </p>
+
+                <div className="flex flex-wrap gap-2 mb-8">
+                  {["Service client", "Opérations", "Tech", "Marketing", "Design", "Logistique"].map((skill, i) => (
+                    <span key={i} className="text-[11px] font-mono font-bold px-2.5 py-1 bg-slate-50 text-slate-700 border border-slate-200">
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <a
+                href="mailto:contact@dem.sn?subject=Candidature%20DEM"
+                className="w-full sm:w-auto self-start px-6 py-3.5 bg-[#021520] !text-white hover:bg-[#0086C8] transition-colors text-xs font-black uppercase tracking-wider inline-flex items-center justify-center gap-2 font-['DM_Sans',sans-serif]"
+              >
+                <span>ENVOYER MA CANDIDATURE →</span>
+              </a>
+            </div>
+
+            {/* Volet 2 : Devenir coursier partenaire */}
+            <div className="p-8 sm:p-10 bg-white border border-black/10 border-l-4 border-l-[#0086C8] flex flex-col justify-between hover:shadow-lg transition-all duration-300">
+              <div>
+                
+                <h3 className="text-2xl sm:text-3xl font-black uppercase text-[#021520] mb-4 font-['DM_Sans',sans-serif]">
+                  Devenir coursier partenaire
+                </h3>
+                <p className="text-sm text-slate-600 leading-relaxed font-['Poppins',sans-serif] mb-6">
+                  Vous avez votre moto ou vous voulez rouler avec DEM ? Formation, équipement, zéro commission : rejoignez le réseau des coursiers DEM.
+                </p>
+
+                <div className="space-y-2.5 mb-8">
+                  {[
+                    "Formation complète à la méthode et aux outils DEM",
+                    "Équipements et tenues officielles fournis",
+                    "0 % de commission : 100 % du tarif course pour vous"
+                  ].map((item, i) => (
+                    <div key={i} className="flex items-center gap-2 text-xs text-slate-700 font-['Poppins',sans-serif]">
+                      <span className="text-[#0086C8] font-bold">✓</span>
+                      <span>{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <Link
+                to="/contact"
+                className="w-full sm:w-auto self-start px-6 py-3.5 bg-[#0086C8] !text-white hover:bg-[#021520] transition-colors text-xs font-black uppercase tracking-wider inline-flex items-center justify-center gap-2 font-['DM_Sans',sans-serif]"
+              >
+                <span>DEVENIR COURSIER →</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      {/* ═════════════════════════════════════════════════════════════════════ */}
+      {/* ── BLOC 3 — ACTU DEM & MOBILITÉ URBAINE À DAKAR ── */}
       {/* ═════════════════════════════════════════════════════════════════════ */}
       <div id="bloc-actus" className="scroll-mt-14">
 
         {/* En-tête de section Actu & Mobilité */}
         <section className="pt-14 pb-4 px-6 lg:px-16 bg-white border-b border-black/10">
           <div className="max-w-[1400px] mx-auto">
-            <MiniTitleWithBar content="1 · DAKAR" />
+            <MiniTitleWithBar content="3 · ACTUALITÉS" />
             <h2 className="text-3xl sm:text-5xl font-black uppercase text-[#021520] tracking-tight mt-3 mb-2 font-['DM_Sans',sans-serif]">
               Actualité mobilité Dakar
             </h2>
@@ -256,24 +382,28 @@ export default function Actualites() {
           </div>
         </section>
 
-        {/* Article Vedette */}
-        {featuredArticle && activeCategory === "Tous" && !searchQuery && (
+        {/* Article Principal (À la une) + Articles secondaires en format mini */}
+        {featuredArticles.length > 0 && activeCategory === "Tous" && !searchQuery && (
           <section className="py-12 lg:py-16 px-6 lg:px-16 border-b border-black/10 bg-slate-50">
-            <div className="max-w-[1400px] mx-auto">
-              <div className="grid grid-cols-1 lg:grid-cols-12 border border-black/10 bg-white shadow-xl overflow-hidden group">
+            <div className="max-w-[1400px] mx-auto space-y-8">
+              {/* ── ARTICLE PRINCIPAL (MAIN) ── */}
+              {(() => {
+                const article = featuredArticles[0];
+                return (
+              <div key={article.id} className="grid grid-cols-1 lg:grid-cols-12 border border-black/10 bg-white shadow-xl overflow-hidden group">
 
                 {/* Image Vedette */}
                 <div className="lg:col-span-7 relative aspect-[16/10] lg:aspect-auto overflow-hidden bg-[#021520] border-b lg:border-b-0 lg:border-r border-black/10 min-h-[320px] lg:min-h-[460px]">
                   <img
-                    src={featuredArticle.image}
-                    alt={featuredArticle.title}
+                    src={article.image}
+                    alt={article.title}
                     className="w-full h-full object-cover grayscale contrast-125 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
                   />
                   <div className="absolute top-4 left-4 bg-[#021520] text-white text-[10px] font-mono tracking-widest uppercase px-3 py-1.5 font-bold border border-white/20">
-                    {featuredArticle.category}
+                    {article.category}
                   </div>
                   <div className="absolute bottom-4 right-4 bg-white text-[#021520] text-[10px] font-mono font-bold uppercase tracking-widest px-3 py-1.5 border border-black/10">
-                    {featuredArticle.readTime}
+                    {article.readTime}
                   </div>
                 </div>
 
@@ -281,25 +411,25 @@ export default function Actualites() {
                 <div className="lg:col-span-5 p-8 sm:p-10 lg:p-12 flex flex-col justify-between bg-white">
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-3 text-xs uppercase tracking-wider text-slate-500 font-mono mb-4">
-                      <span>{featuredArticle.date}</span>
-                      {featuredArticle.author && (
+                      <span>{article.date}</span>
+                      {article.author && (
                         <div className="flex items-center gap-1.5 normal-case font-['DM_Sans',sans-serif]">
                           <span className="text-slate-400 text-xs font-mono uppercase">Source :</span>
-                          {featuredArticle.author.url ? (
+                          {article.author.url ? (
                             <a
-                              href={featuredArticle.author.url}
+                              href={article.author.url}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="font-bold text-[#0086C8] hover:underline inline-flex items-center gap-1 text-xs"
                             >
-                              <span>{featuredArticle.author.name}</span>
+                              <span>{article.author.name}</span>
                               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                                 <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3" />
                               </svg>
                             </a>
                           ) : (
                             <span className="font-bold text-[#021520] text-xs">
-                              {featuredArticle.author.name}
+                              {article.author.name}
                             </span>
                           )}
                         </div>
@@ -307,20 +437,20 @@ export default function Actualites() {
                     </div>
 
                     <h3 className="text-2xl sm:text-3xl font-black uppercase text-[#021520] tracking-tight leading-tight mb-4 font-['DM_Sans',sans-serif] group-hover:text-[#0086C8] transition-colors">
-                      {featuredArticle.title}
+                      {article.title}
                     </h3>
 
                     <p className="text-sm sm:text-base text-slate-600 leading-relaxed font-['Poppins',sans-serif] mb-6">
-                      {featuredArticle.excerpt}
+                      {article.excerpt}
                     </p>
 
                     {/* Points clés opérationnels */}
-                    {featuredArticle.keyPoints && (
+                    {article.keyPoints && (
                       <div className="space-y-2 mb-6 bg-slate-50 p-4 border border-black/5">
                         <span className="text-[10px] font-mono uppercase tracking-widest text-[#0086C8] font-bold block mb-1">
                           En résumé :
                         </span>
-                        {featuredArticle.keyPoints.slice(0, 2).map((kp, idx) => (
+                        {article.keyPoints.slice(0, 2).map((kp, idx) => (
                           <div key={idx} className="text-xs text-slate-700 flex items-start gap-2">
                             <span className="text-[#0086C8] font-bold">✓</span>
                             <span><strong>{kp.title} :</strong> {kp.desc}</span>
@@ -331,7 +461,7 @@ export default function Actualites() {
 
                     {/* Tags */}
                     <div className="flex flex-wrap gap-1.5 mb-6">
-                      {featuredArticle.tags?.map((tag, i) => (
+                      {article.tags?.map((tag, i) => (
                         <span key={i} className="text-[10px] uppercase font-mono font-bold px-2 py-0.5 bg-slate-100 text-slate-700 border border-slate-200">
                           #{tag}
                         </span>
@@ -341,12 +471,12 @@ export default function Actualites() {
 
                   <div className="pt-5 border-t border-slate-100 flex items-center justify-between">
                     <span className="text-xs font-mono uppercase text-slate-500">
-                      {featuredArticle.readTime}
+                      {article.readTime}
                     </span>
 
                     <button
                       type="button"
-                      onClick={() => setSelectedArticle(featuredArticle)}
+                      onClick={() => setSelectedArticle(article)}
                       className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider px-5 py-3 bg-[#021520] text-white hover:bg-[#0086C8] transition-colors cursor-pointer"
                     >
                       <span>Lire l'article</span>
@@ -358,8 +488,150 @@ export default function Actualites() {
 
                 </div>
 
-              </div>
+                {/* Question interactive aux lecteurs (si définie sur l'article) */}
+                {article.question && (
+                  <div className="lg:col-span-12 border-t border-black/10 bg-[#021520] text-white p-6 sm:p-8 lg:px-12">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                      <div className="lg:col-span-5">
+                        <span className="inline-block text-[10px] font-mono font-bold uppercase tracking-widest text-[#00D2FF] mb-2">
+                          QUESTION AUX LECTEURS · VOTRE AVIS COMPTE
+                        </span>
+                        <h4 className="text-lg sm:text-xl font-extrabold text-white leading-snug m-0 font-['DM_Sans',sans-serif]">
+                          « {article.question} »
+                        </h4>
+                        <p className="text-xs text-white/65 mt-2 mb-0 font-['Poppins',sans-serif]">
+                          Partagez vos suggestions sur la mobilité à Dakar : elles s'affichent ci-dessous.
+                        </p>
+                      </div>
 
+                      <form
+                        onSubmit={(e) => handleQuestionSubmit(e, article.id)}
+                        className="lg:col-span-7 flex flex-col sm:flex-row gap-3 items-stretch"
+                      >
+                        <input
+                          type="text"
+                          placeholder="Votre prénom (optionnel)"
+                          value={draftByArticle[article.id]?.name || ''}
+                          onChange={(e) =>
+                            setDraftByArticle((prev) => ({
+                              ...prev,
+                              [article.id]: { ...(prev[article.id] || {}), name: e.target.value },
+                            }))
+                          }
+                          className="sm:w-44 bg-white/10 border border-white/20 px-3.5 py-2.5 text-xs text-white placeholder:text-white/50 focus:outline-none focus:border-[#00D2FF] font-['Poppins',sans-serif]"
+                        />
+                        <input
+                          type="text"
+                          required
+                          placeholder="Écrivez votre suggestion ici..."
+                          value={draftByArticle[article.id]?.text || ''}
+                          onChange={(e) =>
+                            setDraftByArticle((prev) => ({
+                              ...prev,
+                              [article.id]: { ...(prev[article.id] || {}), text: e.target.value },
+                            }))
+                          }
+                          className="flex-1 bg-white/10 border border-white/20 px-3.5 py-2.5 text-xs text-white placeholder:text-white/50 focus:outline-none focus:border-[#00D2FF] font-['Poppins',sans-serif]"
+                        />
+                        <button
+                          type="submit"
+                          className="px-5 py-2.5 bg-[#00D2FF] hover:bg-white text-[#021520] font-black text-xs uppercase tracking-wider transition-colors cursor-pointer shrink-0"
+                        >
+                          Envoyer →
+                        </button>
+                      </form>
+                    </div>
+
+                    {sentNoticeByArticle[article.id] && (
+                      <p className="text-xs text-[#00E08C] font-mono mt-3 mb-0">
+                        ✓ Merci ! Votre suggestion a bien été enregistrée.
+                      </p>
+                    )}
+
+                    {(articleResponses[article.id]?.length > 0) && (
+                      <div className="mt-5 pt-5 border-t border-white/10">
+                        <span className="text-[10px] font-mono uppercase tracking-widest text-white/50 block mb-3">
+                          {articleResponses[article.id].length} suggestion{articleResponses[article.id].length > 1 ? 's' : ''} partagée{articleResponses[article.id].length > 1 ? 's' : ''}
+                        </span>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          {articleResponses[article.id].map((resp) => (
+                            <div key={resp.id} className="p-3.5 bg-white/[0.06] border border-white/10">
+                              <div className="flex items-center justify-between text-[11px] font-mono text-[#00D2FF] mb-1">
+                                <span className="font-bold">{resp.author}</span>
+                                <span className="text-white/40">{resp.date}</span>
+                              </div>
+                              <p className="text-xs text-white/85 m-0 leading-relaxed font-['Poppins',sans-serif]">
+                                {resp.text}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+              </div>
+                );
+              })()}
+
+              {/* ── ARTICLES SECONDAIRES (FORMAT MINI) ── */}
+              {featuredArticles.length > 1 && (
+                <div className="pt-2">
+                  <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-[#0086C8] block mb-3">
+                    À lire aussi
+                  </span>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {featuredArticles.slice(1).map((mini) => (
+                      <article
+                        key={mini.id}
+                        onClick={() => setSelectedArticle(mini)}
+                        className="flex flex-col sm:flex-row bg-white border border-black/10 hover:border-[#0086C8] hover:shadow-md transition-all duration-300 overflow-hidden group cursor-pointer"
+                      >
+                        {/* Miniature image */}
+                        <div className="sm:w-48 md:w-52 shrink-0 relative aspect-[16/10] sm:aspect-auto bg-[#021520] overflow-hidden border-b sm:border-b-0 sm:border-r border-black/10">
+                          <img
+                            src={mini.image}
+                            alt={mini.title}
+                            className="w-full h-full object-cover grayscale contrast-125 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500"
+                          />
+                          <span className="absolute top-2.5 left-2.5 bg-[#021520] text-white text-[9px] font-mono uppercase tracking-wider px-2 py-0.5 font-bold">
+                            {mini.readTime}
+                          </span>
+                        </div>
+
+                        {/* Contenu mini */}
+                        <div className="p-5 flex flex-col justify-between flex-1">
+                          <div>
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono uppercase text-slate-500 mb-2">
+                              <span>{mini.date}</span>
+                              {mini.author && (
+                                <span className="text-[#0086C8] font-bold normal-case font-['DM_Sans',sans-serif]">
+                                  {mini.author.name}
+                                </span>
+                              )}
+                            </div>
+
+                            <h4 className="text-base sm:text-lg font-black uppercase text-[#021520] leading-snug mb-2 font-['DM_Sans',sans-serif] group-hover:text-[#0086C8] transition-colors">
+                              {mini.title}
+                            </h4>
+
+                            <p className="text-xs text-slate-600 leading-relaxed font-['Poppins',sans-serif] line-clamp-2 mb-4">
+                              {mini.excerpt}
+                            </p>
+                          </div>
+
+                          <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+                            <span className="text-[11px] font-black uppercase tracking-wider text-[#021520] group-hover:text-[#0086C8] transition-colors">
+                              Lire l'article →
+                            </span>
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </section>
         )}
@@ -556,96 +828,9 @@ export default function Actualites() {
 
 
       {/* ═════════════════════════════════════════════════════════════════════ */}
-      {/* ── BLOC 2 & 4 — NOUVEAUTÉS DEM || À VENIR SUR DEM ── */}
-      {/* ═════════════════════════════════════════════════════════════════════ */}
-      <NouveautesVsAvenirSection />
-
-
-      {/* ═════════════════════════════════════════════════════════════════════ */}
-      {/* ── BLOC 3 — ASTUCES : DAKAR VS APP DEM ── */}
+      {/* ── BLOC 4 — CONSEILS : DAKAR VS APP DEM ── */}
       {/* ═════════════════════════════════════════════════════════════════════ */}
       <AstucesTerrainVsDemSection />
-
-
-      {/* ═════════════════════════════════════════════════════════════════════ */}
-      {/* ── BLOC 5 — RECRUTEMENT : REJOINDRE L'ÉQUIPE DEM ── */}
-      {/* ═════════════════════════════════════════════════════════════════════ */}
-      <section id="bloc-recrutement" className="py-20 lg:py-28 px-6 lg:px-16 border-b border-black/10 bg-slate-50 scroll-mt-14">
-        <div className="max-w-[1400px] mx-auto">
-          <div className="mb-12">
-            <MiniTitleWithBar content="5 · RECRUTEMENT" />
-            <h2 className="text-3xl sm:text-5xl font-black uppercase text-[#021520] tracking-tight mt-3 mb-4 font-['DM_Sans',sans-serif]">
-              Rejoindre l'équipe DEM
-            </h2>
-            <p className="text-base sm:text-lg text-slate-700 font-['Poppins',sans-serif] max-w-3xl font-medium">
-              DEM grandit, et on cherche des gens qui veulent faire bouger Dakar avec nous.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Volet 1 : Travailler chez DEM */}
-            <div className="p-8 sm:p-10 bg-white border border-black/10 flex flex-col justify-between hover:shadow-lg transition-all duration-300">
-              <div>
-               
-                <h3 className="text-2xl sm:text-3xl font-black uppercase text-[#021520] mb-4 font-['DM_Sans',sans-serif]">
-                  Travailler chez DEM
-                </h3>
-                <p className="text-sm text-slate-600 leading-relaxed font-['Poppins',sans-serif] mb-6">
-                  Service client, opérations, tech, marketing, design : si vous avez envie de construire un service 100 % dakarois, on veut vous connaître. Des connaissances en logistique sont un vrai plus. Envoyez-nous votre profil.
-                </p>
-
-                <div className="flex flex-wrap gap-2 mb-8">
-                  {["Service client", "Opérations", "Tech", "Marketing", "Design", "Logistique"].map((skill, i) => (
-                    <span key={i} className="text-[11px] font-mono font-bold px-2.5 py-1 bg-slate-50 text-slate-700 border border-slate-200">
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <a
-                href="mailto:contact@dem.sn?subject=Candidature%20DEM"
-                className="w-full sm:w-auto self-start px-6 py-3.5 bg-[#021520] !text-white hover:bg-[#0086C8] transition-colors text-xs font-black uppercase tracking-wider inline-flex items-center justify-center gap-2 font-['DM_Sans',sans-serif]"
-              >
-                <span>ENVOYER MA CANDIDATURE →</span>
-              </a>
-            </div>
-
-            {/* Volet 2 : Devenir coursier partenaire */}
-            <div className="p-8 sm:p-10 bg-white border border-black/10 border-l-4 border-l-[#0086C8] flex flex-col justify-between hover:shadow-lg transition-all duration-300">
-              <div>
-                
-                <h3 className="text-2xl sm:text-3xl font-black uppercase text-[#021520] mb-4 font-['DM_Sans',sans-serif]">
-                  Devenir coursier partenaire
-                </h3>
-                <p className="text-sm text-slate-600 leading-relaxed font-['Poppins',sans-serif] mb-6">
-                  Vous avez votre moto ou vous voulez rouler avec DEM ? Formation, équipement, zéro commission : rejoignez le réseau des coursiers DEM.
-                </p>
-
-                <div className="space-y-2.5 mb-8">
-                  {[
-                    "Formation complète à la méthode et aux outils DEM",
-                    "Équipements et tenues officielles fournis",
-                    "0 % de commission : 100 % du tarif course pour vous"
-                  ].map((item, i) => (
-                    <div key={i} className="flex items-center gap-2 text-xs text-slate-700 font-['Poppins',sans-serif]">
-                      <span className="text-[#0086C8] font-bold">✓</span>
-                      <span>{item}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <Link
-                to="/contact"
-                className="w-full sm:w-auto self-start px-6 py-3.5 bg-[#0086C8] !text-white hover:bg-[#021520] transition-colors text-xs font-black uppercase tracking-wider inline-flex items-center justify-center gap-2 font-['DM_Sans',sans-serif]"
-              >
-                <span>DEVENIR COURSIER →</span>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
 
 
       {/* ── 4. ESPACE PRESSE, KIT MÉDIA & NEWSLETTER DÉCADAIRE ── */}
@@ -883,6 +1068,85 @@ export default function Actualites() {
               </div>
             )}
 
+            {/* Question aux lecteurs dans le modal */}
+            {selectedArticle.question && (
+              <div className="my-8 p-6 bg-[#021520] text-white border border-black/15">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-[#00D2FF] font-bold block mb-2">
+                  QUESTION AUX LECTEURS · DONNEZ VOTRE AVIS
+                </span>
+                <h3 className="text-lg sm:text-xl font-extrabold text-white mb-4 font-['DM_Sans',sans-serif]">
+                  « {selectedArticle.question} »
+                </h3>
+
+                <form
+                  onSubmit={(e) => handleQuestionSubmit(e, selectedArticle.id)}
+                  className="space-y-3"
+                >
+                  <input
+                    type="text"
+                    placeholder="Votre prénom ou nom (optionnel)"
+                    value={draftByArticle[selectedArticle.id]?.name || ''}
+                    onChange={(e) =>
+                      setDraftByArticle((prev) => ({
+                        ...prev,
+                        [selectedArticle.id]: { ...(prev[selectedArticle.id] || {}), name: e.target.value },
+                      }))
+                    }
+                    className="w-full bg-white/10 border border-white/20 px-4 py-2.5 text-xs text-white placeholder:text-white/50 focus:outline-none focus:border-[#00D2FF] font-['Poppins',sans-serif]"
+                  />
+                  <textarea
+                    rows={3}
+                    required
+                    placeholder="Partagez votre suggestion..."
+                    value={draftByArticle[selectedArticle.id]?.text || ''}
+                    onChange={(e) =>
+                      setDraftByArticle((prev) => ({
+                        ...prev,
+                        [selectedArticle.id]: { ...(prev[selectedArticle.id] || {}), text: e.target.value },
+                      }))
+                    }
+                    className="w-full bg-white/10 border border-white/20 px-4 py-2.5 text-xs text-white placeholder:text-white/50 focus:outline-none focus:border-[#00D2FF] font-['Poppins',sans-serif] resize-none"
+                  />
+                  <div className="flex items-center justify-between gap-3">
+                    {sentNoticeByArticle[selectedArticle.id] ? (
+                      <span className="text-xs text-[#00E08C] font-mono">
+                        ✓ Merci ! Votre suggestion a été ajoutée.
+                      </span>
+                    ) : (
+                      <span className="text-[11px] text-white/50 font-['Poppins',sans-serif]">
+                        Votre réponse apparaîtra immédiatement ci-dessous.
+                      </span>
+                    )}
+                    <button
+                      type="submit"
+                      className="px-5 py-2.5 bg-[#00D2FF] hover:bg-white text-[#021520] font-black text-xs uppercase tracking-wider transition-colors cursor-pointer shrink-0"
+                    >
+                      Publier ma réponse →
+                    </button>
+                  </div>
+                </form>
+
+                {(articleResponses[selectedArticle.id]?.length > 0) && (
+                  <div className="mt-5 pt-5 border-t border-white/10 space-y-3">
+                    <span className="text-[10px] font-mono uppercase tracking-widest text-white/50 block">
+                      Suggestions des lecteurs ({articleResponses[selectedArticle.id].length})
+                    </span>
+                    {articleResponses[selectedArticle.id].map((resp) => (
+                      <div key={resp.id} className="p-3.5 bg-white/[0.06] border border-white/10">
+                        <div className="flex items-center justify-between text-[11px] font-mono text-[#00D2FF] mb-1">
+                          <span className="font-bold">{resp.author}</span>
+                          <span className="text-white/40">{resp.date}</span>
+                        </div>
+                        <p className="text-xs text-white/85 m-0 leading-relaxed font-['Poppins',sans-serif]">
+                          {resp.text}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Source originale si disponible */}
             {selectedArticle.author?.url && (
               <div className="my-8 p-5 bg-[#FAFCFD] border border-black/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -898,7 +1162,7 @@ export default function Actualites() {
                   href={selectedArticle.author.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-4 py-2.5 bg-[#021520] text-white hover:bg-[#0086C8] transition-colors text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 shrink-0 font-['DM_Sans',sans-serif]"
+                  className="px-4 py-2.5 bg-[#021520] !text-white hover:bg-[#0086C8] hover:!text-white transition-colors text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 shrink-0 font-['DM_Sans',sans-serif]"
                 >
                   <span>Consulter la source</span>
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">

@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useState } from 'react';
+import SectionHeading from '../components/atoms/SectionHeading.jsx';
 import PageHeroSection from '../components/sections/PageHeroSection.jsx';
 import DemProInterfaceGallery from '../components/sections/DemProInterfaceGallery.jsx';
 import AvantagesDemProSection from '../components/sections/AvantagesDemProSection.jsx';
@@ -15,7 +15,7 @@ export default function DemPro() {
   return (
     <div className="w-full bg-white text-dark min-h-screen font-['DM_Sans',sans-serif] selection:bg-cyan selection:text-dark">
       
-      {/* ── 1. HERO SECTION (PHRASE F RETENUE) ── */}
+      {/* ── 1. HERO SECTION (PHRASE F RETENUE) + CARTE OFFRE API ── */}
       <PageHeroSection
         contentMiniBar="DEM PRO · LA SOLUTION DES VRAIS PROS"
         firstTitle="Organisez mieux, vendez plus."
@@ -23,6 +23,32 @@ export default function DemPro() {
         watermark="DEM PRO"
         buttonText={"Voir nos formules"}
         buttonLink={"/dem-pro#tarifs"}
+        rightContent={
+          <div className="relative bg-[#021520] text-white border border-cyan/30 p-8 sm:p-10 shadow-2xl">
+            <span className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-[#00D2FF]" />
+            <span className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-[#00D2FF]" />
+            <span className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-[#00D2FF]" />
+            <span className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-[#00D2FF]" />
+
+            <SectionHeading
+              align="left"
+              titleTag="h3"
+              subtitle="Offre API · Nouveau"
+              title="Maintenant DEM a son API : branchez-la à"
+              highlight="votre site."
+              titleColor="text-white"
+              highlightClassName="text-[#00D2FF]"
+              scriptColor="text-[#00D2FF]"
+              titleSize="text-2xl sm:text-3xl leading-[1.1]"
+              subtitleSize="text-xl sm:text-2xl"
+              className="mb-5"
+            />
+
+            <p className="text-sm sm:text-base text-white/80 leading-relaxed font-['Poppins',sans-serif] m-0">
+              Connectez votre site e-commerce ou votre application directement à la flotte DEM pour automatiser vos livraisons, inclus dans l'offre <strong className="text-white">DEM Pro Premium</strong> avec accompagnement technique.
+            </p>
+          </div>
+        }
       />
 
       {/* ── 1b. APERÇU DE L'APPLICATION DEM PRO (5 CAPTURES D'ÉCRAN) ── */}

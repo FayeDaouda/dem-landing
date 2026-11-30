@@ -13,8 +13,7 @@ import {
   Store,
   MapPin,
   Flame,
-  ArrowRight,
-  Lightbulb
+  ArrowRight
 } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -23,13 +22,13 @@ const NOUVEAUTES = [
   {
     num: '01',
     title: 'DEM EST MAINTENANT SUR MAX IT',
-    desc: "Retrouvez DEM directement depuis l'application Max it d'Orange pour commander vos courses en un geste, au cœur de votre quotidien numérique à Dakar.",
+    desc: "Retrouvez DEM directement depuis l'application Max it d'Orange pour commander vos courses en un geste, au cœur de votre quotidien numérique.",
     icon: Smartphone,
   },
   {
     num: '02',
     title: 'COMMANDEZ DIRECTEMENT DEPUIS LE SITE',
-    desc: "Plus besoin de télécharger l'application ni de créer un compte : choisissez votre départ et votre destination sur la carte et lancez votre course en ligne.",
+    desc: "Plus besoin de télécharger l'application ni de créer un compte : choisissez votre départ et votre destination sur la carte et lancez votre course en ligne depuis le site web.",
     icon: Globe,
     cta: {
       label: 'Commander une course',
@@ -176,7 +175,7 @@ export default function NouveautesVsAvenirSection() {
       <div className="max-w-[1400px] mx-auto">
         {/* En-tête de section */}
         <div className="mb-14">
-          <MiniTitleWithBar content="2 · NOUVEAUTÉS & FEUILLE DE ROUTE" />
+          <MiniTitleWithBar content="1 · NOUVEAUTÉS & À VENIR" />
 
           <div className="mt-4 overflow-hidden">
             <h2
@@ -201,17 +200,49 @@ export default function NouveautesVsAvenirSection() {
         {/* Tableau 2 colonnes : Nouveautés || À venir */}
         <div
           data-na="board"
-          className="border border-black/10 bg-white overflow-hidden shadow-sm grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-black/10"
+          className="border border-black/10 bg-white overflow-hidden shadow-sm"
         >
+          {/* En-tête partagé desktop (garantit un alignement parfait des 2 colonnes) */}
+          <div className="hidden lg:grid lg:grid-cols-2 border-b border-black/10 divide-x divide-black/10">
+            <div data-na="col-header" className="p-8 lg:p-10 bg-cyan/10">
+              <div className="flex items-center gap-2 mb-3">
+                <span className="text-[11px] font-bold uppercase tracking-widest text-[#0086C8] font-['DM_Sans',sans-serif] px-2 py-0.5 bg-cyan/20 border border-cyan/30">
+                  NOUVEAUTÉS
+                </span>
+              </div>
+              <h3 className="text-2xl lg:text-3xl font-bold uppercase text-dark font-['DM_Sans',sans-serif] mb-2">
+                DÉJÀ DISPONIBLE SUR DEM
+              </h3>
+              <p className="text-sm text-slate-700 font-['Poppins',sans-serif] m-0 font-medium">
+                Les dernières évolutions déployées pour les particuliers, les commerçants et notre flotte.
+              </p>
+            </div>
+
+            <div data-na="col-header" className="p-8 lg:p-10 bg-slate-100/70">
+              <div className="flex items-center gap-2 mb-3">
+                <span className="text-[11px] font-bold uppercase tracking-widest text-[#021520] font-['DM_Sans',sans-serif] px-2 py-0.5 bg-slate-200 border border-slate-300">
+                  À VENIR
+                </span>
+              </div>
+              <h3 className="text-2xl lg:text-3xl font-bold uppercase text-dark font-['DM_Sans',sans-serif] mb-2">
+                PROCHAINEMENT SUR DEM
+              </h3>
+              <p className="text-sm text-slate-600 font-['Poppins',sans-serif] m-0">
+                Les prochains services et extensions en cours de déploiement dans l'écosystème DEM.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-black/10">
           {/* ── COLONNE GAUCHE : NOUVEAUTÉS (BLEU / CYAN) ── */}
           <div className="flex flex-col bg-cyan/[0.02]">
-            <div data-na="col-header" className="p-8 lg:p-10 bg-cyan/10 border-b border-black/10">
+            <div className="lg:hidden p-8 bg-cyan/10 border-b border-black/10">
               <div className="flex items-center gap-2 mb-3">
                 <span className="text-[11px] font-bold uppercase tracking-widest text-[#0086C8] font-['DM_Sans',sans-serif] px-2 py-0.5 bg-cyan/20 border border-cyan/30">
                   NOUVEAUTÉS · DISPONIBLE
                 </span>
               </div>
-              <h3 className="text-2xl lg:text-3xl font-bold uppercase text-dark font-['DM_Sans',sans-serif] mb-2">
+              <h3 className="text-2xl font-bold uppercase text-dark font-['DM_Sans',sans-serif] mb-2">
                 DÉJÀ DISPONIBLE SUR DEM
               </h3>
               <p className="text-sm text-slate-700 font-['Poppins',sans-serif] m-0 font-medium">
@@ -259,13 +290,13 @@ export default function NouveautesVsAvenirSection() {
 
           {/* ── COLONNE DROITE : À VENIR (GRIS) ── */}
           <div id="bloc-bientot" className="flex flex-col bg-white scroll-mt-14">
-            <div data-na="col-header" className="p-8 lg:p-10 bg-slate-100/70 border-b border-black/10">
+            <div className="lg:hidden p-8 bg-slate-100/70 border-b border-black/10">
               <div className="flex items-center gap-2 mb-3">
                 <span className="text-[11px] font-bold uppercase tracking-widest text-[#021520] font-['DM_Sans',sans-serif] px-2 py-0.5 bg-slate-200 border border-slate-300">
                   À VENIR · COMING SOON
                 </span>
               </div>
-              <h3 className="text-2xl lg:text-3xl font-bold uppercase text-dark font-['DM_Sans',sans-serif] mb-2">
+              <h3 className="text-2xl font-bold uppercase text-dark font-['DM_Sans',sans-serif] mb-2">
                 PROCHAINEMENT SUR DEM
               </h3>
               <p className="text-sm text-slate-600 font-['Poppins',sans-serif] m-0">
@@ -273,59 +304,37 @@ export default function NouveautesVsAvenirSection() {
               </p>
             </div>
 
-            <div className="divide-y divide-black/10 flex-1 flex flex-col justify-between">
-              <div className="divide-y divide-black/10">
-                {A_VENIR.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <div
-                      key={item.num}
-                      data-na="right-item"
-                      className="p-6 sm:p-8 lg:p-9 flex items-start gap-4 sm:gap-5 hover:bg-slate-50/70 transition-colors relative"
-                    >
-                      <span className="absolute top-4 right-4 text-[11px] font-mono font-bold text-slate-300 select-none">
-                        {item.num}
-                      </span>
-                      <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-none bg-slate-100 text-[#021520] flex items-center justify-center shrink-0 border border-slate-200">
-                        <Icon size={20} />
-                      </div>
-                      <div className="flex-1 pr-6">
-                        <span className="inline-block mb-1.5 text-[10px] font-mono font-bold uppercase tracking-widest text-slate-500">
-                          {item.tag}
-                        </span>
-                        <h4 className="text-base sm:text-lg font-bold uppercase text-dark mb-2 font-['DM_Sans',sans-serif] leading-snug">
-                          {item.title}
-                        </h4>
-                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-['Poppins',sans-serif] m-0">
-                          {item.desc}
-                        </p>
-                      </div>
+            <div className="divide-y divide-black/10 flex-1">
+              {A_VENIR.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.num}
+                    data-na="right-item"
+                    className="p-6 sm:p-8 lg:p-9 flex items-start gap-4 sm:gap-5 hover:bg-slate-50/70 transition-colors relative"
+                  >
+                    <span className="absolute top-4 right-4 text-[11px] font-mono font-bold text-slate-300 select-none">
+                      {item.num}
+                    </span>
+                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-none bg-slate-100 text-[#021520] flex items-center justify-center shrink-0 border border-slate-200">
+                      <Icon size={20} />
                     </div>
-                  );
-                })}
-              </div>
-
-              {/* Boîte à idées intégrée en bas de la colonne À venir */}
-              <div data-na="right-item" className="p-8 lg:p-10 bg-[#021520] text-white mt-auto">
-                <div className="flex items-center gap-2 text-[#00D2FF] text-[11px] font-mono font-bold uppercase tracking-widest mb-2">
-                  <Lightbulb size={14} />
-                  <span>BOÎTE À IDÉES OUVERTE</span>
-                </div>
-                <h4 className="text-xl sm:text-2xl font-black uppercase text-white font-['DM_Sans',sans-serif] mb-2">
-                  Et vous, que voulez-vous voir sur DEM ?
-                </h4>
-                <p className="text-xs sm:text-sm text-white/75 font-['Poppins',sans-serif] leading-relaxed mb-5">
-                  Un service, une fonctionnalité, un quartier : partagez-nous vos idées. Chaque suggestion est lue par l'équipe.
-                </p>
-                <Link
-                  to="/contact"
-                  className="px-5 py-3 bg-[#00D2FF] !text-[#021520] hover:bg-white hover:!text-[#021520] transition-colors text-xs font-black uppercase tracking-wider inline-flex items-center gap-2 font-['DM_Sans',sans-serif]"
-                >
-                  <span>Proposer une idée</span>
-                  <ArrowRight size={14} />
-                </Link>
-              </div>
+                    <div className="flex-1 pr-6">
+                      <span className="inline-block mb-1.5 text-[10px] font-mono font-bold uppercase tracking-widest text-slate-500">
+                        {item.tag}
+                      </span>
+                      <h4 className="text-base sm:text-lg font-bold uppercase text-dark mb-2 font-['DM_Sans',sans-serif] leading-snug">
+                        {item.title}
+                      </h4>
+                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-['Poppins',sans-serif] m-0">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
+          </div>
           </div>
         </div>
       </div>
