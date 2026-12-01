@@ -242,7 +242,7 @@ export default function OrderRequest() {
     if (!r.ok) {
       if (r.code === 'DELIVERY_PRICE_CHANGED' && r.data?.delivery) {
         const d = r.data.delivery
-        setDelivery({ status: 'ok', quote: { total: Math.round(d.total), price: d.price, demFee: d.demFee, distanceKm: d.distanceKm, pickupArea: merchant.shop.area || d.pickupArea || null } })
+        setDelivery({ status: 'ok', quote: { total: Math.round(d.total), price: d.price, demFee: d.demFee, distanceKm: d.distanceKm, durationMin: Number.isFinite(d.durationMin) ? d.durationMin : null, pickupArea: merchant.shop.area || d.pickupArea || null } })
         setNotice(`Le prix de la livraison a changé : ${formatPrice(d.total)}. Vérifiez le nouveau total puis validez à nouveau.`)
         return
       }
