@@ -14,19 +14,19 @@ const ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 
-function page({ title, description, image, url }) {
+function page({ title, description, image, url, large = false, siteName = 'DEM' }) {
   return new Response(`<!DOCTYPE html>
 <html lang="fr"><head>
 <meta charset="utf-8">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<meta property="og:site_name" content="DEM">
+<meta property="og:site_name" content="${esc(siteName)}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:image" content="${esc(image)}">
 <meta property="og:url" content="${esc(url)}">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="${large ? 'summary_large_image' : 'summary'}">
 </head><body><a href="${esc(url)}">${esc(title)}</a></body></html>`, {
     headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=600' },
   })
@@ -53,11 +53,20 @@ export default async function middleware(request) {
     if (!res.ok) return
     const merchant = await res.json()
     const name = merchant.businessName || 'Commerçant DEM'
+    const shop = merchant.shop || {}
+    const https = v => (typeof v === 'string' && /^https:\/\//.test(v) ? v : null)
+    // L'aperçu porte l'identité de la boutique ; DEM n'est qu'une mention
+    // secondaire (fin de la description)
+    const pitch = shop.tagline || merchant.bannerText || shop.description?.slice(0, 140)
+      || 'Choisissez vos articles et commandez en ligne.'
     return page({
-      title: `Commander chez ${name}`,
-      description: 'Choisissez vos articles et payez à la réception. Livraison par DEM, suivie en direct.',
-      // Bannière (Business et Premium), sinon logo, sinon logo DEM
-      image: [merchant.banner, merchant.logo, merchant.avatar].find(u => /^https:\/\//.test(u || '')) || logo,
+      title: `${name} · commander en ligne`,
+      description: `${pitch} Livraison à moto, suivie en direct (DEM).`,
+      siteName: name,
+      // Bannière de la vitrine (Business et Premium), sinon logo de la boutique,
+      // et seulement en dernier recours celui de DEM
+      image: https(shop.banner) || https(merchant.banner) || https(merchant.logo) || https(merchant.avatar) || logo,
+      large: !!(https(shop.banner) || https(merchant.banner)),
       url: url.href,
     })
   } catch {
