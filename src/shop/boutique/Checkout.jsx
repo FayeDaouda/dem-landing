@@ -546,7 +546,7 @@ export function CartBar({ count, amount, amountLabel, action, submitting, blocke
           </span>
           <span className="bq-bar-text">
             <b>{formatPrice(amount)}</b>
-            <small>{amountLabel ?? (count ? 'Livraison par DEM · à moto' : 'Panier vide')}</small>
+            <small>{amountLabel ?? (count ? 'Livraison à moto · suivi en direct' : 'Panier vide')}</small>
           </span>
         </button>
         <ActionButton action={action} submitting={submitting} />

@@ -91,21 +91,19 @@ export default function OrderRequest() {
   useEffect(() => {
     if (!merchant) return
     const prev = document.title
-    const label = /^boutique\b/i.test(merchant.name) ? merchant.name : `Boutique ${merchant.name}`
-    document.title = `${label} — commander en ligne | DEM`
+    document.title = `${merchant.name} · commander en ligne`
     return () => { document.title = prev }
   }, [merchant])
 
-  // ── En-tête : nom de la boutique dans la barre une fois la vitrine passée ──
+  // ── En-tête de la boutique : se compacte dès qu'on fait défiler ───────────
   const idRef = useRef(null)
-  const [pastShop, setPastShop] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
-    const el = idRef.current
-    if (!el || typeof IntersectionObserver === 'undefined') return
-    const io = new IntersectionObserver(([e]) => setPastShop(!e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: '-56px 0px 0px 0px' })
-    io.observe(el)
-    return () => io.disconnect()
-  }, [loadState, step, result])
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   // Chaque étape repart du haut de page
   const firstRender = useRef(true)
@@ -182,6 +180,23 @@ export default function OrderRequest() {
       : delivery.status === 'error' ? 'Prix de la livraison indisponible : réessayez'
       : null)
     : (timing === 'ON_DELIVERY' && methods.length > 1 && !payMethod ? 'Choisissez un moyen de paiement' : null)
+
+  // Icône de recherche de l'en-tête : revient au catalogue et place le curseur
+  function openSearch() {
+    if (step !== 1) goTo(1)
+    setTimeout(() => {
+      const el = document.getElementById('bq-search')
+      if (!el) return
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      el.focus({ preventScroll: true })
+    }, step !== 1 ? 120 : 0)
+  }
+
+  // Panier de l'en-tête (ordinateur) : le panier collant de la colonne droite
+  function focusCart() {
+    const btn = document.querySelector('.bq-aside .bq-btn')
+    if (btn) { btn.scrollIntoView({ block: 'center', behavior: 'smooth' }); btn.focus({ preventScroll: true }) }
+  }
 
   function goTo(n) {
     setTouched(false)
@@ -299,7 +314,11 @@ export default function OrderRequest() {
 
   return (
     <div className="ds ds-order bq" style={accentStyle}>
-      <TopBar merchant={merchant} showMerchant={pastShop} />
+      <TopBar
+        merchant={merchant} status={status} compact={scrolled} cartCount={itemCount}
+        onSearch={products?.length > 3 && !result && !paused ? openSearch : null}
+        onCart={!result && !paused ? focusCart : null}
+      />
 
       {loadState === 'notfound' ? (
         <NotFoundShop />
@@ -409,7 +428,7 @@ export default function OrderRequest() {
         </>
       )}
 
-      <ShopFooter padBottom={showBar ? 96 : 0} />
+      <ShopFooter withBar={showBar} />
     </div>
   )
 }

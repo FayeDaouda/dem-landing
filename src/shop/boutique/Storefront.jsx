@@ -29,25 +29,54 @@ function BrandIcon({ name, size = 18 }) {
   )
 }
 
-// ── En-tête DEM (fixe) ───────────────────────────────────────────────────────
-export function TopBar({ merchant, showMerchant }) {
-  const mini = showMerchant && merchant
+// ── En-tête de la boutique (collant) ─────────────────────────────────────────
+// Identité du DEM Pro : son logo, son nom, son quartier et son statut. DEM
+// n'apparaît pas ici (mention discrète dans le pied de page).
+export function TopBar({ merchant, status, compact, cartCount, onSearch, onCart }) {
+  const wa = merchant?.shop.whatsappUrl
+    ? `${merchant.shop.whatsappUrl}?text=${encodeURIComponent(`Bonjour ${merchant.name}, je vous contacte depuis votre boutique en ligne.`)}`
+    : null
+  const sub = merchant ? [merchant.shop.area, status?.label].filter(Boolean) : []
   return (
-    <header className="bq-top">
+    <header className={`bq-top ${compact ? 'is-compact' : ''}`}>
       <div className="bq-top-inner">
-        <div className="bq-top-lead">
-          <Link to="/" className={`bq-top-brand ${mini ? 'is-hidden' : ''}`} aria-label="DEM — accueil" tabIndex={mini ? -1 : undefined}>
-            <img src={wordmark} alt="" width="66" height="22" />
-            <span className="bq-top-tag">Boutique</span>
-          </Link>
-          {merchant && (
-            <span className={`bq-top-shop ${mini ? '' : 'is-hidden'}`} aria-hidden={mini ? undefined : 'true'}>
-              <ShopLogo merchant={merchant} size={28} />
+        {merchant ? (
+          <div className="bq-top-shop">
+            <ShopLogo merchant={merchant} size={compact ? 36 : 42} />
+            <span className="bq-top-id">
               <b>{merchant.name}</b>
+              {sub.length > 0 && (
+                <small>
+                  {merchant.shop.area && <span>{merchant.shop.area}</span>}
+                  {status && <span className={`bq-top-status ${status.open ? 'is-open' : 'is-closed'}`}><i aria-hidden="true" />{status.label}</span>}
+                </small>
+              )}
             </span>
+          </div>
+        ) : (
+          <div className="bq-top-shop" aria-hidden="true">
+            <span className="bq-logo bq-skel" style={{ width: 42, height: 42 }} />
+            <span className="bq-skel" style={{ width: 140, height: 14 }} />
+          </div>
+        )}
+        <div className="bq-top-actions">
+          {onSearch && (
+            <button type="button" className="bq-top-btn" onClick={onSearch} aria-label="Rechercher un article">
+              <Icon name="search" size={19} />
+            </button>
+          )}
+          {wa && (
+            <a className="bq-top-btn is-wa" href={wa} target="_blank" rel="noopener noreferrer" aria-label={`Écrire à ${merchant.name} sur WhatsApp`}>
+              <BrandIcon name="whatsapp" size={19} />
+            </a>
+          )}
+          {onCart && (
+            <button type="button" className="bq-top-btn is-cart" onClick={onCart} aria-label={cartCount ? `Panier : ${cartCount} article${cartCount > 1 ? 's' : ''}` : 'Panier vide'}>
+              <Icon name="bag" size={19} />
+              {cartCount > 0 && <span className="bq-top-count" key={cartCount}>{cartCount}</span>}
+            </button>
           )}
         </div>
-        <span className="bq-top-secure"><Icon name="lock" size={13} /> <span>Commande sécurisée</span></span>
       </div>
     </header>
   )
@@ -129,7 +158,6 @@ export function Vitrine({ merchant, status, compact, idRef }) {
               <i aria-hidden="true" />{status.label}
             </span>
           )}
-          <span className="bq-cover-chip is-right bq-cover-dem">Livraison par DEM · à moto</span>
           <button type="button" className="bq-cover-share" onClick={share} aria-label={copied ? 'Lien de la boutique copié' : 'Partager la boutique'}>
             <Icon name={copied ? 'check' : 'share'} size={18} />
           </button>
@@ -246,20 +274,29 @@ export function NotFoundShop() {
   )
 }
 
-// ── Pied de page DEM ─────────────────────────────────────────────────────────
-export function ShopFooter({ padBottom }) {
+// ── Pied de page : DEM en mention discrète ──────────────────────────────────
+// withBar : marge basse pour ne pas passer sous la barre panier flottante
+// (téléphone et tablette seulement, voir boutique.css)
+export function ShopFooter({ withBar }) {
   return (
-    <footer className="bq-foot" style={padBottom ? { paddingBottom: `calc(${padBottom}px + env(safe-area-inset-bottom))` } : undefined}>
-      <div className="bq-wrap bq-foot-inner">
-        <div className="bq-foot-brand">
-          <img src={wordmark} alt="DEM" width="72" height="24" loading="lazy" />
-          <p>Boutique propulsée par DEM&nbsp;Pro. Livraison par les coursiers DEM, partout à Dakar.</p>
+    <footer className={`bq-foot ${withBar ? 'has-bar' : ''}`}>
+      <div className="bq-wrap">
+        <div className="bq-foot-card">
+          <div className="bq-foot-brand">
+            <img src={wordmark} alt="DEM" width="54" height="18" loading="lazy" />
+            <span>Livraison assurée par DEM · coursiers à moto</span>
+          </div>
+          <ul className="bq-foot-trust" aria-label="Garanties">
+            <li><Icon name="shield" size={15} /> Paiement Wave / Orange Money</li>
+            <li><Icon name="route" size={15} /> Suivi en direct</li>
+            <li><Icon name="check" size={15} /> Prix garanti</li>
+          </ul>
+          <nav className="bq-foot-links" aria-label="Informations">
+            <a href="https://www.dem.sn/terms">Conditions</a>
+            <a href="https://www.dem.sn/privacy">Confidentialité</a>
+            <a href="https://www.dem.sn/dem-pro" className="is-pro">Vous êtes commerçant ? Ouvrez votre boutique DEM&nbsp;Pro</a>
+          </nav>
         </div>
-        <nav className="bq-foot-links" aria-label="Liens DEM">
-          <Link to="/dem-pro">Créer ma boutique</Link>
-          <Link to="/terms">Conditions</Link>
-          <Link to="/privacy">Confidentialité</Link>
-        </nav>
       </div>
     </footer>
   )
