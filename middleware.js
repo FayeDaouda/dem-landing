@@ -58,11 +58,11 @@ export default async function middleware(request) {
     const label = /^boutique\b/i.test(name) ? name : `Boutique ${name}`
     return page({
       title: `${label} — commander en ligne | DEM`,
-      description: shop.tagline || shop.description?.slice(0, 160)
+      description: shop.tagline || merchant.bannerText || shop.description?.slice(0, 160)
         || 'Choisissez vos articles et commandez en ligne. Livraison par un coursier DEM, suivie en direct.',
-      // Bannière de la boutique, sinon son logo, sinon celui de DEM
-      image: https(shop.banner) || https(merchant.avatar) || logo,
-      large: !!https(shop.banner),
+      // Bannière de la vitrine (Business et Premium), sinon logo, sinon celui de DEM
+      image: https(shop.banner) || https(merchant.banner) || https(merchant.logo) || https(merchant.avatar) || logo,
+      large: !!(https(shop.banner) || https(merchant.banner)),
       url: url.href,
     })
   } catch {

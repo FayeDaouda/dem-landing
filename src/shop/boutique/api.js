@@ -70,8 +70,11 @@ export function normalizeMerchant(raw) {
       // les deux (le serveur trie).
       onDeliveryOnline: po.onDeliveryOnline ?? true,
       onDeliveryCash: po.onDeliveryCash ?? true,
+      // Plafond des espèces à l'arrivée (paiement intégré) : au-delà, le
+      // client paie en ligne. null = pas de plafond.
+      cashOnDeliveryMax: Number.isFinite(po.cashOnDeliveryMax) ? po.cashOnDeliveryMax : null,
     }
-    : { payNow: !!raw.prepaid, payOnDelivery: true, onDeliveryOnline: true, onDeliveryCash: true }
+    : { payNow: !!raw.prepaid, payOnDelivery: true, onDeliveryOnline: true, onDeliveryCash: true, cashOnDeliveryMax: null }
 
   // shop.open === false : boutique EN PAUSE (page visible, commandes
   // refusées — 409 SHOP_PAUSED). Les horaires, eux, sont informatifs.
@@ -80,7 +83,8 @@ export function normalizeMerchant(raw) {
   const link = v => (v && typeof v === 'object' ? safeHttps(v.url) : null)
   return {
     name: raw.businessName || 'Commerçant DEM',
-    avatar: safeImage(raw.avatar),
+    // Logo de la vitrine (toutes offres), sinon photo du compte
+    avatar: safeImage(raw.logo) || safeImage(raw.avatar),
     inAppPayment: !!raw.inAppPayment,
     deliveryZone: raw.deliveryZone ?? null,
     paymentOptions,
@@ -92,8 +96,10 @@ export function normalizeMerchant(raw) {
     // zone tarifaire du serveur peut être approximative)
     pickupArea: s.area || raw.pickupArea || null,
     shop: {
-      bannerUrl: safeImage(s.banner),
-      tagline: s.tagline || null,
+      // Bannière et message : ceux de la vitrine (Business et Premium) ; le
+      // serveur les renvoie dans shop et à la racine (pages d'avant)
+      bannerUrl: safeImage(s.banner) || safeImage(raw.banner),
+      tagline: s.tagline || raw.bannerText || null,
       description: s.description || null,
       area: s.area || null,
       accent: ACCENTS[s.accent] ? s.accent : 'dem',
@@ -144,6 +150,7 @@ export async function fetchDeliveryQuote(merchantId, lat, lng, signal) {
           distanceKm: data.distanceKm ?? null,
           pickupArea: data.pickupArea || null,
         },
+        cashOnDeliveryMax: Number.isFinite(data.cashOnDeliveryMax) ? data.cashOnDeliveryMax : null,
       }
     }
     if (data.code === 'OUT_OF_ZONE' || res.status === 422) {

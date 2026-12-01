@@ -22,12 +22,14 @@ import {
 
 const ONLINE = ['WAVE', 'ORANGE_MONEY']
 
-// Moyens proposés pour « payer à l'arrivée » selon la boutique
-function arrivalMethods(merchant) {
+// Moyens proposés pour « payer à l'arrivée » selon la boutique ; les espèces
+// disparaissent au-delà du plafond (le coursier ne porte pas plus de liquide)
+function arrivalMethods(merchant, total) {
   if (!merchant) return []
   if (merchant.legacyPayment) return PAYMENT_METHODS
   const po = merchant.paymentOptions
-  return PAYMENT_METHODS.filter(m => (m.value === 'CASH' && po.onDeliveryCash) || (ONLINE.includes(m.value) && po.onDeliveryOnline))
+  const cashOk = po.onDeliveryCash && !(po.cashOnDeliveryMax != null && total != null && total > po.cashOnDeliveryMax)
+  return PAYMENT_METHODS.filter(m => (m.value === 'CASH' && cashOk) || (ONLINE.includes(m.value) && po.onDeliveryOnline))
 }
 
 export default function OrderRequest() {
@@ -164,7 +166,12 @@ export default function OrderRequest() {
   )
 
   // ── Étapes ─────────────────────────────────────────────────────────────────
-  const methods = arrivalMethods(merchant)
+  const methods = arrivalMethods(merchant, grandTotal)
+  // Le total a dépassé le plafond des espèces : on repasse sur un moyen permis
+  const methodValues = methods.map(m => m.value).join(',')
+  useEffect(() => {
+    if (payMethod && !methodValues.split(',').includes(payMethod)) setPayMethod(methods[0]?.value ?? null)
+  }, [methodValues]) // eslint-disable-line react-hooks/exhaustive-deps
   const blocker =
     step === 1 ? (items.length ? null : 'Ajoutez au moins un article')
     : step === 2 ? (!isValidSenegalMobile(phone) ? 'Indiquez un numéro de téléphone valide'

@@ -21,9 +21,12 @@ import DeleteAccount from './DeleteAccount.jsx'
 import OrderRequest from './OrderRequest.jsx'
 import NotFound from './pages/NotFound.jsx'
 import Developpeurs from './pages/Developpeurs.jsx'
+import AmbassadorInvite from './pages/AmbassadorInvite.jsx'
 
 // Chargé à la demande : la carte (Leaflet) n'alourdit pas le reste du site
 const Tracking = lazy(() => import('./Tracking.jsx'))
+// « Il envoie sa position » : page ouverte depuis le SMS DEM
+const Position = lazy(() => import('./Position.jsx'))
 
 // Pages du site : en-tête et pied de page communs.
 function SiteLayout() {
@@ -66,6 +69,8 @@ createRoot(document.getElementById('root')).render(
           <Route path="/developpeurs" element={<Developpeurs />} />
           <Route path="/developers" element={<Developpeurs />} />
           <Route path="/api" element={<Developpeurs />} />
+          {/* Lien d'un ambassadeur DEM Pro : code à saisir à l'inscription */}
+          <Route path="/pro/:code" element={<AmbassadorInvite />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/delete-account" element={<DeleteAccount />} />
@@ -78,6 +83,10 @@ createRoot(document.getElementById('root')).render(
         <Route
           path="/suivi/:id"
           element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#f4f6fa' }} />}><Tracking /></Suspense>}
+        />
+        <Route
+          path="/position/:token"
+          element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#0757B4' }} />}><Position /></Suspense>}
         />
       </Routes>
     </BrowserRouter>

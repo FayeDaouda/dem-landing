@@ -37,7 +37,9 @@ export function demoMerchant(raw, params) {
       payNow: pay !== 'delivery',
       payOnDelivery: pay !== 'now',
       onDeliveryOnline: true,
-      onDeliveryCash: false,
+      // Espèces jusqu'à 50 000 F (plafond du serveur) ; &nocash=1 pour les couper
+      onDeliveryCash: !params.has('nocash'),
+      cashOnDeliveryMax: 50000,
     },
     hasDefaultPickup: !params.has('nopickup'),
     pickupArea: params.has('nopickup') ? null : 'Medina',
@@ -78,7 +80,7 @@ export async function demoQuote(lat, lng, params) {
   await new Promise(r => setTimeout(r, 450))
   if (params.has('outzone')) return { status: 'out-of-zone', message: 'Cette adresse est hors de la zone de livraison de DEM.' }
   if (params.has('nopickup')) return { status: 'no-pickup' }
-  return { status: 'ok', quote: { total: 1500, price: 1300, demFee: 200, distanceKm: 3.2, pickupArea: 'Médina' } }
+  return { status: 'ok', quote: { total: 1500, price: 1300, demFee: 200, distanceKm: 3.2, pickupArea: 'Médina' }, cashOnDeliveryMax: 50000 }
 }
 
 // Envoi simulé : rien ne part au serveur en démonstration
