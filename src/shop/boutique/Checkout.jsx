@@ -2,7 +2,7 @@ import { Suspense, lazy, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon, PAYMENT_METHODS, formatLocalPhone, isValidSenegalMobile, localPhoneDigits } from '../ui.jsx'
 import { placeDetails, placesAutocomplete, reverseGeocode } from './api.js'
-import { formatKm, formatPrice, plural } from './format.js'
+import { formatDuration, formatKm, formatPrice, plural } from './format.js'
 import { QtyControl } from './Catalogue.jsx'
 import Sheet from './Sheet.jsx'
 
@@ -61,8 +61,9 @@ export function StepHead({ eyebrow, title, onBack }) {
 
 // Petite carte du trajet (maquette C), illustrée : départ de la boutique,
 // arrivée chez le client
-export function RouteCard({ from, distanceKm }) {
+export function RouteCard({ from, distanceKm, durationMin = null }) {
   const km = formatKm(distanceKm)
+  const dur = formatDuration(durationMin)
   return (
     <div className="bq-route" aria-hidden="true">
       <svg viewBox="0 0 350 130" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
@@ -74,7 +75,7 @@ export function RouteCard({ from, distanceKm }) {
         <circle cx="58" cy="108" r="9" fill="#FFFFFF" stroke="#00B4D8" strokeWidth="3.5" /><circle cx="58" cy="108" r="3" fill="#00B4D8" />
         <path d="M286 36c-8-9-13-15-13-22a13 13 0 0 1 26 0c0 7-5 13-13 22z" fill="#03045E" transform="translate(0 4)" />
       </svg>
-      <span className="bq-route-chip">{from ? `${from} → chez vous` : 'Jusqu\'à chez vous'}{km ? ` · ${km}` : ''}</span>
+      <span className="bq-route-chip">{from ? `${from} → chez vous` : 'Jusqu\'à chez vous'}{dur ? ` · ${dur}` : ''}{km ? ` · ${km}` : ''}</span>
     </div>
   )
 }
@@ -285,12 +286,13 @@ function DeliveryQuote({ delivery, onRetry }) {
   if (delivery.status === 'ok') {
     const q = delivery.quote
     const km = formatKm(q.distanceKm)
+    const dur = formatDuration(q.durationMin)
     return (
       <div className="bq-quote" aria-live="polite">
         <span className="bq-quote-ico" aria-hidden="true"><Icon name="bike" size={18} /></span>
         <span className="bq-quote-text">
           <b>Livraison : {formatPrice(q.total)}</b>
-          <small>{[q.pickupArea && `depuis ${q.pickupArea}`, km].filter(Boolean).join(' · ') || 'Coursier DEM'}</small>
+          <small>{[q.pickupArea && `depuis ${q.pickupArea}`, dur, km].filter(Boolean).join(' · ') || 'Coursier DEM'}</small>
         </span>
       </div>
     )
@@ -331,7 +333,7 @@ export function PaymentStep({
       {error && <p className="bq-alert is-error" role="alert"><Icon name="x" size={18} /> <span>{error}</span></p>}
       {notice && <p className="bq-alert is-warn" role="alert"><Icon name="refresh" size={18} /> <span>{notice}</span></p>}
 
-      <RouteCard from={priced ? delivery.quote.pickupArea : null} distanceKm={priced ? delivery.quote.distanceKm : null} />
+      <RouteCard from={priced ? delivery.quote.pickupArea : null} distanceKm={priced ? delivery.quote.distanceKm : null} durationMin={priced ? delivery.quote.durationMin : null} />
 
       <fieldset className="bq-panel">
         <legend className="bq-panel-title"><span>01</span>Comment voulez-vous payer ?</legend>

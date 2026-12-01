@@ -80,7 +80,7 @@ export async function demoQuote(lat, lng, params) {
   await new Promise(r => setTimeout(r, 450))
   if (params.has('outzone')) return { status: 'out-of-zone', message: 'Cette adresse est hors de la zone de livraison de DEM.' }
   if (params.has('nopickup')) return { status: 'no-pickup' }
-  return { status: 'ok', quote: { total: 1500, price: 1300, demFee: 200, distanceKm: 3.2, pickupArea: 'Médina' }, cashOnDeliveryMax: 50000 }
+  return { status: 'ok', quote: { total: 1500, price: 1300, demFee: 200, distanceKm: 3.2, durationMin: 12, pickupArea: 'Médina' }, cashOnDeliveryMax: 50000 }
 }
 
 // Envoi simulé : rien ne part au serveur en démonstration

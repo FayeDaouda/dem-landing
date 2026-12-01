@@ -11,6 +11,14 @@ export function formatPrice(n) {
   return `${v} F`
 }
 
+// Durée du trajet : « 12 min », « 1 h 05 » (null si inconnue)
+export function formatDuration(min) {
+  const m = Math.round(Number(min))
+  if (!Number.isFinite(m) || m <= 0) return null
+  if (m < 60) return `${m} min`
+  return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`
+}
+
 export function formatKm(km) {
   if (km == null || !Number.isFinite(Number(km))) return null
   return `${Number(km).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} km`

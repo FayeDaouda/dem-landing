@@ -129,7 +129,7 @@ export async function fetchProducts(merchantId) {
 }
 
 // ── Devis de la livraison ────────────────────────────────────────────────────
-// → { status: 'ok', quote: { total, price, demFee, distanceKm, pickupArea } }
+// → { status: 'ok', quote: { total, price, demFee, distanceKm, durationMin, pickupArea } }
 //   | { status: 'no-pickup' }            pas de point de retrait par défaut
 //   | { status: 'out-of-zone', message }
 //   | { status: 'error', message }       réseau, limite de débit…
@@ -148,6 +148,7 @@ export async function fetchDeliveryQuote(merchantId, lat, lng, signal) {
           price: data.price ?? null,
           demFee: data.demFee ?? null,
           distanceKm: data.distanceKm ?? null,
+          durationMin: Number.isFinite(data.durationMin) ? data.durationMin : null,
           pickupArea: data.pickupArea || null,
         },
         cashOnDeliveryMax: Number.isFinite(data.cashOnDeliveryMax) ? data.cashOnDeliveryMax : null,
