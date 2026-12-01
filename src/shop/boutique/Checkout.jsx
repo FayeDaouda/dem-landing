@@ -41,6 +41,8 @@ export function Steps({ step, onGo }) {
   )
 }
 
+// En-tête d'étape (maquette C « Ma commande ») : retour, titre en italique
+// gras, sous-titre discret
 export function StepHead({ eyebrow, title, onBack }) {
   return (
     <div className="bq-stephead">
@@ -49,10 +51,30 @@ export function StepHead({ eyebrow, title, onBack }) {
           <Icon name="arrowLeft" size={18} />
         </button>
       )}
-      <div>
-        <p className="bq-eyebrow"><span aria-hidden="true" />{eyebrow}</p>
-        <h2 className="bq-h2">{title}<span className="bq-dot">.</span></h2>
+      <div className="bq-stephead-text">
+        <h2 className="bq-h2">{title}</h2>
+        <p className="bq-stephead-sub">{eyebrow}</p>
       </div>
+    </div>
+  )
+}
+
+// Petite carte du trajet (maquette C), illustrée : départ de la boutique,
+// arrivée chez le client
+export function RouteCard({ from, distanceKm }) {
+  const km = formatKm(distanceKm)
+  return (
+    <div className="bq-route" aria-hidden="true">
+      <svg viewBox="0 0 350 130" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+        <defs><linearGradient id="bq-rg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#00B4D8" /><stop offset="1" stopColor="#0077B6" /></linearGradient></defs>
+        <rect width="350" height="130" fill="#EEF3F7" />
+        <g stroke="#FFFFFF" fill="none" strokeLinecap="round"><path d="M0 104C90 86 170 98 350 56" strokeWidth="7" /><path d="M48 0C74 46 62 92 110 130" strokeWidth="5" /><path d="M224 0C234 54 260 92 330 130" strokeWidth="5" /></g>
+        <path d="M58 108C110 94 150 80 190 66S258 42 286 36" stroke="url(#bq-rg)" strokeWidth="5" fill="none" strokeLinecap="round" />
+        <path className="bq-route-flow" d="M58 108C110 94 150 80 190 66S258 42 286 36" stroke="#FFFFFF" strokeWidth="2" fill="none" strokeLinecap="round" />
+        <circle cx="58" cy="108" r="9" fill="#FFFFFF" stroke="#00B4D8" strokeWidth="3.5" /><circle cx="58" cy="108" r="3" fill="#00B4D8" />
+        <path d="M286 36c-8-9-13-15-13-22a13 13 0 0 1 26 0c0 7-5 13-13 22z" fill="#03045E" transform="translate(0 4)" />
+      </svg>
+      <span className="bq-route-chip">{from ? `${from} → chez vous` : 'Jusqu\'à chez vous'}{km ? ` · ${km}` : ''}</span>
     </div>
   )
 }
@@ -309,6 +331,8 @@ export function PaymentStep({
       {error && <p className="bq-alert is-error" role="alert"><Icon name="x" size={18} /> <span>{error}</span></p>}
       {notice && <p className="bq-alert is-warn" role="alert"><Icon name="refresh" size={18} /> <span>{notice}</span></p>}
 
+      <RouteCard from={priced ? delivery.quote.pickupArea : null} distanceKm={priced ? delivery.quote.distanceKm : null} />
+
       <fieldset className="bq-panel">
         <legend className="bq-panel-title"><span>01</span>Comment voulez-vous payer ?</legend>
         <div className="bq-options" role="radiogroup" aria-label="Moment du paiement">
@@ -360,6 +384,9 @@ export function PaymentStep({
           ))}
         </ul>
         <Totals itemsTotal={itemsTotal} delivery={delivery} timing={timing} />
+        {priced && (
+          <span className="bq-guarantee"><Icon name="shield" size={14} /> Prix garanti : il ne bouge plus après la commande</span>
+        )}
         <div className="bq-recap-meta">
           <RecapRow icon="pin" label="Livraison" onEdit={() => onEdit(2)}>
             {address}
@@ -477,9 +504,11 @@ export function CartPanel({
   items, itemsTotal, delivery, timing, step, action, blocker, submitting, onChange, productsById, reassure, closedNote,
 }) {
   return (
-    <div className="bq-cart has-corners">
-      <i className="bq-corner tl" /><i className="bq-corner tr" /><i className="bq-corner bl" /><i className="bq-corner br" />
-      <p className="bq-eyebrow"><span aria-hidden="true" />Votre panier</p>
+    <div className="bq-cart">
+      <div className="bq-cart-head">
+        <span className="bq-cart-ico" aria-hidden="true"><Icon name="bag" size={20} /></span>
+        <h2 className="bq-cart-title">Mon panier</h2>
+      </div>
       {items.length === 0 ? (
         <div className="bq-cart-empty">
           <Icon name="bag" size={26} strokeWidth={1.5} />
@@ -492,12 +521,14 @@ export function CartPanel({
         </>
       )}
       {closedNote && <p className="bq-closed-note"><Icon name="clock" size={14} /> {closedNote}</p>}
+      {step === 1 && items.length > 0 && <p className="bq-cart-hint">Livraison calculée dès l'adresse</p>}
       <div className="bq-cart-cta">
         <ActionButton action={action} submitting={submitting} />
         {blocker
           ? <p className="bq-help is-error is-center" role="status">{blocker}</p>
           : reassure && <p className="bq-reassure"><Icon name="lock" size={13} /> {reassure}</p>}
       </div>
+      <div className="bq-cart-trust"><span>Paiement Wave · Orange Money</span><span>Coursiers DEM à moto · suivi en direct</span></div>
     </div>
   )
 }
@@ -509,8 +540,14 @@ export function CartBar({ count, amount, amountLabel, action, submitting, blocke
       {blocker && <p className="bq-bar-blocker" role="status"><Icon name="x" size={13} strokeWidth={2.6} /> {blocker}</p>}
       <div className="bq-bar-inner">
         <button type="button" className="bq-bar-info" onClick={onOpenCart} disabled={!canOpen} aria-label={canOpen ? `Voir le panier : ${count} article${count > 1 ? 's' : ''}, ${formatPrice(amount)}` : 'Panier vide'}>
-          <small>{amountLabel ?? (count ? plural(count, 'article', 'articles') : 'Panier vide')}</small>
-          <b>{formatPrice(amount)}</b>
+          <span className="bq-bar-bag" aria-hidden="true">
+            <Icon name="bag" size={20} />
+            {count > 0 && <span className="bq-bar-count" key={count}>{count}</span>}
+          </span>
+          <span className="bq-bar-text">
+            <b>{formatPrice(amount)}</b>
+            <small>{amountLabel ?? (count ? 'Livraison par DEM · à moto' : 'Panier vide')}</small>
+          </span>
         </button>
         <ActionButton action={action} submitting={submitting} />
       </div>

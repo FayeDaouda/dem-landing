@@ -77,6 +77,14 @@ export default function Catalogue({ products, cart, onChange, featuredIds, layou
 
   return (
     <div className="bq-catalogue">
+      {/* Maquette C : « À la une » d'abord, puis catégories et catalogue */}
+      {!filtering && featured.length > 0 && (
+        <section className="bq-featured" aria-labelledby="bq-featured-title">
+          <h2 id="bq-featured-title" className="bq-subhead">À la une</h2>
+          <div className="bq-featured-row">{featured.map((p, i) => card(p, i, 'featured'))}</div>
+        </section>
+      )}
+
       {products.length > 3 && (
         <div className="bq-search">
           <Icon name="search" size={18} />
@@ -102,13 +110,6 @@ export default function Catalogue({ products, cart, onChange, featuredIds, layou
             >{c}</button>
           ))}
         </div>
-      )}
-
-      {!filtering && featured.length > 0 && (
-        <section className="bq-featured" aria-labelledby="bq-featured-title">
-          <h2 id="bq-featured-title" className="bq-subhead">À la une</h2>
-          <div className="bq-featured-row">{featured.map((p, i) => card(p, i, 'featured'))}</div>
-        </section>
       )}
 
       {filtering && (
@@ -157,6 +158,7 @@ function ProductCard({ product: p, qty, index, variant, readOnly, onChange, onOp
     >
       <button type="button" className="bq-card-media" onClick={onOpen} tabIndex={-1} aria-hidden="true">
         <Thumb product={p} />
+        {variant === 'featured' && !out && <span className="bq-card-badge">À la une</span>}
         {out && <span className="bq-soldout">Épuisé</span>}
       </button>
       <div className="bq-card-body">

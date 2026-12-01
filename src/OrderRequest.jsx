@@ -35,7 +35,7 @@ function arrivalMethods(merchant, total) {
 export default function OrderRequest() {
   const { merchantId } = useParams()
   const navigate = useNavigate()
-  useLightPage('#F6F8FB')
+  useLightPage('#F5FAFC')
 
   const [merchant, setMerchant] = useState(null)
   const [loadState, setLoadState] = useState('loading') // loading | ready | notfound
@@ -312,7 +312,6 @@ export default function OrderRequest() {
             <>
               {paused && <PausedNotice message={merchant.shop.pausedMessage} />}
               {!paused && <Announcement text={merchant.shop.announcement} />}
-              <TrustRow paymentOptions={merchant.paymentOptions} />
             </>
           )}
 
@@ -329,27 +328,26 @@ export default function OrderRequest() {
                       <Icon name="arrowRight" size={17} />
                     </Link>
                   )}
-                  {!paused && <Steps step={step} onGo={goTo} />}
+                  {!paused && step > 1 && <Steps step={step} onGo={goTo} />}
 
                   {step === 1 && (
                     <>
-                      <div className="bq-sechead">
-                        <p className="bq-eyebrow"><span aria-hidden="true" />Le catalogue</p>
-                        <h2 className="bq-h2">
-                          {paused ? 'Nos articles' : 'Choisissez vos articles'}<span className="bq-dot">.</span>
-                          {products?.length ? <small className="bq-h2-count">{plural(products.length, 'article', 'articles')}</small> : null}
-                        </h2>
-                      </div>
+                      {/* Maquette C : pas de titre visible au-dessus du catalogue */}
+                      <h2 className="bq-sr">
+                        {paused ? 'Nos articles' : 'Choisissez vos articles'}
+                        {products?.length ? ` · ${plural(products.length, 'article', 'articles')}` : ''}
+                      </h2>
                       <Catalogue
                         products={products} cart={cart} onChange={setQty}
                         featuredIds={merchant.shop.featuredProductIds} layout={merchant.shop.layout}
                         readOnly={paused} accentStyle={accentStyle}
                       />
+                      <TrustRow paymentOptions={merchant.paymentOptions} />
                     </>
                   )}
                   {step === 2 && (
                     <>
-                      <StepHead eyebrow="Étape 2 sur 3" title="Où livrer ?" onBack={() => goTo(1)} />
+                      <StepHead eyebrow={`Étape 2 sur 3 · ${merchant.name}`} title="Où livrer ?" onBack={() => goTo(1)} />
                       <DeliveryStep
                         address={address} setAddress={setAddress} coords={coords} setCoords={setCoords}
                         landmark={landmark} setLandmark={setLandmark} notes={notes} setNotes={setNotes}
@@ -362,7 +360,7 @@ export default function OrderRequest() {
                   )}
                   {step === 3 && (
                     <>
-                      <StepHead eyebrow="Étape 3 sur 3" title="Paiement" onBack={() => goTo(2)} />
+                      <StepHead eyebrow={`${merchant.name} · ${plural(itemCount, 'article', 'articles')}`} title="Ma commande" onBack={() => goTo(2)} />
                       <PaymentStep
                         merchant={merchant} items={items} itemsTotal={itemsTotal} delivery={delivery}
                         timing={timing} setTiming={t => { setTiming(t); setNotice(null) }}

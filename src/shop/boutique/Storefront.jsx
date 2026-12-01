@@ -69,6 +69,7 @@ export function ShopLogo({ merchant, size }) {
 export function Vitrine({ merchant, status, compact, idRef }) {
   const { shop } = merchant
   const [more, setMore] = useState(false)
+  const [copied, setCopied] = useState(false)
   const wa = shop.whatsappUrl
     ? `${shop.whatsappUrl}?text=${encodeURIComponent(`Bonjour ${merchant.name}, je vous contacte depuis votre boutique en ligne DEM.`)}`
     : null
@@ -91,49 +92,77 @@ export function Vitrine({ merchant, status, compact, idRef }) {
     )
   }
 
+  async function share() {
+    const url = window.location.href
+    if (navigator.share) {
+      try { await navigator.share({ title: merchant.name, url }); return } catch { /* annulé */ }
+    }
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2200)
+    } catch { /* presse-papiers refusé */ }
+  }
+
+  // Maquette C : bannière arrondie (photo ou couleur de la boutique à motif),
+  // logo en surimpression, nom en italique gras, puces quartier et partenaire
   return (
     <section className="bq-vitrine" aria-label={`Boutique ${merchant.name}`}>
-      <div className={`bq-cover ${shop.bannerUrl ? 'has-photo' : ''}`}>
-        {shop.bannerUrl ? (
-          <img src={shop.bannerUrl} alt="" fetchpriority="high" decoding="async" />
-        ) : (
-          <div className="bq-pills" aria-hidden="true"><span /><span /><span /><span /></div>
-        )}
-      </div>
-
       <div className="bq-wrap bq-id" ref={idRef}>
-        <div className="bq-id-row">
-          <ShopLogo merchant={merchant} />
-          {(wa || socials.length > 0) && (
-            <div className="bq-contact">
-              {wa && (
-                <a className="bq-wa" href={wa} target="_blank" rel="noopener noreferrer">
-                  <BrandIcon name="whatsapp" size={17} /> <span>WhatsApp</span>
-                </a>
-              )}
-              {socials.map(s => (
-                <a key={s.kind} className="bq-iconbtn is-outline" href={s.url} target="_blank" rel="noopener noreferrer"
-                  aria-label={`${s.kind[0].toUpperCase()}${s.kind.slice(1)} de ${merchant.name}`}>
-                  <BrandIcon name={s.kind} size={17} />
-                </a>
-              ))}
-            </div>
+        <div className={`bq-cover ${shop.bannerUrl ? 'has-photo' : ''}`}>
+          {shop.bannerUrl ? (
+            <img src={shop.bannerUrl} alt="" fetchpriority="high" decoding="async" />
+          ) : (
+            <svg className="bq-cover-pattern" width="100%" height="100%" aria-hidden="true">
+              <defs>
+                <pattern id="bq-cover-wax" width="48" height="48" patternUnits="userSpaceOnUse" patternTransform="rotate(14)">
+                  <circle cx="24" cy="24" r="15" fill="none" stroke="#FFFFFF" strokeWidth="2.4" />
+                  <circle cx="24" cy="24" r="5" fill="#FFFFFF" />
+                  <path d="M0 0l7 7M48 0l-7 7M0 48l7-7M48 48l-7-7" stroke="#FFFFFF" strokeWidth="2.4" />
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#bq-cover-wax)" />
+            </svg>
           )}
-        </div>
-
-        <p className="bq-eyebrow"><span aria-hidden="true" />Boutique en ligne{shop.area ? ` · ${shop.area}` : ''}</p>
-        <h1 className="bq-shop-name">{merchant.name}</h1>
-        <div className="bq-badges">
-          {/* Compte DEM Pro validé par l'équipe DEM — pas une vérification
-              d'identité : « partenaire », pas « vérifié » */}
-          <span className="bq-partner"><Icon name="shield" size={14} /> Partenaire DEM Pro</span>
           {status && (
-            <span className={`bq-status ${status.open ? 'is-open' : 'is-closed'}`}>
+            <span className={`bq-cover-chip bq-status ${status.open ? 'is-open' : 'is-closed'}`}>
               <i aria-hidden="true" />{status.label}
             </span>
           )}
+          <span className="bq-cover-chip is-right bq-cover-dem">Livraison par DEM · à moto</span>
+          <button type="button" className="bq-cover-share" onClick={share} aria-label={copied ? 'Lien de la boutique copié' : 'Partager la boutique'}>
+            <Icon name={copied ? 'check' : 'share'} size={18} />
+          </button>
         </div>
-        {shop.tagline && <p className="bq-tagline">{shop.tagline}</p>}
+
+        <div className="bq-id-row">
+          <ShopLogo merchant={merchant} />
+          <div className="bq-id-text">
+            <h1 className="bq-shop-name">{merchant.name}</h1>
+            {shop.tagline && <p className="bq-tagline">{shop.tagline}</p>}
+          </div>
+          <div className="bq-badges">
+            {shop.area && <span className="bq-partner is-area"><Icon name="pin" size={14} /> {shop.area}</span>}
+            {/* Compte DEM Pro validé par l'équipe DEM — pas une vérification
+                d'identité : « partenaire », pas « vérifié » */}
+            <span className="bq-partner"><Icon name="shield" size={14} /> Partenaire DEM Pro</span>
+          </div>
+        </div>
+        {(wa || socials.length > 0) && (
+          <div className="bq-contact">
+            {wa && (
+              <a className="bq-wa" href={wa} target="_blank" rel="noopener noreferrer">
+                <BrandIcon name="whatsapp" size={17} /> <span>WhatsApp</span>
+              </a>
+            )}
+            {socials.map(s => (
+              <a key={s.kind} className="bq-iconbtn is-outline" href={s.url} target="_blank" rel="noopener noreferrer"
+                aria-label={`${s.kind[0].toUpperCase()}${s.kind.slice(1)} de ${merchant.name}`}>
+                <BrandIcon name={s.kind} size={17} />
+              </a>
+            ))}
+          </div>
+        )}
         {shop.description && (
           <div className="bq-desc">
             <p id="bq-desc" className={longDesc && !more ? 'is-clamped' : ''}>{shop.description}</p>
@@ -153,7 +182,10 @@ export function Announcement({ text }) {
   if (!text) return null
   return (
     <div className="bq-wrap">
-      <p className="bq-announce"><Icon name="megaphone" size={17} /><span>{text}</span></p>
+      <p className="bq-announce">
+        <span className="bq-announce-ico" aria-hidden="true"><Icon name="star" size={18} /></span>
+        <span>{text}</span>
+      </p>
     </div>
   )
 }
@@ -165,23 +197,13 @@ export function TrustRow({ paymentOptions }) {
     : paymentOptions.payNow
       ? 'En ligne ou à la livraison'
       : 'À l\'arrivée du coursier'
+  // Maquette C : trois petites cartes sous le catalogue
   return (
-    <div className="bq-wrap">
-      <ul className="bq-trust" aria-label="Garanties DEM">
-        <li>
-          <span className="bq-trust-ico bq-paymarks" aria-hidden="true"><i className="is-wave">W</i><i className="is-om">OM</i></span>
-          <span><b>Wave · Orange Money</b><small>{payText}</small></span>
-        </li>
-        <li>
-          <span className="bq-trust-ico" aria-hidden="true"><Icon name="bike" size={18} /></span>
-          <span><b>Coursier DEM</b><small>Récupère et vous livre</small></span>
-        </li>
-        <li>
-          <span className="bq-trust-ico" aria-hidden="true"><Icon name="route" size={18} /></span>
-          <span><b>Suivi en direct</b><small>Sur votre téléphone</small></span>
-        </li>
-      </ul>
-    </div>
+    <ul className="bq-trust" aria-label="Garanties DEM">
+      <li title={payText}><span>Paiement</span><span>Wave · Orange Money</span></li>
+      <li><span>Coursiers DEM</span><span>à moto</span></li>
+      <li><span>Suivi</span><span>en direct</span></li>
+    </ul>
   )
 }
 
