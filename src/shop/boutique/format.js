@@ -134,6 +134,20 @@ export function formatHour(min) {
   return m ? `${h} h ${String(m).padStart(2, '0')}` : `${h} h`
 }
 
+// Horaires de la semaine pour l'affichage, du lundi au dimanche :
+// [{ day: 'Lundi', text: '9 h – 19 h' | 'Fermé', today }] ou null sans horaires
+export function weekSchedule(hours, now = new Date()) {
+  const week = normalizeHours(hours)
+  if (!week) return null
+  const today = now.getUTCDay()
+  return [1, 2, 3, 4, 5, 6, 0].map(d => ({
+    day: DAY_NAMES[d][0].toUpperCase() + DAY_NAMES[d].slice(1),
+    text: week[d].length ? week[d].map(r => `${formatHour(r.o)} – ${formatHour(r.c)}`).join(', ') : 'Fermé',
+    closed: week[d].length === 0,
+    today: d === today,
+  }))
+}
+
 // Statut d'ouverture d'après les horaires (informatifs : la commande reste
 // possible boutique fermée) : { open, label, opensAt } ou null sans horaires.
 export function shopStatus(hours, now = new Date()) {

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import wordmark from '../../assets/dem-wordmark-white.svg'
 import { Icon, initials } from '../ui.jsx'
+import { weekSchedule } from './format.js'
 
 // Vitrine de la boutique et cadre DEM (en-tête, confiance, pied de page).
 // Le cadre reste aux couleurs DEM ; la vitrine prend l'accent de la boutique.
@@ -274,29 +275,129 @@ export function NotFoundShop() {
   )
 }
 
-// ── Pied de page : DEM en mention discrète ──────────────────────────────────
+// ── Pied de page : d'abord la boutique, DEM en mention discrète ─────────────
 // withBar : marge basse pour ne pas passer sous la barre panier flottante
 // (téléphone et tablette seulement, voir boutique.css)
-export function ShopFooter({ withBar }) {
+const GUARANTEES = [
+  ['lock', 'Paiement sécurisé', 'Wave et Orange Money'],
+  ['shield', 'Prix garanti', 'Affiché avant de commander'],
+  ['route', 'Suivi en direct', 'Votre coursier sur la carte'],
+  ['bike', 'Livraison à moto', 'Partout à Dakar'],
+]
+
+export function ShopFooter({ merchant, status, withBar }) {
+  const [hoursOpen, setHoursOpen] = useState(false)
+  const [contactOpen, setContactOpen] = useState(false)
+  const shop = merchant?.shop
+  const schedule = shop ? weekSchedule(shop.hours) : null
+  const wa = shop?.whatsappUrl
+    ? `${shop.whatsappUrl}?text=${encodeURIComponent(`Bonjour ${merchant.name}, je vous contacte depuis votre boutique en ligne.`)}`
+    : null
+  const socials = shop ? ['instagram', 'tiktok', 'facebook'].map(kind => ({ kind, url: shop.socials?.[kind] })).filter(s => s.url) : []
+  const hasContact = !!wa || socials.length > 0
+  const LABELS = { instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook' }
+
   return (
     <footer className={`bq-foot ${withBar ? 'has-bar' : ''}`}>
       <div className="bq-wrap">
-        <div className="bq-foot-card">
-          <div className="bq-foot-brand">
-            <img src={wordmark} alt="DEM" width="54" height="18" loading="lazy" />
-            <span>Livraison assurée par DEM · coursiers à moto</span>
+        {merchant && (
+          <div className={`bq-foot-main ${hasContact ? '' : 'is-solo'}`}>
+            <section className="bq-foot-about" aria-labelledby="bq-foot-about-title">
+              <h2 className="bq-foot-label" id="bq-foot-about-title">À propos</h2>
+              <div className="bq-foot-shop">
+                <ShopLogo merchant={merchant} size={48} />
+                <div className="bq-foot-shop-id">
+                  <p className="bq-foot-name">{merchant.name}</p>
+                  {shop.area && <p className="bq-foot-area"><Icon name="pin" size={14} /> {shop.area}</p>}
+                </div>
+              </div>
+              {(shop.description || shop.tagline) && (
+                <p className="bq-foot-desc">{shop.description || shop.tagline}</p>
+              )}
+
+              {schedule ? (
+                <div className={`bq-acc is-hours ${hoursOpen ? 'is-open' : ''}`}>
+                  <button
+                    type="button" className="bq-acc-btn" aria-expanded={hoursOpen} aria-controls="bq-foot-hours"
+                    onClick={() => setHoursOpen(o => !o)}
+                  >
+                    <Icon name="clock" size={16} />
+                    <span className="bq-acc-title">Horaires</span>
+                    {status && (
+                      <span className={`bq-foot-status ${status.open ? 'is-open' : 'is-closed'}`}><i aria-hidden="true" />{status.open ? 'Ouvert' : 'Fermé'}</span>
+                    )}
+                    <Icon name="arrowRight" size={16} className="bq-acc-chev" />
+                  </button>
+                  <div className="bq-acc-panel" id="bq-foot-hours">
+                    {status && <p className="bq-foot-now">{status.label}</p>}
+                    <dl className="bq-hours">
+                      {schedule.map(d => (
+                        <div key={d.day} className={`${d.today ? 'is-today' : ''} ${d.closed ? 'is-closed' : ''}`}>
+                          <dt>{d.day}{d.today ? <span className="bq-sr"> (aujourd'hui)</span> : null}</dt>
+                          <dd>{d.text}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                </div>
+              ) : status && (
+                <p className="bq-foot-now"><span className={`bq-foot-status ${status.open ? 'is-open' : 'is-closed'}`}><i aria-hidden="true" />{status.label}</span></p>
+              )}
+            </section>
+
+            {hasContact && (
+              <section className={`bq-foot-contact bq-acc is-contact ${contactOpen ? 'is-open' : ''}`} aria-labelledby="bq-foot-contact-title">
+                <h2 className="bq-foot-label is-desktop" id="bq-foot-contact-title">Contacter la boutique</h2>
+                <button
+                  type="button" className="bq-acc-btn is-mobile" aria-expanded={contactOpen} aria-controls="bq-foot-contact"
+                  onClick={() => setContactOpen(o => !o)}
+                >
+                  <Icon name="chat" size={16} />
+                  <span className="bq-acc-title">Contacter la boutique</span>
+                  <Icon name="arrowRight" size={16} className="bq-acc-chev" />
+                </button>
+                <div className="bq-acc-panel" id="bq-foot-contact">
+                  {wa && (
+                    <a className="bq-foot-wa" href={wa} target="_blank" rel="noopener noreferrer">
+                      <BrandIcon name="whatsapp" size={18} /> Écrire sur WhatsApp
+                    </a>
+                  )}
+                  {socials.length > 0 && (
+                    <div className="bq-foot-socials">
+                      {socials.map(s => (
+                        <a key={s.kind} href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`${LABELS[s.kind]} de ${merchant.name}`}>
+                          <BrandIcon name={s.kind} size={18} />
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
           </div>
-          <ul className="bq-foot-trust" aria-label="Garanties">
-            <li><Icon name="shield" size={15} /> Paiement Wave / Orange Money</li>
-            <li><Icon name="route" size={15} /> Suivi en direct</li>
-            <li><Icon name="check" size={15} /> Prix garanti</li>
-          </ul>
+        )}
+
+        <ul className="bq-foot-guarantees" aria-label="Garanties">
+          {GUARANTEES.map(([icon, title, sub]) => (
+            <li key={title}>
+              <span className="bq-foot-gico" aria-hidden="true"><Icon name={icon} size={18} /></span>
+              <span><b>{title}</b><small>{sub}</small></span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="bq-foot-bottom">
+          <a className="bq-foot-dem" href="https://www.dem.sn" aria-label="Livraison assurée par DEM">
+            <span>Livraison assurée par</span>
+            <span className="bq-foot-dem-mark" aria-hidden="true" style={{ WebkitMaskImage: `url(${wordmark})`, maskImage: `url(${wordmark})` }} />
+          </a>
           <nav className="bq-foot-links" aria-label="Informations">
             <a href="https://www.dem.sn/terms">Conditions</a>
             <a href="https://www.dem.sn/privacy">Confidentialité</a>
-            <a href="https://www.dem.sn/dem-pro" className="is-pro">Vous êtes commerçant ? Ouvrez votre boutique DEM&nbsp;Pro</a>
+            <a href="https://www.dem.sn/dem-pro">Vous êtes commerçant ? Ouvrez votre boutique</a>
           </nav>
         </div>
+        {merchant && <p className="bq-foot-copy">© {new Date().getFullYear()} {merchant.name}</p>}
       </div>
     </footer>
   )

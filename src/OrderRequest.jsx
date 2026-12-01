@@ -428,7 +428,7 @@ export default function OrderRequest() {
         </>
       )}
 
-      <ShopFooter withBar={showBar} />
+      <ShopFooter merchant={loadState === 'ready' ? merchant : null} status={status} withBar={showBar} />
     </div>
   )
 }
