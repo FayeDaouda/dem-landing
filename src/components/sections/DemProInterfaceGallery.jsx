@@ -1,41 +1,41 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react';
-import img1 from '../../assets/img/intDemPro/img1.jpeg';
-import img2 from '../../assets/img/intDemPro/img2.jpeg';
-import img3 from '../../assets/img/intDemPro/img3.jpeg';
-import img4 from '../../assets/img/intDemPro/img4.jpeg';
-import img5 from '../../assets/img/intDemPro/img5.jpeg';
+import img1 from '../../assets/img/intDemPro/new/1.jpg';
+import img2 from '../../assets/img/intDemPro/new/2.jpg';
+import img3 from '../../assets/img/intDemPro/new/3.jpg';
+import img4 from '../../assets/img/intDemPro/new/4.jpg';
+import img5 from '../../assets/img/intDemPro/new/5.jpg';
 
 const SCREENS = [
   {
     id: 1,
     image: img4,
     title: 'Boutique & Catalogue',
-    subtitle: 'Gérez vos produits, prix et stocks réutilisables'
+    subtitle: 'Gérez vos produits, prix et partagez votre lien de commande'
   },
   {
     id: 2,
     image: img1,
     title: 'Commandes Reçues',
-    subtitle: 'Centralisez et traitez vos ventes en ligne'
+    subtitle: 'Acceptez et expédiez vos commandes en ligne en un clic'
   },
   {
     id: 3,
     image: img2,
     title: 'Accueil & Expéditions',
-    subtitle: 'Livraisons simples, groupées ou programmées'
+    subtitle: 'Lancez une nouvelle livraison à prix garanti en 3 étapes'
   },
   {
     id: 4,
-    image: img5,
-    title: 'Portefeuille & Retraits',
-    subtitle: 'Retraits instantanés vers Wave et Orange Money'
+    image: img3,
+    title: 'Suivi en Direct',
+    subtitle: 'Suivez chaque coursier en route et vos livraisons du jour'
   },
   {
     id: 5,
-    image: img3,
-    title: 'Finances & Statistiques',
-    subtitle: 'Suivi du chiffre d\'affaires et historique des ventes'
+    image: img5,
+    title: 'Tableau de bord & Wallet',
+    subtitle: 'Chiffre d\'affaires, statistiques par heure et retraits Wallet'
   },
 ];
 
