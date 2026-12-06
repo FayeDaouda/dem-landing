@@ -104,7 +104,7 @@ export default function Header() {
                     {/* --- LOGO CENTRE (Aggressive Cockpit HUD Box) --- */}
                     <NavLink
                         to="/"
-                        className="group flex h-full flex-1 lg:flex-none lg:w-[220px] xl:w-[260px] shrink-0 items-center justify-center overflow-hidden cursor-pointer relative px-4 lg:border-r lg:border-l border-[var(--header-border,rgba(0,210,255,0.25))] hover:bg-white/[0.04] transition-colors"
+                        className="group flex h-full flex-1 lg:flex-none lg:w-[175px] xl:w-[220px] shrink-0 items-center justify-center overflow-hidden cursor-pointer relative px-4 lg:border-r lg:border-l border-[var(--header-border,rgba(0,210,255,0.25))] hover:bg-white/[0.04] transition-colors"
                         style={{ backgroundColor: 'transparent' }}
                     >
                         <div
@@ -131,10 +131,10 @@ export default function Header() {
 
                     {/* --- DROITE (Desktop uniquement) --- */}
                     <div className="hidden lg:flex flex-1 h-full items-center justify-end border-l border-[var(--header-border,rgba(0,210,255,0.25))]">
-                        <HeaderLink to="/commander" label="Commander" hoverLabel="Une course" className="flex-[1.05] min-w-[125px] xl:min-w-[145px] bg-cyan/10 text-cyan" />
-                        <HeaderLink to="/dem-pro" label="DEM PRO" hoverLabel="Pour les pro" className="flex-[1.05] min-w-[125px] xl:min-w-[145px]" />
-                        <HeaderLink to="/chef-de-flotte" label="Chef de Flotte" hoverLabel="gestionnaires de flotte" className="flex-[1.05] min-w-[130px] xl:min-w-[150px]" />
-                        <HeaderLink to="/contact" label="Contact" className="flex-[0.85] min-w-[100px] xl:min-w-[120px] px-4 xl:px-6" />
+                        <HeaderLink to="/commander" label="Commander" hoverLabel="Une course" className="flex-1 min-w-[115px] xl:min-w-[135px] bg-cyan/10 text-cyan" />
+                        <HeaderLink to="/dem-pro" label="DEM PRO" hoverLabel="Pour les pro" className="flex-[0.95] min-w-[105px] xl:min-w-[125px]" />
+                        <HeaderLink to="/chef-de-flotte" label="Chef de Flotte" hoverLabel="Gestionnaires de flotte" className="flex-[1.3] min-w-[145px] xl:min-w-[185px]" />
+                        <HeaderLink to="/contact" label="Contact" className="flex-[0.85] min-w-[95px] xl:min-w-[115px] px-3 xl:px-5" />
                     </div>
 
                     {/* Mobile: Sharp Brutalist Hamburger Button */}
@@ -207,7 +207,7 @@ function HeaderLink({ to, label, hoverLabel, onClick, className = '' }) {
                         {label}
                     </span>
                     <span
-                        className="absolute inset-0 flex items-center justify-center px-2 translate-y-[200%] text-center text-[10.5px] xl:text-[11.5px] font-black font-['DM_Sans',sans-serif] tracking-[0.04em] text-cyan transition-transform duration-500 group-hover/link:translate-y-0 uppercase whitespace-nowrap"
+                        className="absolute inset-0 flex items-center justify-center px-2.5 translate-y-[200%] text-center text-[10px] xl:text-[11px] leading-[1.15] font-black font-['DM_Sans',sans-serif] tracking-[0.04em] text-cyan transition-transform duration-500 group-hover/link:translate-y-0 uppercase whitespace-normal"
                         style={{ transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)' }}
                     >
                         {hoverLabel}
