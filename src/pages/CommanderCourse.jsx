@@ -9,10 +9,12 @@ import {
 
 const IS_DEV = import.meta.env.DEV;
 let API_URL = import.meta.env.VITE_API_URL || (IS_DEV ? 'http://localhost:3000' : 'https://api.dem.sn');
-const ENV_GOOGLE_MAPS_KEY =
+const ENV_GOOGLE_MAPS_KEY = (
   import.meta.env.VITE_GOOGLE_MAPS_API_KEY ||
   import.meta.env.VITE_MAPS_API_KEY ||
-  '';
+  ''
+).trim();
+const HAS_MAPS_KEY = Boolean(ENV_GOOGLE_MAPS_KEY);
 
 // Style sombre officiel DEM (identique à map_style_waze.json de l'app Flutter)
 const DEM_GOOGLE_MAP_STYLE = [
@@ -281,25 +283,25 @@ function InteractiveDakarMap({
   useEffect(() => { onMarkerDragRef.current = onMarkerDrag; }, [onMarkerDrag]);
   useEffect(() => { onRouteDistanceRef.current = onRouteDistanceComputed; }, [onRouteDistanceComputed]);
 
-  const [mapsKey, setMapsKey] = useState(
-    () => localStorage.getItem('dem_google_maps_key') || ENV_GOOGLE_MAPS_KEY
-  );
-  const [customKeyInput, setCustomKeyInput] = useState('');
+  const mapsKey = ENV_GOOGLE_MAPS_KEY;
   const [gmapsReady, setGmapsReady] = useState(
-    typeof window !== 'undefined' && !!window.google?.maps?.Map
+    typeof window !== 'undefined' && HAS_MAPS_KEY && !!window.google?.maps?.Map
   );
-  const [gmapsError, setGmapsError] = useState(null);
+  const [gmapsError, setGmapsError] = useState(
+    HAS_MAPS_KEY ? null : 'Clé Google Maps manquante (VITE_GOOGLE_MAPS_API_KEY non configurée).'
+  );
 
   // Chargement du SDK Google Maps JavaScript API
   useEffect(() => {
-    if (window.google?.maps?.Map) {
-      setGmapsReady(true);
-      setGmapsError(null);
+    if (!mapsKey) {
+      setGmapsReady(false);
+      setGmapsError('Clé Google Maps manquante (VITE_GOOGLE_MAPS_API_KEY non configurée).');
       return;
     }
 
-    if (!mapsKey) {
-      setGmapsError('Clé Google Maps manquante (VITE_GOOGLE_MAPS_API_KEY dans .env.local).');
+    if (window.google?.maps?.Map) {
+      setGmapsReady(true);
+      setGmapsError(null);
       return;
     }
 
@@ -513,22 +515,28 @@ function InteractiveDakarMap({
         <div className="flex items-center gap-2">
           <button
             type="button"
+            disabled={!HAS_MAPS_KEY}
             onClick={() => onSetPlacementTarget('pickup')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-              placementTarget === 'pickup'
-                ? 'bg-[#00897B] text-white shadow-sm'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              !HAS_MAPS_KEY
+                ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                : placementTarget === 'pickup'
+                ? 'bg-[#00897B] text-white shadow-sm cursor-pointer'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer'
             }`}
           >
             ● Départ
           </button>
           <button
             type="button"
+            disabled={!HAS_MAPS_KEY}
             onClick={() => onSetPlacementTarget('delivery')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-              placementTarget === 'delivery'
-                ? 'bg-[#0086C8] text-white shadow-sm'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              !HAS_MAPS_KEY
+                ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                : placementTarget === 'delivery'
+                ? 'bg-[#0086C8] text-white shadow-sm cursor-pointer'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer'
             }`}
           >
             ■ Destination
@@ -627,36 +635,24 @@ function InteractiveDakarMap({
       )}
 
       {gmapsError && (
-        <div className="absolute inset-x-4 top-16 z-30 bg-white border border-amber-300 rounded-xl p-4 shadow-xl space-y-2.5">
-          <div className="flex items-start gap-2.5 text-xs text-amber-800">
-            <AlertTriangle size={16} className="shrink-0 mt-0.5 text-amber-600" />
-            <div>
-              <strong className="block">Clé Google Maps Web requise</strong>
-              <span className="text-slate-600">{gmapsError}</span>
+        <div className="absolute inset-0 top-[53px] bottom-[41px] z-30 bg-slate-100/95 backdrop-blur-[2px] flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-white border-2 border-red-300 rounded-2xl p-5 shadow-lg text-center space-y-3">
+            <div className="w-12 h-12 rounded-xl bg-red-50 border border-red-200 flex items-center justify-center mx-auto">
+              <AlertTriangle size={24} className="text-red-600" />
             </div>
-          </div>
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={customKeyInput}
-              onChange={(e) => setCustomKeyInput(e.target.value)}
-              placeholder="Collez votre clé Google Maps JS API (AIza...)"
-              className="flex-1 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-[#021520] font-mono focus:outline-none focus:border-[#0086C8]"
-            />
-            <button
-              type="button"
-              onClick={() => {
-                if (!customKeyInput.trim()) return;
-                localStorage.setItem('dem_google_maps_key', customKeyInput.trim());
-                mapInstanceRef.current = null;
-                setGmapsReady(false);
-                setGmapsError(null);
-                setMapsKey(customKeyInput.trim());
-              }}
-              className="px-3 py-1.5 bg-[#0086C8] text-white rounded-lg font-bold text-xs cursor-pointer"
-            >
-              Charger
-            </button>
+            <div>
+              <strong className="block text-sm font-extrabold text-red-900">
+                {HAS_MAPS_KEY ? 'Erreur de chargement Google Maps' : 'Clé Google Maps manquante'}
+              </strong>
+              <p className="text-xs text-slate-600 mt-1.5 m-0 leading-relaxed">
+                {gmapsError}
+              </p>
+            </div>
+            {!HAS_MAPS_KEY && (
+              <p className="text-[11px] font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2 m-0">
+                La carte et la saisie de commande sont désactivées tant que la clé n&apos;est pas configurée.
+              </p>
+            )}
           </div>
         </div>
       )}
@@ -689,6 +685,7 @@ function AddressAutocompleteField({
   placeholder,
   value,
   coords,
+  disabled = false,
   isPlacingOnMap,
   onChangeText,
   onSelectLocation,
@@ -723,6 +720,7 @@ function AddressAutocompleteField({
   }, [value]);
 
   function handleInput(e) {
+    if (disabled) return;
     const v = e.target.value;
     onChangeText(v);
     setOpen(true);
@@ -838,6 +836,7 @@ function AddressAutocompleteField({
   }
 
   function handleUseGps() {
+    if (disabled) return;
     if (!navigator.geolocation) {
       setGpsError('La géolocalisation est indisponible sur ce navigateur.');
       return;
@@ -888,14 +887,18 @@ function AddressAutocompleteField({
         <div className="flex items-center gap-2">
           <button
             type="button"
+            disabled={disabled}
             onClick={() => {
+              if (disabled) return;
               setOpen(false);
               if (onStartMapPlacement) onStartMapPlacement();
             }}
-            className={`inline-flex items-center gap-1 text-[11px] font-semibold transition-colors cursor-pointer px-2 py-1 rounded-md border ${
-              isPlacingOnMap
-                ? 'bg-[#0086C8] text-white border-[#0086C8]'
-                : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-[#0086C8] hover:text-[#0086C8]'
+            className={`inline-flex items-center gap-1 text-[11px] font-semibold transition-colors px-2 py-1 rounded-md border ${
+              disabled
+                ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                : isPlacingOnMap
+                ? 'bg-[#0086C8] text-white border-[#0086C8] cursor-pointer'
+                : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-[#0086C8] hover:text-[#0086C8] cursor-pointer'
             }`}
           >
             <MapPin size={12} />
@@ -905,8 +908,12 @@ function AddressAutocompleteField({
           <button
             type="button"
             onClick={handleUseGps}
-            disabled={gpsLoading}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0086C8] hover:text-[#021520] transition-colors cursor-pointer px-1.5 py-1"
+            disabled={disabled || gpsLoading}
+            className={`inline-flex items-center gap-1 text-[11px] font-semibold transition-colors px-1.5 py-1 ${
+              disabled
+                ? 'text-slate-400 cursor-not-allowed'
+                : 'text-[#0086C8] hover:text-[#021520] cursor-pointer'
+            }`}
           >
             <Crosshair size={13} className={gpsLoading ? 'animate-spin' : ''} />
             <span>{gpsLoading ? 'GPS…' : 'Ma position'}</span>
@@ -918,20 +925,27 @@ function AddressAutocompleteField({
         <input
           type="text"
           value={value}
+          disabled={disabled}
+          readOnly={disabled}
           onChange={handleInput}
           onFocus={() => {
+            if (disabled) return;
             setOpen(true);
             if (onFocusField) onFocusField();
           }}
-          placeholder={placeholder}
-          className="w-full pl-10 pr-9 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#0086C8] text-[#021520] placeholder-slate-400 text-sm focus:outline-none transition-colors"
+          placeholder={disabled ? 'Saisie bloquée — clé Google Maps manquante' : placeholder}
+          className={`w-full pl-10 pr-9 py-3 border rounded-xl text-sm focus:outline-none transition-colors ${
+            disabled
+              ? 'bg-slate-100 border-slate-200 text-slate-400 placeholder-slate-400 cursor-not-allowed'
+              : 'bg-slate-50 border-slate-200 focus:bg-white focus:border-[#0086C8] text-[#021520] placeholder-slate-400'
+          }`}
         />
         <MapPin
           size={16}
-          style={{ color: badgeColor }}
+          style={{ color: disabled ? '#94A3B8' : badgeColor }}
           className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
         />
-        {value && (
+        {!disabled && value && (
           <button
             type="button"
             onClick={() => {
@@ -951,7 +965,7 @@ function AddressAutocompleteField({
       )}
 
       {/* Liste déroulante des suggestions */}
-      {open && (remotePredictions.length > 0 || localZoneMatches.length > 0) && (
+      {!disabled && open && (remotePredictions.length > 0 || localZoneMatches.length > 0) && (
         <div className="absolute left-0 right-0 top-full mt-1.5 z-50 bg-white border border-slate-200 rounded-xl shadow-xl max-h-64 overflow-y-auto">
           <button
             type="button"
@@ -1401,6 +1415,11 @@ export default function CommanderCourse() {
 
   // ── Création de la commande sur POST /orders avec le vrai JWT de l'expéditeur ──
   async function executeCreateOrder(overrideToken = null) {
+    if (!HAS_MAPS_KEY) {
+      setSubmitError('Clé Google Maps manquante : impossible de créer une commande.');
+      return;
+    }
+
     // Résolution de secours si l'utilisateur a tapé un nom de quartier sans cliquer la liste
     let pLat = pickupCoords.lat;
     let pLng = pickupCoords.lng;
@@ -1693,6 +1712,7 @@ export default function CommanderCourse() {
 
   // ── Validation des étapes ──
   const isRouteValid =
+    HAS_MAPS_KEY &&
     pickupAddress.trim().length >= 3 &&
     deliveryAddress.trim().length >= 3 &&
     (pickupCoords.lat != null || !!findMatchingZone(pickupAddress)) &&
@@ -1724,11 +1744,37 @@ export default function CommanderCourse() {
           </span>
         </div>
 
+        {/* ── ALERTE EXPLICITE SI CLÉ GOOGLE MAPS MANQUANTE ── */}
+        {!HAS_MAPS_KEY && (
+          <div
+            role="alert"
+            className="mb-6 p-4 sm:p-5 rounded-2xl bg-red-50 border-2 border-red-300 text-red-900 flex items-start gap-3.5 shadow-sm"
+          >
+            <div className="w-10 h-10 rounded-xl bg-red-100 border border-red-200 flex items-center justify-center shrink-0">
+              <AlertTriangle size={20} className="text-red-600" />
+            </div>
+            <div>
+              <h2 className="text-sm sm:text-base font-extrabold text-red-900 m-0">
+                Clé Google Maps manquante — Saisie désactivée
+              </h2>
+              <p className="text-xs sm:text-sm text-red-800/90 mt-1 m-0 leading-relaxed">
+                Aucune clé Google Maps (<code className="font-mono font-bold bg-red-100 px-1.5 py-0.5 rounded">VITE_GOOGLE_MAPS_API_KEY</code>) n&apos;est configurée pour cette page. Impossible de saisir une adresse ou de passer une commande tant que la clé Maps n&apos;est pas renseignée.
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* ── GRILLE PRINCIPALE : FORMULAIRE (GAUCHE) + CARTE (DROITE) ── */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
 
           {/* ── COLONNE GAUCHE : FORMULAIRE & SUIVI ── */}
           <div className="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-sm">
+            <fieldset
+              disabled={!HAS_MAPS_KEY && step !== 'tracking'}
+              className={`border-0 p-0 m-0 min-w-0 ${
+                !HAS_MAPS_KEY && step !== 'tracking' ? 'opacity-55 select-none pointer-events-none' : ''
+              }`}
+            >
 
             {/* Barre d'étapes minimaliste */}
             {step !== 'tracking' && (
@@ -1775,6 +1821,7 @@ export default function CommanderCourse() {
                   placeholder="Quartier, rue ou repère à Dakar…"
                   value={pickupAddress}
                   coords={pickupCoords}
+                  disabled={!HAS_MAPS_KEY}
                   isPlacingOnMap={isMapPlacementMode && placementTarget === 'pickup'}
                   onChangeText={setPickupAddress}
                   onFocusField={() => setPlacementTarget('pickup')}
@@ -1796,8 +1843,9 @@ export default function CommanderCourse() {
                       <button
                         key={q}
                         type="button"
+                        disabled={!HAS_MAPS_KEY}
                         onClick={() => handleQuickZonePick(q)}
-                        className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-cyan/15 hover:text-[#0086C8] text-[11px] font-semibold text-slate-600 transition-colors shrink-0 cursor-pointer"
+                        className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-cyan/15 hover:text-[#0086C8] text-[11px] font-semibold text-slate-600 transition-colors shrink-0 cursor-pointer disabled:cursor-not-allowed disabled:hover:bg-slate-100 disabled:hover:text-slate-600"
                       >
                         {q}
                       </button>
@@ -1806,9 +1854,10 @@ export default function CommanderCourse() {
 
                   <button
                     type="button"
+                    disabled={!HAS_MAPS_KEY}
                     onClick={handleSwapAddresses}
                     title="Inverser départ et destination"
-                    className="p-2 rounded-lg bg-slate-100 hover:bg-cyan/15 text-slate-600 hover:text-[#0086C8] transition-colors shrink-0 cursor-pointer"
+                    className="p-2 rounded-lg bg-slate-100 hover:bg-cyan/15 text-slate-600 hover:text-[#0086C8] transition-colors shrink-0 cursor-pointer disabled:cursor-not-allowed"
                   >
                     <ArrowUpDown size={15} />
                   </button>
@@ -1820,6 +1869,7 @@ export default function CommanderCourse() {
                   placeholder="Où livrer le colis ?"
                   value={deliveryAddress}
                   coords={deliveryCoords}
+                  disabled={!HAS_MAPS_KEY}
                   isPlacingOnMap={isMapPlacementMode && placementTarget === 'delivery'}
                   onChangeText={setDeliveryAddress}
                   onFocusField={() => setPlacementTarget('delivery')}
@@ -2511,6 +2561,7 @@ export default function CommanderCourse() {
                 </div>
               </div>
             )}
+            </fieldset>
           </div>
 
           {/* ── COLONNE DROITE : CARTE INTERACTIVE ── */}
