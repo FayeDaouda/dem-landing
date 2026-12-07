@@ -288,14 +288,14 @@ function InteractiveDakarMap({
     typeof window !== 'undefined' && HAS_MAPS_KEY && !!window.google?.maps?.Map
   );
   const [gmapsError, setGmapsError] = useState(
-    HAS_MAPS_KEY ? null : 'Clé Google Maps manquante (VITE_GOOGLE_MAPS_API_KEY non configurée).'
+    HAS_MAPS_KEY ? null : 'Le service de carte est temporairement indisponible. Veuillez réessayer ultérieurement.'
   );
 
   // Chargement du SDK Google Maps JavaScript API
   useEffect(() => {
     if (!mapsKey) {
       setGmapsReady(false);
-      setGmapsError('Clé Google Maps manquante (VITE_GOOGLE_MAPS_API_KEY non configurée).');
+      setGmapsError('Le service de carte est temporairement indisponible. Veuillez réessayer ultérieurement.');
       return;
     }
 
@@ -307,7 +307,7 @@ function InteractiveDakarMap({
 
     window.gm_authFailure = () => {
       setGmapsError(
-        "Erreur d'autorisation Google Maps (clé restreinte ou Maps JavaScript API non activée sur Google Cloud)."
+        'Le service de carte est temporairement indisponible. Veuillez réessayer ultérieurement.'
       );
     };
 
@@ -328,11 +328,11 @@ function InteractiveDakarMap({
         setGmapsError(null);
         setGmapsReady(true);
       } else {
-        setGmapsError('Impossible de charger Google Maps.');
+        setGmapsError('Le service de carte est temporairement indisponible. Veuillez réessayer ultérieurement.');
       }
     };
     script.onerror = () => {
-      setGmapsError('Échec de chargement du script Google Maps. Vérifiez votre connexion ou la clé API.');
+      setGmapsError('Le service de carte est temporairement indisponible. Veuillez vérifier votre connexion ou réessayer plus tard.');
     };
     document.head.appendChild(script);
   }, [mapsKey]);
@@ -506,7 +506,7 @@ function InteractiveDakarMap({
   }, [gmapsReady, pickup, delivery, driverLocation, routeCoords]);
 
   return (
-    <div className="relative w-full h-full min-h-[380px] lg:min-h-[600px] bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col">
+    <div className="relative w-full h-full min-h-[380px] lg:min-h-[600px] bg-white border border-slate-200 shadow-sm overflow-hidden flex flex-col">
       {/* Barre supérieure simple : placer Départ ou Destination sur la carte */}
       <div className="relative z-20 bg-white border-b border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-semibold text-slate-500">
@@ -517,7 +517,7 @@ function InteractiveDakarMap({
             type="button"
             disabled={!HAS_MAPS_KEY}
             onClick={() => onSetPlacementTarget('pickup')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+            className={`px-3 py-1.5 text-xs font-bold transition-all ${
               !HAS_MAPS_KEY
                 ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
                 : placementTarget === 'pickup'
@@ -531,7 +531,7 @@ function InteractiveDakarMap({
             type="button"
             disabled={!HAS_MAPS_KEY}
             onClick={() => onSetPlacementTarget('delivery')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+            className={`px-3 py-1.5 text-xs font-bold transition-all ${
               !HAS_MAPS_KEY
                 ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
                 : placementTarget === 'delivery'
@@ -554,7 +554,7 @@ function InteractiveDakarMap({
             <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
               <div className="flex flex-col items-center -translate-y-5 animate-bounce">
                 <div
-                  className="px-2.5 py-1 rounded-md text-[11px] font-bold text-white shadow-lg mb-1"
+                  className="px-2.5 py-1 text-[11px] font-bold text-white shadow-lg mb-1"
                   style={{
                     backgroundColor: placementTarget === 'pickup' ? '#00897B' : '#0086C8',
                   }}
@@ -580,7 +580,7 @@ function InteractiveDakarMap({
             </div>
 
             {/* Panneau de confirmation en bas de la carte */}
-            <div className="absolute inset-x-4 bottom-4 z-30 bg-white border border-slate-200 rounded-xl p-4 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="absolute inset-x-4 bottom-4 z-30 bg-white border border-slate-200 p-4 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <div className="text-xs font-bold text-[#021520] flex items-center gap-1.5">
                   <MapPin
@@ -599,7 +599,7 @@ function InteractiveDakarMap({
                 <button
                   type="button"
                   onClick={onCancelPlacementMode}
-                  className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer"
+                  className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer"
                 >
                   Annuler
                 </button>
@@ -611,7 +611,7 @@ function InteractiveDakarMap({
                       onConfirmCenterPlacement(center.lat(), center.lng());
                     }
                   }}
-                  className="px-4 py-2 rounded-lg font-bold text-xs text-white cursor-pointer shadow-sm flex items-center gap-1.5"
+                  className="px-4 py-2 font-bold text-xs text-white cursor-pointer shadow-sm flex items-center gap-1.5"
                   style={{
                     backgroundColor: placementTarget === 'pickup' ? '#00897B' : '#0086C8',
                   }}
@@ -636,21 +636,21 @@ function InteractiveDakarMap({
 
       {gmapsError && (
         <div className="absolute inset-0 top-[53px] bottom-[41px] z-30 bg-slate-100/95 backdrop-blur-[2px] flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-white border-2 border-red-300 rounded-2xl p-5 shadow-lg text-center space-y-3">
-            <div className="w-12 h-12 rounded-xl bg-red-50 border border-red-200 flex items-center justify-center mx-auto">
+          <div className="max-w-md w-full bg-white border-2 border-red-300 p-5 shadow-lg text-center space-y-3">
+            <div className="w-12 h-12 bg-red-50 border border-red-200 flex items-center justify-center mx-auto">
               <AlertTriangle size={24} className="text-red-600" />
             </div>
             <div>
               <strong className="block text-sm font-extrabold text-red-900">
-                {HAS_MAPS_KEY ? 'Erreur de chargement Google Maps' : 'Clé Google Maps manquante'}
+                Service momentanément indisponible
               </strong>
               <p className="text-xs text-slate-600 mt-1.5 m-0 leading-relaxed">
                 {gmapsError}
               </p>
             </div>
             {!HAS_MAPS_KEY && (
-              <p className="text-[11px] font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2 m-0">
-                La carte et la saisie de commande sont désactivées tant que la clé n&apos;est pas configurée.
+              <p className="text-[11px] font-semibold text-red-700 bg-red-50 border border-red-200 px-3 py-2 m-0">
+                La commande en ligne est temporairement suspendue. Merci de réessayer plus tard ou d&apos;utiliser l&apos;application mobile DEM.
               </p>
             )}
           </div>
@@ -667,7 +667,7 @@ function InteractiveDakarMap({
           </span>
         </div>
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          <span className="w-2.5 h-2.5 rounded-sm bg-[#0086C8] shrink-0" />
+          <span className="w-2.5 h-2.5 bg-[#0086C8] shrink-0" />
           <span className="text-slate-400 font-medium shrink-0">Arrivée :</span>
           <span className="text-[#021520] font-semibold truncate">
             {delivery?.address || 'Non sélectionnée'}
@@ -878,7 +878,7 @@ function AddressAutocompleteField({
           />
           {label}
           {coords?.lat != null && (
-            <span className="text-[10px] font-semibold text-[#00897B] bg-[#00897B]/10 border border-[#00897B]/25 px-1.5 py-0.5 rounded">
+            <span className="text-[10px] font-semibold text-[#00897B] bg-[#00897B]/10 border border-[#00897B]/25 px-1.5 py-0.5">
               GPS OK
             </span>
           )}
@@ -893,7 +893,7 @@ function AddressAutocompleteField({
               setOpen(false);
               if (onStartMapPlacement) onStartMapPlacement();
             }}
-            className={`inline-flex items-center gap-1 text-[11px] font-semibold transition-colors px-2 py-1 rounded-md border ${
+            className={`inline-flex items-center gap-1 text-[11px] font-semibold transition-colors px-2 py-1 border ${
               disabled
                 ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
                 : isPlacingOnMap
@@ -933,8 +933,8 @@ function AddressAutocompleteField({
             setOpen(true);
             if (onFocusField) onFocusField();
           }}
-          placeholder={disabled ? 'Saisie bloquée — clé Google Maps manquante' : placeholder}
-          className={`w-full pl-10 pr-9 py-3 border rounded-xl text-sm focus:outline-none transition-colors ${
+          placeholder={disabled ? 'Service momentanément indisponible' : placeholder}
+          className={`w-full pl-10 pr-9 py-3 border text-sm focus:outline-none transition-colors ${
             disabled
               ? 'bg-slate-100 border-slate-200 text-slate-400 placeholder-slate-400 cursor-not-allowed'
               : 'bg-slate-50 border-slate-200 focus:bg-white focus:border-[#0086C8] text-[#021520] placeholder-slate-400'
@@ -966,7 +966,7 @@ function AddressAutocompleteField({
 
       {/* Liste déroulante des suggestions */}
       {!disabled && open && (remotePredictions.length > 0 || localZoneMatches.length > 0) && (
-        <div className="absolute left-0 right-0 top-full mt-1.5 z-50 bg-white border border-slate-200 rounded-xl shadow-xl max-h-64 overflow-y-auto">
+        <div className="absolute left-0 right-0 top-full mt-1.5 z-50 bg-white border border-slate-200 shadow-xl max-h-64 overflow-y-auto">
           <button
             type="button"
             onClick={() => {
@@ -1416,7 +1416,7 @@ export default function CommanderCourse() {
   // ── Création de la commande sur POST /orders avec le vrai JWT de l'expéditeur ──
   async function executeCreateOrder(overrideToken = null) {
     if (!HAS_MAPS_KEY) {
-      setSubmitError('Clé Google Maps manquante : impossible de créer une commande.');
+      setSubmitError('Le service de commande est momentanément indisponible.');
       return;
     }
 
@@ -1738,27 +1738,27 @@ export default function CommanderCourse() {
             </p>
           </div>
 
-          <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-600 self-start md:self-auto">
+          <span className="inline-flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 text-xs font-semibold text-slate-600 self-start md:self-auto">
             <span className="w-2 h-2 rounded-full bg-[#00897B]" />
             Commande directe · Espèces au coursier
           </span>
         </div>
 
-        {/* ── ALERTE EXPLICITE SI CLÉ GOOGLE MAPS MANQUANTE ── */}
+        {/* ── ALERTE EXPLICITE SI SERVICE INDISPONIBLE (SANS DÉTAIL TECHNIQUE) ── */}
         {!HAS_MAPS_KEY && (
           <div
             role="alert"
-            className="mb-6 p-4 sm:p-5 rounded-2xl bg-red-50 border-2 border-red-300 text-red-900 flex items-start gap-3.5 shadow-sm"
+            className="mb-6 p-4 sm:p-5 bg-red-50 border-2 border-red-300 text-red-900 flex items-start gap-3.5 shadow-sm"
           >
-            <div className="w-10 h-10 rounded-xl bg-red-100 border border-red-200 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 bg-red-100 border border-red-200 flex items-center justify-center shrink-0">
               <AlertTriangle size={20} className="text-red-600" />
             </div>
             <div>
               <h2 className="text-sm sm:text-base font-extrabold text-red-900 m-0">
-                Clé Google Maps manquante — Saisie désactivée
+                Commande en ligne momentanément indisponible
               </h2>
               <p className="text-xs sm:text-sm text-red-800/90 mt-1 m-0 leading-relaxed">
-                Aucune clé Google Maps (<code className="font-mono font-bold bg-red-100 px-1.5 py-0.5 rounded">VITE_GOOGLE_MAPS_API_KEY</code>) n&apos;est configurée pour cette page. Impossible de saisir une adresse ou de passer une commande tant que la clé Maps n&apos;est pas renseignée.
+                Le service de commande depuis le site web est temporairement indisponible. Veuillez réessayer ultérieurement ou passer commande directement depuis l&apos;application mobile DEM.
               </p>
             </div>
           </div>
@@ -1768,7 +1768,7 @@ export default function CommanderCourse() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
 
           {/* ── COLONNE GAUCHE : FORMULAIRE & SUIVI ── */}
-          <div className="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-sm">
+          <div className="lg:col-span-5 bg-white border border-slate-200 p-5 sm:p-7 shadow-sm">
             <fieldset
               disabled={!HAS_MAPS_KEY && step !== 'tracking'}
               className={`border-0 p-0 m-0 min-w-0 ${
@@ -1778,7 +1778,7 @@ export default function CommanderCourse() {
 
             {/* Barre d'étapes minimaliste */}
             {step !== 'tracking' && (
-              <div className="grid grid-cols-3 gap-2 p-1 bg-slate-100 rounded-xl mb-6">
+              <div className="grid grid-cols-3 gap-2 p-1 bg-slate-100 mb-6">
                 {[
                   { num: 1, label: '1. Trajet' },
                   { num: 2, label: '2. Infos' },
@@ -1795,7 +1795,7 @@ export default function CommanderCourse() {
                         if (item.num === 2 && isRouteValid) setStep(2);
                         if (item.num === 3 && isDetailsValid) setStep(3);
                       }}
-                      className={`py-2 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                      className={`py-2 px-2 text-xs font-bold transition-all cursor-pointer ${
                         active
                           ? 'bg-white text-[#021520] shadow-sm'
                           : done
@@ -1845,7 +1845,7 @@ export default function CommanderCourse() {
                         type="button"
                         disabled={!HAS_MAPS_KEY}
                         onClick={() => handleQuickZonePick(q)}
-                        className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-cyan/15 hover:text-[#0086C8] text-[11px] font-semibold text-slate-600 transition-colors shrink-0 cursor-pointer disabled:cursor-not-allowed disabled:hover:bg-slate-100 disabled:hover:text-slate-600"
+                        className="px-2.5 py-1 bg-slate-100 hover:bg-cyan/15 hover:text-[#0086C8] text-[11px] font-semibold text-slate-600 transition-colors shrink-0 cursor-pointer disabled:cursor-not-allowed disabled:hover:bg-slate-100 disabled:hover:text-slate-600"
                       >
                         {q}
                       </button>
@@ -1857,7 +1857,7 @@ export default function CommanderCourse() {
                     disabled={!HAS_MAPS_KEY}
                     onClick={handleSwapAddresses}
                     title="Inverser départ et destination"
-                    className="p-2 rounded-lg bg-slate-100 hover:bg-cyan/15 text-slate-600 hover:text-[#0086C8] transition-colors shrink-0 cursor-pointer disabled:cursor-not-allowed"
+                    className="p-2 bg-slate-100 hover:bg-cyan/15 text-slate-600 hover:text-[#0086C8] transition-colors shrink-0 cursor-pointer disabled:cursor-not-allowed"
                   >
                     <ArrowUpDown size={15} />
                   </button>
@@ -1897,7 +1897,7 @@ export default function CommanderCourse() {
                       <button
                         type="button"
                         onClick={() => setPriority('NORMAL')}
-                        className={`p-4 rounded-xl text-left border-2 transition-all cursor-pointer ${
+                        className={`p-4 text-left border-2 transition-all cursor-pointer ${
                           priority === 'NORMAL'
                             ? 'bg-cyan/10 border-[#0086C8]'
                             : 'bg-white border-slate-200 hover:border-slate-300'
@@ -1924,7 +1924,7 @@ export default function CommanderCourse() {
                       <button
                         type="button"
                         onClick={() => setPriority('EXPRESS')}
-                        className={`p-4 rounded-xl text-left border-2 transition-all cursor-pointer ${
+                        className={`p-4 text-left border-2 transition-all cursor-pointer ${
                           priority === 'EXPRESS'
                             ? 'bg-[#FF7A00]/10 border-[#FF7A00]'
                             : 'bg-white border-slate-200 hover:border-slate-300'
@@ -1935,7 +1935,7 @@ export default function CommanderCourse() {
                             <Zap size={15} className="text-[#FF7A00]" />
                             Express
                           </span>
-                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#FF7A00]/15 text-[#FF7A00]">
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 bg-[#FF7A00]/15 text-[#FF7A00]">
                             Prioritaire
                           </span>
                         </div>
@@ -1955,7 +1955,7 @@ export default function CommanderCourse() {
                     )}
                   </div>
                 ) : (
-                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 flex items-center gap-2.5">
+                  <div className="p-3.5 bg-slate-50 border border-slate-200 text-xs text-slate-500 flex items-center gap-2.5">
                     <Navigation size={16} className="text-[#0086C8] shrink-0" />
                     <span>Indiquez le départ et la destination pour voir le prix exact.</span>
                   </div>
@@ -1975,7 +1975,7 @@ export default function CommanderCourse() {
                     }
                     setStep(2);
                   }}
-                  className={`w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all ${
+                  className={`w-full py-3.5 font-bold text-sm flex items-center justify-center gap-2 transition-all ${
                     isRouteValid
                       ? 'bg-[#0086C8] hover:bg-[#021520] text-white cursor-pointer shadow-sm'
                       : 'bg-slate-100 text-slate-400 cursor-not-allowed'
@@ -1993,28 +1993,28 @@ export default function CommanderCourse() {
             {step === 2 && (
               <div className="space-y-4">
                 {/* Rappel trajet */}
-                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                <div className="p-3.5 bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
                   <div className="min-w-0 flex-1 text-xs space-y-1">
                     <div className="flex items-center gap-2 truncate">
                       <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
                       <span className="font-semibold text-[#021520] truncate">{pickupAddress}</span>
                     </div>
                     <div className="flex items-center gap-2 truncate">
-                      <span className="w-2 h-2 rounded-sm bg-[#0086C8] shrink-0" />
+                      <span className="w-2 h-2 bg-[#0086C8] shrink-0" />
                       <span className="font-semibold text-[#021520] truncate">{deliveryAddress}</span>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => setStep(1)}
-                    className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-[#0086C8] text-xs font-semibold text-[#0086C8] shrink-0 cursor-pointer"
+                    className="px-3 py-1.5 bg-white border border-slate-200 hover:border-[#0086C8] text-xs font-semibold text-[#0086C8] shrink-0 cursor-pointer"
                   >
                     Modifier
                   </button>
                 </div>
 
                 {/* Expéditeur */}
-                <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200 space-y-3">
+                <div className="p-4 bg-slate-50/70 border border-slate-200 space-y-3">
                   <span className="text-xs font-bold text-[#021520] flex items-center gap-1.5">
                     <User size={14} className="text-emerald-600" />
                     Expéditeur *
@@ -2026,7 +2026,7 @@ export default function CommanderCourse() {
                         Téléphone *
                       </label>
                       <div className="flex">
-                        <span className="inline-flex items-center px-2.5 bg-slate-100 border border-r-0 border-slate-200 rounded-l-lg text-xs font-semibold text-slate-500">
+                        <span className="inline-flex items-center px-2.5 bg-slate-100 border border-r-0 border-slate-200 text-xs font-semibold text-slate-500">
                           +221
                         </span>
                         <input
@@ -2034,7 +2034,7 @@ export default function CommanderCourse() {
                           value={senderPhone}
                           onChange={(e) => setSenderPhone(e.target.value)}
                           placeholder="77 123 45 67"
-                          className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-r-lg focus:border-[#0086C8] text-[#021520] text-sm focus:outline-none"
+                          className="w-full px-3 py-2.5 bg-white border border-slate-200 focus:border-[#0086C8] text-[#021520] text-sm focus:outline-none"
                         />
                       </div>
                       {senderPhone.trim().length > 0 && !isValidSenegalMobile(senderPhone) && (
@@ -2053,14 +2053,14 @@ export default function CommanderCourse() {
                         value={senderName}
                         onChange={(e) => setSenderName(e.target.value)}
                         placeholder="Ex: Fatou Ndiaye"
-                        className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg focus:border-[#0086C8] text-[#021520] text-sm focus:outline-none"
+                        className="w-full px-3 py-2.5 bg-white border border-slate-200 focus:border-[#0086C8] text-[#021520] text-sm focus:outline-none"
                       />
                     </div>
                   </div>
                 </div>
 
                 {/* Destinataire */}
-                <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200 space-y-3">
+                <div className="p-4 bg-slate-50/70 border border-slate-200 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-[#021520] flex items-center gap-1.5">
                       <Phone size={14} className="text-[#0086C8]" />
@@ -2086,7 +2086,7 @@ export default function CommanderCourse() {
                         Téléphone *
                       </label>
                       <div className="flex">
-                        <span className="inline-flex items-center px-2.5 bg-slate-100 border border-r-0 border-slate-200 rounded-l-lg text-xs font-semibold text-slate-500">
+                        <span className="inline-flex items-center px-2.5 bg-slate-100 border border-r-0 border-slate-200 text-xs font-semibold text-slate-500">
                           +221
                         </span>
                         <input
@@ -2094,7 +2094,7 @@ export default function CommanderCourse() {
                           value={receiverPhone}
                           onChange={(e) => setReceiverPhone(e.target.value)}
                           placeholder="77 000 00 00"
-                          className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-r-lg focus:border-[#0086C8] text-[#021520] text-sm focus:outline-none"
+                          className="w-full px-3 py-2.5 bg-white border border-slate-200 focus:border-[#0086C8] text-[#021520] text-sm focus:outline-none"
                         />
                       </div>
                       {receiverPhone.trim().length > 0 && !isValidSenegalMobile(receiverPhone) && (
@@ -2113,7 +2113,7 @@ export default function CommanderCourse() {
                         value={receiverName}
                         onChange={(e) => setReceiverName(e.target.value)}
                         placeholder="Ex: Moussa Diop"
-                        className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg focus:border-[#0086C8] text-[#021520] text-sm focus:outline-none"
+                        className="w-full px-3 py-2.5 bg-white border border-slate-200 focus:border-[#0086C8] text-[#021520] text-sm focus:outline-none"
                       />
                     </div>
                   </div>
@@ -2133,7 +2133,7 @@ export default function CommanderCourse() {
                           key={tag}
                           type="button"
                           onClick={() => setSelectedTag(tag)}
-                          className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                          className={`px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
                             active
                               ? 'bg-[#0086C8] border-[#0086C8] text-white'
                               : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
@@ -2150,7 +2150,7 @@ export default function CommanderCourse() {
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="Repère ou consigne (ex: face pharmacie, portail noir…)"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#0086C8] text-[#021520] text-xs sm:text-sm focus:outline-none"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 focus:bg-white focus:border-[#0086C8] text-[#021520] text-xs sm:text-sm focus:outline-none"
                   />
                 </div>
 
@@ -2167,7 +2167,7 @@ export default function CommanderCourse() {
                   <button
                     type="button"
                     onClick={() => setStep(1)}
-                    className="px-4 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                    className="px-4 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1 cursor-pointer"
                   >
                     <ChevronLeft size={16} />
                     <span>Retour</span>
@@ -2177,7 +2177,7 @@ export default function CommanderCourse() {
                     type="button"
                     disabled={!isDetailsValid}
                     onClick={() => setStep(3)}
-                    className={`flex-1 py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all ${
+                    className={`flex-1 py-3.5 font-bold text-sm flex items-center justify-center gap-2 transition-all ${
                       isDetailsValid
                         ? 'bg-[#0086C8] hover:bg-[#021520] text-white cursor-pointer shadow-sm'
                         : 'bg-slate-100 text-slate-400 cursor-not-allowed'
@@ -2195,10 +2195,10 @@ export default function CommanderCourse() {
                ================================================================ */}
             {step === 3 && (
               <div className="space-y-5">
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                <div className="p-4 bg-slate-50 border border-slate-200 space-y-3">
                   <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
                     <span className="text-xs font-bold text-[#021520]">Récapitulatif</span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-cyan/15 text-[#0086C8] text-[11px] font-bold">
+                    <span className="px-2.5 py-0.5 bg-cyan/15 text-[#0086C8] text-[11px] font-bold">
                       {priority === 'EXPRESS' ? '⚡ Express' : '📦 Simple'}
                     </span>
                   </div>
@@ -2247,14 +2247,14 @@ export default function CommanderCourse() {
                 </div>
 
                 {submitError && (
-                  <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-2.5">
+                  <div className="p-3.5 bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-2.5">
                     <AlertTriangle size={16} className="text-red-500 shrink-0 mt-0.5" />
                     <span>{submitError}</span>
                   </div>
                 )}
 
                 {otpError && (
-                  <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-2.5">
+                  <div className="p-3.5 bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-2.5">
                     <AlertTriangle size={16} className="text-red-500 shrink-0 mt-0.5" />
                     <span>{otpError}</span>
                   </div>
@@ -2264,7 +2264,7 @@ export default function CommanderCourse() {
                 {otpSentForPhone === toE164Senegal(senderPhone) ? (
                   <form
                     onSubmit={handleVerifyOtpAndCreateOrder}
-                    className="p-4 rounded-xl bg-cyan/10 border border-[#0086C8]/30 space-y-3"
+                    className="p-4 bg-cyan/10 border border-[#0086C8]/30 space-y-3"
                   >
                     <div>
                       <span className="text-xs font-bold text-[#021520] block">
@@ -2284,12 +2284,12 @@ export default function CommanderCourse() {
                         value={otpCode}
                         onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
                         placeholder="Code à 6 chiffres"
-                        className="flex-1 px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl focus:border-[#0086C8] text-[#021520] text-center font-mono text-base font-bold tracking-widest focus:outline-none"
+                        className="flex-1 px-3.5 py-2.5 bg-white border border-slate-300 focus:border-[#0086C8] text-[#021520] text-center font-mono text-base font-bold tracking-widest focus:outline-none"
                       />
                       <button
                         type="submit"
                         disabled={submittingOrder || otpCode.length < 4}
-                        className="px-5 py-2.5 rounded-xl bg-[#0086C8] hover:bg-[#021520] text-white font-bold text-xs transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                        className="px-5 py-2.5 bg-[#0086C8] hover:bg-[#021520] text-white font-bold text-xs transition-colors cursor-pointer disabled:opacity-50 shrink-0"
                       >
                         {submittingOrder ? 'Envoi…' : 'Valider'}
                       </button>
@@ -2322,7 +2322,7 @@ export default function CommanderCourse() {
                     <button
                       type="button"
                       onClick={() => setStep(2)}
-                      className="px-4 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                      className="px-4 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1 cursor-pointer"
                     >
                       <ChevronLeft size={16} />
                       <span>Retour</span>
@@ -2332,7 +2332,7 @@ export default function CommanderCourse() {
                       type="button"
                       disabled={submittingOrder || otpSending}
                       onClick={() => executeCreateOrder()}
-                      className="flex-1 py-3.5 rounded-xl bg-[#0086C8] hover:bg-[#021520] text-white font-bold text-sm transition-all cursor-pointer shadow-sm disabled:opacity-50"
+                      className="flex-1 py-3.5 bg-[#0086C8] hover:bg-[#021520] text-white font-bold text-sm transition-all cursor-pointer shadow-sm disabled:opacity-50"
                     >
                       {otpSending
                         ? 'Envoi du code SMS…'
@@ -2368,7 +2368,7 @@ export default function CommanderCourse() {
                       setSearchParams({});
                       setStep(1);
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-[#021520] cursor-pointer"
+                    className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-xs font-bold text-[#021520] cursor-pointer"
                   >
                     + Nouvelle
                   </button>
@@ -2423,7 +2423,7 @@ export default function CommanderCourse() {
 
                   return (
                     <div
-                      className="p-4 rounded-xl border"
+                      className="p-4 border"
                       style={{
                         borderColor: `${statusConfig.color}35`,
                         backgroundColor: `${statusConfig.color}0C`,
@@ -2450,7 +2450,7 @@ export default function CommanderCourse() {
                             return (
                               <div key={lbl}>
                                 <div
-                                  className="h-1.5 rounded-full mb-1 transition-all"
+                                  className="h-1.5 mb-1 transition-all"
                                   style={{
                                     backgroundColor: reached ? statusConfig.color : '#E2E8F0',
                                   }}
@@ -2473,9 +2473,9 @@ export default function CommanderCourse() {
 
                 {/* Carte du Coursier assigné */}
                 {activeOrder?.driver && (
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-4">
+                  <div className="p-4 bg-slate-50 border border-slate-200 flex items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-full bg-cyan/15 flex items-center justify-center text-lg shrink-0">
+                      <div className="w-11 h-11 bg-cyan/15 flex items-center justify-center text-lg shrink-0">
                         🏍
                       </div>
                       <div>
@@ -2497,7 +2497,7 @@ export default function CommanderCourse() {
                     {activeOrder.driver.phone && (
                       <a
                         href={`tel:${activeOrder.driver.phone}`}
-                        className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 !text-white font-bold text-xs flex items-center gap-1.5 shrink-0 transition-colors"
+                        className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 !text-white font-bold text-xs flex items-center gap-1.5 shrink-0 transition-colors"
                       >
                         <Phone size={14} />
                         <span>Appeler</span>
@@ -2508,7 +2508,7 @@ export default function CommanderCourse() {
 
                 {/* Détails du trajet */}
                 {activeOrder && (
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+                  <div className="p-4 bg-slate-50 border border-slate-200 space-y-2 text-xs">
                     <div className="flex justify-between gap-2">
                       <span className="text-slate-400">Départ</span>
                       <span className="font-semibold text-[#021520] text-right">{activeOrder.pickupAddress}</span>
@@ -2541,7 +2541,7 @@ export default function CommanderCourse() {
                       setCopiedLink(true);
                       setTimeout(() => setCopiedLink(false), 2500);
                     }}
-                    className="flex-1 py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#021520] text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
+                    className="flex-1 py-3 px-4 bg-slate-100 hover:bg-slate-200 text-[#021520] text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
                   >
                     {copiedLink ? <Check size={15} className="text-emerald-600" /> : <Copy size={15} className="text-[#0086C8]" />}
                     <span>{copiedLink ? 'Lien copié !' : 'Partager le suivi'}</span>
@@ -2553,7 +2553,7 @@ export default function CommanderCourse() {
                       <button
                         type="button"
                         onClick={() => setShowCancelModal(true)}
-                        className="py-3 px-4 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold cursor-pointer"
+                        className="py-3 px-4 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold cursor-pointer"
                       >
                         Annuler
                       </button>
@@ -2627,7 +2627,7 @@ export default function CommanderCourse() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="max-w-md w-full bg-white border border-slate-200 rounded-2xl shadow-2xl p-6 space-y-4"
+            className="max-w-md w-full bg-white border border-slate-200 shadow-2xl p-6 space-y-4"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-base font-extrabold text-[#021520] m-0">
@@ -2652,7 +2652,7 @@ export default function CommanderCourse() {
                   key={r}
                   type="button"
                   onClick={() => setCancelReason(r)}
-                  className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                  className={`w-full text-left px-3.5 py-2.5 text-xs font-semibold border transition-colors cursor-pointer ${
                     cancelReason === r
                       ? 'bg-red-50 border-red-400 text-red-700'
                       : 'bg-slate-50 border-slate-200 text-slate-600'
@@ -2667,7 +2667,7 @@ export default function CommanderCourse() {
               <button
                 type="button"
                 onClick={() => setShowCancelModal(false)}
-                className="flex-1 py-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer"
+                className="flex-1 py-3 bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer"
               >
                 Garder la course
               </button>
@@ -2675,7 +2675,7 @@ export default function CommanderCourse() {
                 type="button"
                 disabled={cancellingOrder}
                 onClick={handleCancelOrder}
-                className="flex-1 py-3 rounded-xl bg-red-600 text-white text-xs font-bold cursor-pointer"
+                className="flex-1 py-3 bg-red-600 text-white text-xs font-bold cursor-pointer"
               >
                 {cancellingOrder ? 'Annulation…' : 'Confirmer'}
               </button>
