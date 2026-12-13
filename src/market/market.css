@@ -1,5 +1,6 @@
 /* DEM Market — dem.sn/market. Reproduit la maquette validée le 13/12
-   (charte DEM, dégradé cyan). Ordinateur d'abord, téléphone sous 760 px. */
+   (charte DEM, dégradé cyan). Ordinateur d'abord, téléphone sous 760 px ;
+   tablette, grand écran et petit téléphone : fin du fichier. */
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap');
 
 .mk { min-height: 100vh; background: #F5FAFC; font-family: Montserrat, system-ui, sans-serif; color: #03045E; -webkit-font-smoothing: antialiased; }
@@ -500,4 +501,93 @@
   .mk-band .kicker, .mk-band .go { display: none; }
   .mk-band strong { font-size: 19px; line-height: 1.2; letter-spacing: 0; }
   .mk-band .go-m { display: block; font-size: 12px; font-weight: 800; color: #48CAE4; }
+}
+
+/* ── Tous les écrans (retours du 13/12) ─────────────────────────────────────
+   Petit ordinateur 1101-1279 px, tablette 761-1100 px, grand écran ≥ 1680 px,
+   très grand écran ≥ 2200 px, petit téléphone ≤ 380 px. Le téléphone
+   (≤ 760 px) suit la maquette, plus haut. */
+.mk img { max-width: 100%; }
+
+@media (min-width: 1101px) and (max-width: 1279px) {
+  .mk .wrap { padding-left: 32px; padding-right: 32px; }
+  .mk-slide { padding: 40px; }
+  .mk-slide strong { font-size: 42px; }
+  .mk-slide.rent strong { font-size: 38px; }
+  .mk-tile.navy strong { font-size: 20px; }
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  .mk .wrap { padding-left: 28px; padding-right: 28px; }
+  .mk .h2 { font-size: 24px; }
+  .mk-top nav { gap: 16px; }
+  .mk-head-row { gap: 12px 14px; }
+  .mk-logo { flex: 1; }
+  .mk-logo b { font-size: 28px; }
+  .mk-search { order: 5; flex: 1 1 100%; height: 50px; }
+  .mk-where { max-width: 260px; height: 48px; }
+  .mk-round, .mk-cartbtn { height: 48px; }
+  .mk-round { width: 48px; }
+
+  .mk-main { gap: 44px; }
+  .mk-ads { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .mk-hero { grid-column: 1 / -1; min-height: 320px; }
+  .mk-slide { padding: 36px; }
+  .mk-slide strong { font-size: 40px; letter-spacing: -1.2px; }
+  .mk-slide.rent strong { font-size: 34px; }
+  .mk-slide .deco { width: 260px; height: 260px; }
+  .mk-tiles { grid-column: 1 / -1; flex-direction: row; gap: 16px; }
+  .mk-tile { min-height: 150px; padding: 22px; }
+  .mk-near { margin-top: -16px; }
+  .mk-near .txt strong { font-size: 20px; }
+
+  .mk-rail { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+  .mk-shops { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .mk-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .mk-adcard { min-height: 320px; }
+  .mk-band { padding: 28px 32px; }
+  .mk-band strong { font-size: 26px; }
+
+  .ad-off-wrap { padding: 48px 28px; }
+  .ad-off { padding: 36px; gap: 32px; }
+  .ad-orb { flex-basis: 240px; height: 240px; }
+  .ad-off-txt h1 { font-size: 36px; }
+  .ad-search { padding: 64px 28px; }
+  .ad-map { height: 400px; }
+}
+
+@media (min-width: 1680px) {
+  .mk .wrap { max-width: 1600px; }
+  .mk-hero { min-height: 420px; }
+  .mk-slide { padding: 56px; }
+  .mk-slide strong { font-size: 56px; max-width: 680px; }
+  .mk-rail { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  .mk-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+  .ad-off-wrap, .ad-search { max-width: 1280px; }
+  .ad-map, .ad-list { height: 540px; max-height: 540px; }
+}
+
+@media (min-width: 2200px) {
+  .mk .wrap { max-width: 1880px; }
+  .mk-hero { min-height: 480px; }
+  .mk-grid { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
+}
+
+@media (max-width: 380px) {
+  .mk .wrap { padding-left: 12px; padding-right: 12px; }
+  .mk-logo b { font-size: 22px; }
+  .mk-logo span { padding: 2px 8px; font-size: 11px; }
+  .mk-round, .mk-cartbtn { width: 40px; height: 40px; }
+  .mk-hero { height: 190px; min-height: 190px; }
+  .mk-slide { padding: 18px; }
+  .mk-slide strong, .mk-slide.rent strong { font-size: 22px; }
+  .mk-rail, .mk-filters { margin: 0 -12px; padding: 0 12px; }
+  .mk-grid { gap: 8px; }
+  .mk-prod .body { padding: 8px 10px 10px; }
+  .mk-prod .body > strong { font-size: 12.5px; }
+  .mk-add-m { width: 36px; height: 36px; }
+  .mk-pill { padding: 0 6px 0 12px; }
+  .mk-pill .cta { padding: 0 12px; font-size: 13px; }
+  .ad-radar { width: 240px; height: 240px; }
+  .ad-off-txt h1 { font-size: 24px; }
 }
