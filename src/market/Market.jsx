@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import './market.css'
-import { fetchHome, fetchProducts } from './api.js'
+import { fetchHome, fetchProducts, adClick } from './api.js'
 import { useCart, useFavorites } from './store.js'
 import { PATHS, Svg, Moto, Pic, Avatar, ProductCard, price, universeIcon } from './ui.jsx'
 import { recentOrders, useLightPage } from '../shop/ui.jsx'
@@ -76,7 +76,9 @@ export default function Market() {
 
   // ── Annonces : boutiques à la une (bannière Business/Premium), DEM, à louer
   const branded = (home?.shops ?? []).filter(s => s.branded && s.banner)
-  const slides = [...branded.slice(0, 3).map(s => ({ kind: 'shop', s })), { kind: 'dem' }, { kind: 'rent' }]
+  // Espaces pub vendus (étape 5) d'abord, puis boutiques à la une, DEM, à louer
+  const adSet = home?.ads ?? { hero: [], tile: null, banner: null, grid: [] }
+  const slides = [...adSet.hero.map(ad => ({ kind: 'ad', ad })), ...branded.slice(0, 3).map(s => ({ kind: 'shop', s })), { kind: 'dem' }, { kind: 'rent' }]
   const tileShop = branded[3] ?? null
   const cur = Math.min(slide, slides.length - 1)
   const go = i => setSlide((i + slides.length) % slides.length)
@@ -100,7 +102,16 @@ export default function Market() {
     : universe ? labelOf(universe)
     : promoOnly ? 'Promotions'
     : sort === 'new' ? 'Nouveautés' : 'Les plus commandés'
-  const items = showFavs ? fav.list : grid.items
+  // Produits sponsorisés (GRID) : en tête de la grille, univers ciblé ou tous,
+  // pas pendant une recherche ni dans les favoris
+  const sponsored = !showFavs && !q && !promoOnly
+    ? adSet.grid.filter(a => a.product && (!a.universe || !universe || a.universe === universe))
+    : []
+  const sponsoredIds = new Set(sponsored.map(a => a.product.id))
+  const items = showFavs ? fav.list : [
+    ...sponsored.map(a => ({ ...a.product, sponsoredAd: a.id })),
+    ...grid.items.filter(p => !sponsoredIds.has(p.id)),
+  ]
   const withAd = !showFavs && !q && items.length >= 4
   const newShops = home?.newShops?.length ? home.newShops : (home?.shops ?? []).slice(0, 8)
 
@@ -180,7 +191,14 @@ export default function Market() {
             {slides.map((_, i) => <button key={i} type="button" aria-label={`Annonce ${i + 1}`} aria-current={i === cur} onClick={() => go(i)} />)}
           </div>
           <div className="mk-tiles">
-            {tileShop ? (
+            {adSet.tile ? (
+              <AdLink ad={adSet.tile} className={`mk-tile navy${adSet.tile.image ? ' img' : ''}`} style={adSet.tile.image ? { backgroundImage: `url("${adSet.tile.image}")` } : undefined}>
+                <span className="pub">Sponsorisé</span>
+                {!adSet.tile.image && <Svg size={150} stroke="rgba(72,202,228,0.5)" width={0.6} className="deco" d={PATHS.star} />}
+                <span className="kicker">{adSet.tile.advertiser}</span>
+                <strong>{adSet.tile.title}</strong>
+              </AdLink>
+            ) : tileShop ? (
               <Link to={`/commander/${tileShop.id}`} className="mk-tile navy img" style={{ backgroundImage: `url("${tileShop.banner}")` }}>
                 <span className="pub">À la une</span>
                 <span className="kicker">{tileShop.name}</span>
@@ -228,6 +246,15 @@ export default function Market() {
               ))}
             </div>
           </section>
+        )}
+
+        {adSet.banner && (
+          <AdLink ad={adSet.banner} className="mk-band">
+            <span className="pub">Sponsorisé · Bandeau</span>
+            <span className="txt"><span className="kicker">{adSet.banner.advertiser}</span><strong>{adSet.banner.title}</strong></span>
+            <span className="cta go">{adSet.banner.ctaLabel || 'Découvrir'}</span>
+            <span className="go-m">{adSet.banner.advertiser} →</span>
+          </AdLink>
         )}
 
         {home && (home.newest.length > 0 || newShops.length > 0) && (
@@ -306,7 +333,8 @@ export default function Market() {
             <div className="mk-grid">
               {items.map((p, i) => (
                 <FragmentWithAd key={p.id} ad={withAd && i === 3}>
-                  <ProductCard p={p} icon={iconOf(p)} cart={cart} fav={fav} />
+                  <ProductCard p={p} icon={iconOf(p)} cart={cart} fav={fav} sponsored={!!p.sponsoredAd}
+                    onShow={p.sponsoredAd ? () => adClick(p.sponsoredAd) : undefined} />
                 </FragmentWithAd>
               ))}
             </div>
@@ -391,7 +419,30 @@ function FragmentWithAd({ ad, children }) {
   )
 }
 
+// Lien d'une annonce : compte le clic, puis ouvre la boutique ou l'adresse
+function AdLink({ ad, className, style, children }) {
+  const t = ad.target
+  const onClick = () => adClick(ad.id)
+  if (t.type === 'url') {
+    return <a href={t.url} className={className} style={style} onClick={onClick} rel="noopener sponsored">{children}</a>
+  }
+  return <Link to={`/commander/${t.shopId}`} className={className} style={style} onClick={onClick}>{children}</Link>
+}
+
 function Slide({ data }) {
+  if (data.kind === 'ad') {
+    const ad = data.ad
+    return (
+      <AdLink ad={ad} className={`mk-slide cta${ad.image ? ' shop' : ''}`} style={ad.image ? { backgroundImage: `url("${ad.image}")` } : undefined}>
+        <span className="pub">Sponsorisé</span>
+        {!ad.image && <Svg size={360} stroke="rgba(255,255,255,0.18)" width={0.35} className="deco" d={PATHS.star} />}
+        <span className="kicker">{ad.advertiser}</span>
+        <strong>{ad.title}</strong>
+        {ad.text && <p className="ad-txt">{ad.text}</p>}
+        <span className="go white">{ad.ctaLabel || 'J’en profite'}</span>
+      </AdLink>
+    )
+  }
   if (data.kind === 'shop') {
     const s = data.s
     return (

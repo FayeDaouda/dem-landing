@@ -17,3 +17,12 @@ async function get(path, params = {}, signal) {
 export const fetchHome = signal => get('', {}, signal)
 export const fetchProducts = (params, signal) => get('/products', { ...params, openNow: params.openNow ? 1 : undefined }, signal)
 export const fetchNearby = (params, signal) => get('/nearby', params, signal)
+
+// Clic sur une annonce : envoyé sans attendre (la page change juste après)
+export function adClick(id) {
+  const url = `${API_URL}/public/market/ads/${encodeURIComponent(id)}/click`
+  try {
+    if (navigator.sendBeacon?.(url)) return
+  } catch { /* repli ci-dessous */ }
+  fetch(url, { method: 'POST', keepalive: true }).catch(() => {})
+}

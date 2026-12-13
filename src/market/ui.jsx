@@ -67,7 +67,7 @@ export function Avatar({ name, logo, className = '' }) {
   )
 }
 
-export function ProductCard({ p, icon, cart, fav }) {
+export function ProductCard({ p, icon, cart, fav, sponsored = false, onShow }) {
   const qty = cart.qtyOf(p.id)
   const faved = fav.has(p.id)
   const closed = p.shop.openNow === false
@@ -84,17 +84,17 @@ export function ProductCard({ p, icon, cart, fav }) {
         </button>
       </Pic>
       <div className="body">
-        <span className="shopname">{p.shop.name}</span>
+        <span className="shopname">{sponsored && <span className="mk-spons">Sponsorisé · </span>}{p.shop.name}</span>
         <strong>{p.name}</strong>
         <span className="price">{price(p.price)}{p.oldPrice != null && <s className="old">{price(p.oldPrice)}</s>}</span>
         <div className="act">
           <span className="price">{price(p.price)}{p.oldPrice != null && <s className="old">{price(p.oldPrice)}</s>}</span>
           {qty === 0 ? (
             <>
-              <button type="button" className="mk-add" onClick={() => cart.add(p)} aria-label={`Ajouter ${p.name} au panier`}>
+              <button type="button" className="mk-add" onClick={() => { onShow?.(); cart.add(p) }} aria-label={`Ajouter ${p.name} au panier`}>
                 <Svg d={PATHS.plus} size={16} stroke="#0077B6" width={2.4} />Ajouter
               </button>
-              <button type="button" className="mk-add-m cta" onClick={() => cart.add(p)} aria-label={`Ajouter ${p.name} au panier`}>
+              <button type="button" className="mk-add-m cta" onClick={() => { onShow?.(); cart.add(p) }} aria-label={`Ajouter ${p.name} au panier`}>
                 <Svg d={PATHS.plus} size={18} stroke="#FFFFFF" width={2.6} />
               </button>
             </>

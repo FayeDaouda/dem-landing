@@ -483,3 +483,21 @@
   .mk-promo-price s, .mk-prod s.old { font-size: 11px; }
   .mk-prod s.old { margin-left: 5px; }
 }
+
+/* ── Espaces pub vendus (étape 5) ───────────────────────────────────────── */
+.mk-slide .ad-txt { position: relative; font-size: 16px; line-height: 1.5; max-width: 520px; opacity: .92; }
+.mk-spons { color: #5A6480; font-weight: 700; }
+.mk-band { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; padding: 34px 44px; border-radius: 28px; background: radial-gradient(600px 240px at 100% 50%, rgba(0,180,216,.5), transparent 70%), #03045E; color: #FFFFFF !important; overflow: hidden; }
+.mk-band .txt { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; }
+.mk-band .kicker { font-size: 12px; font-weight: 800; color: #48CAE4; letter-spacing: .6px; text-transform: uppercase; }
+.mk-band strong { font-size: 32px; font-weight: 900; font-style: italic; letter-spacing: -.8px; }
+.mk-band .go { height: 52px; padding: 0 24px; border-radius: 999px; font-weight: 800; font-size: 15px; display: flex; align-items: center; }
+.mk-band .go-m { display: none; }
+@media (max-width: 760px) {
+  .mk-slide .ad-txt { display: none; }
+  .mk-band { border-radius: 22px; padding: 34px 18px 18px; flex-direction: column; align-items: flex-start; gap: 10px; background: radial-gradient(260px 160px at 100% 50%, rgba(0,180,216,.5), transparent 70%), #03045E; }
+  .mk-band .txt { padding-top: 0; }
+  .mk-band .kicker, .mk-band .go { display: none; }
+  .mk-band strong { font-size: 19px; line-height: 1.2; letter-spacing: 0; }
+  .mk-band .go-m { display: block; font-size: 12px; font-weight: 800; color: #48CAE4; }
+}
