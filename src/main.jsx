@@ -29,6 +29,7 @@ const Tracking = lazy(() => import('./Tracking.jsx'))
 const Position = lazy(() => import('./Position.jsx'))
 // DEM Market : toutes les boutiques DEM Pro (dem.sn/market)
 const Market = lazy(() => import('./market/Market.jsx'))
+const AutourDeMoi = lazy(() => import('./market/AutourDeMoi.jsx'))
 
 // Pages du site : en-tête et pied de page communs.
 function SiteLayout() {
@@ -85,6 +86,10 @@ createRoot(document.getElementById('root')).render(
         <Route
           path="/market"
           element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#F5FAFC' }} />}><Market /></Suspense>}
+        />
+        <Route
+          path="/market/autour-de-moi"
+          element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#F5FAFC' }} />}><AutourDeMoi /></Suspense>}
         />
         <Route
           path="/suivi/:id"
