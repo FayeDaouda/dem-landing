@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import './market.css'
 import { fetchHome, fetchProducts, adClick } from './api.js'
-import { useCart, useFavorites } from './store.js'
+import { useCart, useFavorites, useStickyHeader, useScrolled } from './store.js'
 import { PATHS, Svg, Moto, Pic, Avatar, ProductCard, price, universeIcon } from './ui.jsx'
 import { recentOrders, useLightPage } from '../shop/ui.jsx'
 import { loadClient, plural } from '../shop/boutique/format.js'
@@ -16,6 +16,8 @@ const RENT_URL = '/contact'
 
 export default function Market() {
   useLightPage('#F5FAFC')
+  useStickyHeader()
+  const scrolled = useScrolled()
   const cart = useCart()
   const fav = useFavorites()
 
@@ -129,7 +131,7 @@ export default function Market() {
         </div>
       </div>
 
-      <header className="mk-head">
+      <header className={`mk-head${scrolled ? ' is-scrolled' : ''}`}>
         <div className="wrap mk-head-row">
           <Link to="/market" className="mk-logo" aria-label="DEM Market, accueil"><b>DEM</b><span>Market</span></Link>
           <form className="mk-search" role="search" onSubmit={onSearch}>
@@ -156,16 +158,22 @@ export default function Market() {
             </button>
           )}
         </div>
-        <nav aria-label="Catégories" className="wrap mk-cats">
-          {[{ key: '', label: 'Tout' }, ...universes].map(u => {
-            const on = !showFavs && universe === u.key
-            return (
-              <button key={u.key || 'all'} type="button" className="mk-chip" aria-pressed={on} onClick={() => pickUniverse(u.key)}>
-                <Svg d={u.key ? universeIcon(u.key, u.icon) : PATHS.all} size={17} stroke={on ? '#FFFFFF' : '#0077B6'} />{u.label}
-              </button>
-            )
-          })}
-        </nav>
+        <div className="wrap mk-cats">
+          <nav aria-label="Catégories" className="mk-chips">
+            {[{ key: '', label: 'Tout' }, ...universes].map(u => {
+              const on = !showFavs && universe === u.key
+              return (
+                <button key={u.key || 'all'} type="button" className="mk-chip" aria-pressed={on} onClick={() => pickUniverse(u.key)}>
+                  <Svg d={u.key ? universeIcon(u.key, u.icon) : PATHS.all} size={17} stroke={on ? '#FFFFFF' : '#0077B6'} />{u.label}
+                </button>
+              )
+            })}
+          </nav>
+          <Link to="/market/autour-de-moi" className="cta mk-nearbtn" aria-label="Autour de moi : boutiques ouvertes près de vous">
+            <Svg size={18} stroke="#FFFFFF" width={2}><circle cx="12" cy="12" r="3" /><path d={PATHS.target} /><circle cx="12" cy="12" r="7" /></Svg>
+            <span>Autour de moi</span>
+          </Link>
+        </div>
       </header>
 
       <main className="wrap mk-main">
@@ -220,14 +228,6 @@ export default function Market() {
             </Link>
           </div>
         </section>
-
-        <Link to="/market/autour-de-moi" className="card mk-near">
-          <span className="cta ring"><Svg size={28} stroke="#FFFFFF"><circle cx="12" cy="12" r="3" /><path d={PATHS.target} /><circle cx="12" cy="12" r="7" /></Svg></span>
-          <span className="txt"><strong>Autour de moi</strong><span>Trouvez les boutiques ouvertes près de vous et leurs produits</span></span>
-          <span className="state"><i />Localisation désactivée</span>
-          <span className="cta go">Rechercher autour de moi<Svg d={PATHS.right} size={16} stroke="#FFFFFF" width={2.4} /></span>
-          <Svg d={PATHS.right} size={20} stroke="#0077B6" width={2.2} className="chev" />
-        </Link>
 
         {home?.promos?.length > 0 && (
           <section className="mk-sec" id="promotions">

@@ -7,7 +7,7 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { Link } from 'react-router-dom'
 import './market.css'
 import { fetchNearby } from './api.js'
-import { useCart, useFavorites } from './store.js'
+import { useCart, useFavorites, useStickyHeader } from './store.js'
 import { PATHS, Svg, Avatar, ProductCard, price, universeIcon } from './ui.jsx'
 import { initials, useLightPage } from '../shop/ui.jsx'
 import { plural, formatKm } from '../shop/boutique/format.js'
@@ -19,6 +19,7 @@ const MIN_RADAR_MS = 2200 // le radar tourne au moins ce temps (effet de recherc
 
 export default function AutourDeMoi() {
   useLightPage('#F5FAFC')
+  useStickyHeader()
   const cart = useCart()
   const fav = useFavorites()
   const [step, setStep] = useState('off') // off | search | results

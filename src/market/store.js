@@ -18,6 +18,31 @@ function write(key, value) {
 
 const EMPTY_CART = { shop: null, items: {} }
 
+// En-tête collant : le site met overflow-x: hidden sur html et body
+// (tailwind.css), ce qui empêche position: sticky de tenir. « clip » coupe
+// pareil sans créer de zone de défilement ; remis comme avant en quittant.
+export function useStickyHeader() {
+  useEffect(() => {
+    const html = document.documentElement.style
+    const body = document.body.style
+    const prev = [html.overflowX, body.overflowX]
+    html.overflowX = 'clip'
+    body.overflowX = 'clip'
+    return () => { html.overflowX = prev[0]; body.overflowX = prev[1] }
+  }, [])
+}
+
+// En-tête resserré dès que la page défile (téléphone : on cache « Livrer à »)
+export function useScrolled(threshold = 80) {
+  const [scrolled, setScrolled] = useState(() => typeof window !== 'undefined' && window.scrollY > threshold)
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > threshold)
+    window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [threshold])
+  return scrolled
+}
+
 export function useCart() {
   const [cart, setCart] = useState(() => read(CART_KEY, EMPTY_CART))
   const [pending, setPending] = useState(null) // produit d'une autre boutique
