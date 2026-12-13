@@ -87,6 +87,24 @@ export default function OrderRequest() {
     fetchProducts(merchantId).then(setProducts).catch(() => setProducts([]))
   }, [loadState, merchantId])
 
+  // Panier venu du DEM Market (?panier=id:qté,…) : repris une seule fois,
+  // produits de CETTE boutique encore en vente, quantité bornée au stock
+  const marketCart = useRef(new URLSearchParams(window.location.search).get('panier'))
+  useEffect(() => {
+    if (!products || !marketCart.current) return
+    const byId = new Map(products.map(p => [p.id, p]))
+    const next = {}
+    for (const part of marketCart.current.split(',').slice(0, 50)) {
+      const [id, raw] = part.split(':')
+      const p = byId.get(id)
+      const q = Math.min(Math.max(parseInt(raw, 10) || 0, 0), 99, p?.quantity ?? 99)
+      if (p && q > 0) next[id] = q
+    }
+    marketCart.current = null
+    navigate({ search: '' }, { replace: true })
+    if (Object.keys(next).length) { setCart(next); setCartOpen(true) }
+  }, [products, navigate])
+
   // Titre de l'onglet (et de l'aperçu côté navigateur)
   useEffect(() => {
     if (!merchant) return

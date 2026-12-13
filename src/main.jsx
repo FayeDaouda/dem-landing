@@ -27,6 +27,8 @@ import AmbassadorInvite from './pages/AmbassadorInvite.jsx'
 const Tracking = lazy(() => import('./Tracking.jsx'))
 // « Il envoie sa position » : page ouverte depuis le SMS DEM
 const Position = lazy(() => import('./Position.jsx'))
+// DEM Market : toutes les boutiques DEM Pro (dem.sn/market)
+const Market = lazy(() => import('./market/Market.jsx'))
 
 // Pages du site : en-tête et pied de page communs.
 function SiteLayout() {
@@ -80,6 +82,10 @@ createRoot(document.getElementById('root')).render(
         {/* Boutique DEM Pro et suivi de commande : pages plein écran, avec
             leur propre barre (pas l'en-tête ni le pied de page du site). */}
         <Route path="/commander/:merchantId" element={<OrderRequest />} />
+        <Route
+          path="/market"
+          element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#F5FAFC' }} />}><Market /></Suspense>}
+        />
         <Route
           path="/suivi/:id"
           element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#f4f6fa' }} />}><Tracking /></Suspense>}
