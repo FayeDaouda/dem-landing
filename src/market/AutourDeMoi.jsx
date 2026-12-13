@@ -221,7 +221,7 @@ export default function AutourDeMoi() {
                       const s = byShop.get(p.shop.id)
                       return (
                         <ProductCard key={p.id} p={{ ...p, shop: { ...p.shop, area: s ? [distLabel(s.distanceKm), etaLabel(s)].filter(Boolean).join(' · ') : p.shop.area } }}
-                          icon={universeIcon(p.shop.universe)} cart={cart} fav={fav} />
+                          icon={universeIcon(p.shop.universe, data.universeIcons?.[p.shop.universe])} cart={cart} fav={fav} />
                       )
                     })}
                   </div>

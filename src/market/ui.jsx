@@ -28,7 +28,8 @@ export const PATHS = {
 
 // Icône d'univers (réglés par le Super : clé libre → icône par défaut)
 const UNIVERSE_ICON = { restauration: 'food', commerce: 'grocery', artisanat: 'fashion', services: 'star', autre: 'gift', epicerie: 'grocery', mode: 'fashion', beaute: 'beauty', electronique: 'tech', maison: 'home', patisserie: 'cake', boissons: 'drink', cadeaux: 'gift' }
-export const universeIcon = key => PATHS[UNIVERSE_ICON[key]] ?? PATHS.all
+// Icône choisie par le Super (Admin › DEM Market › Univers), sinon d'après la clé
+export const universeIcon = (key, icon) => PATHS[icon] ?? PATHS[UNIVERSE_ICON[key]] ?? PATHS.all
 
 export function Svg({ d, size = 20, stroke = '#03045E', width = 1.9, fill = 'none', children, ...rest }) {
   return (

@@ -70,9 +70,10 @@ export default function Market() {
       .catch(() => setGrid(g => ({ ...g, loading: false })))
   }
 
-  const universes = (home?.universes ?? []).filter(u => u.shops > 0)
+  // Univers caché par le Super : pas d'onglet, ses boutiques restent dans « Tout »
+  const universes = (home?.universes ?? []).filter(u => u.shops > 0 && !u.hidden)
   const labelOf = key => home?.universes.find(u => u.key === key)?.label ?? ''
-  const iconOf = p => universeIcon(p.shop?.universe)
+  const iconOf = p => universeIcon(p.shop?.universe, home?.universes.find(u => u.key === p.shop?.universe)?.icon)
 
   // ── Annonces : boutiques à la une (bannière Business/Premium), DEM, à louer
   const branded = (home?.shops ?? []).filter(s => s.branded && s.banner)
@@ -160,7 +161,7 @@ export default function Market() {
             const on = !showFavs && universe === u.key
             return (
               <button key={u.key || 'all'} type="button" className="mk-chip" aria-pressed={on} onClick={() => pickUniverse(u.key)}>
-                <Svg d={u.key ? universeIcon(u.key) : PATHS.all} size={17} stroke={on ? '#FFFFFF' : '#0077B6'} />{u.label}
+                <Svg d={u.key ? universeIcon(u.key, u.icon) : PATHS.all} size={17} stroke={on ? '#FFFFFF' : '#0077B6'} />{u.label}
               </button>
             )
           })}
