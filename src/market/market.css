@@ -119,7 +119,7 @@
 .mk-mini { overflow: hidden; display: flex; flex-direction: column; color: #03045E !important; }
 .mk-mini .pic { aspect-ratio: 4 / 3; }
 .mk-mini .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; }
-.mk-mini .body > span { font-size: 12px; font-weight: 700; color: #0077B6; }
+.mk-mini .body > .sn { font-size: 12px; font-weight: 700; color: #0077B6; }
 .mk-mini .body > strong { font-size: 15px; }
 .mk-mini .body > b { font-size: 19px; font-weight: 900; padding-top: 4px; }
 .mk-badge-new { position: absolute; left: 12px; top: 12px; background: #03045E; color: #48CAE4; padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 900; letter-spacing: .5px; text-transform: uppercase; }
@@ -274,7 +274,7 @@
   .mk-rail > * { flex: none; width: 150px; }
   .mk-mini .pic { aspect-ratio: auto; height: 110px; }
   .mk-mini .body { padding: 10px 12px 12px; gap: 3px; }
-  .mk-mini .body > span { display: none; }
+  .mk-mini .body > .sn { display: none; }
   .mk-mini .body > strong { font-size: 13px; }
   .mk-mini .body > b { font-size: 15px; padding-top: 0; }
   .mk-badge-new { left: 8px; top: 8px; padding: 4px 8px; font-size: 9px; letter-spacing: 0; }
@@ -460,4 +460,26 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ad-ring, .ad-sweep, .ad-blip, .ad-pin, .ad-rise { animation: none; }
+}
+
+/* ── Promotions (étape 4) ───────────────────────────────────────────────── */
+.mk-count { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #5A6480; }
+.mk-count > span:not(.mk-count-lbl) { display: inline-flex; align-items: center; gap: 6px; }
+.mk-count .cta { padding: 5px 9px; border-radius: 8px; font-weight: 900; }
+.mk-off { position: absolute; left: 12px; top: 12px; z-index: 1; padding: 5px 10px; border-radius: 999px; font-size: 13px; font-weight: 900; }
+.mk-off-r { left: auto; right: 58px; top: 15px; font-size: 12px; padding: 4px 9px; }
+.mk-promo-price { display: flex; align-items: baseline; gap: 8px; padding-top: 4px; }
+.mk-promo-price b { font-size: 19px; font-weight: 900; }
+.mk-promo-price s, .mk-prod s.old { font-size: 13px; color: #8A94AD; font-weight: 600; }
+.mk-prod s.old { margin-left: 8px; }
+@media (max-width: 760px) {
+  .mk-count { font-size: 11px; gap: 4px; }
+  .mk-count-lbl { display: none; }
+  .mk-count .cta { padding: 4px 7px; border-radius: 7px; }
+  .mk-off { left: 8px; top: 8px; padding: 4px 8px; font-size: 11px; }
+  .mk-off-r { left: auto; right: 44px; top: 9px; font-size: 10px; padding: 3px 7px; }
+  .mk-promo-price { gap: 6px; padding-top: 0; }
+  .mk-promo-price b { font-size: 15px; }
+  .mk-promo-price s, .mk-prod s.old { font-size: 11px; }
+  .mk-prod s.old { margin-left: 5px; }
 }

@@ -74,6 +74,7 @@ export function ProductCard({ p, icon, cart, fav }) {
   return (
     <article className="card mk-prod">
       <Pic src={p.image} icon={icon}>
+        {p.discountPct != null && <span className="cta flat mk-off mk-off-r">−{p.discountPct} %</span>}
         <span className={`where${closed ? ' closed' : ''}`}>
           {closed ? <span>Fermée</span> : <><Moto /><span>{p.shop.area || 'Dakar'}</span></>}
         </span>
@@ -85,9 +86,9 @@ export function ProductCard({ p, icon, cart, fav }) {
       <div className="body">
         <span className="shopname">{p.shop.name}</span>
         <strong>{p.name}</strong>
-        <span className="price">{price(p.price)}</span>
+        <span className="price">{price(p.price)}{p.oldPrice != null && <s className="old">{price(p.oldPrice)}</s>}</span>
         <div className="act">
-          <span className="price">{price(p.price)}</span>
+          <span className="price">{price(p.price)}{p.oldPrice != null && <s className="old">{price(p.oldPrice)}</s>}</span>
           {qty === 0 ? (
             <>
               <button type="button" className="mk-add" onClick={() => cart.add(p)} aria-label={`Ajouter ${p.name} au panier`}>

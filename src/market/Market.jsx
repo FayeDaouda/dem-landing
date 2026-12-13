@@ -26,6 +26,7 @@ export default function Market() {
   const [q, setQ] = useState('')
   const [sort, setSort] = useState('popular')
   const [openNow, setOpenNow] = useState(false)
+  const [promoOnly, setPromoOnly] = useState(false)
   const [showFavs, setShowFavs] = useState(false)
   const [grid, setGrid] = useState({ items: [], page: 0, hasMore: false, shops: [], loading: true, error: false })
   const [slide, setSlide] = useState(0)
@@ -56,15 +57,15 @@ export default function Market() {
   useEffect(() => {
     const ctrl = new AbortController()
     setGrid(g => ({ ...g, loading: true, error: false }))
-    fetchProducts({ q, universe, sort, openNow, page: 1 }, ctrl.signal)
+    fetchProducts({ q, universe, sort, openNow, promo: promoOnly, page: 1 }, ctrl.signal)
       .then(r => setGrid({ ...r, loading: false, error: false }))
       .catch(e => { if (e.name !== 'AbortError') setGrid({ items: [], page: 0, hasMore: false, shops: [], loading: false, error: true }) })
     return () => ctrl.abort()
-  }, [q, universe, sort, openNow])
+  }, [q, universe, sort, openNow, promoOnly])
 
   const loadMore = () => {
     setGrid(g => ({ ...g, loading: true }))
-    fetchProducts({ q, universe, sort, openNow, page: grid.page + 1 })
+    fetchProducts({ q, universe, sort, openNow, promo: promoOnly, page: grid.page + 1 })
       .then(r => setGrid(g => ({ ...r, items: [...g.items, ...r.items], loading: false, error: false })))
       .catch(() => setGrid(g => ({ ...g, loading: false })))
   }
@@ -97,6 +98,7 @@ export default function Market() {
   const gridTitle = showFavs ? 'Mes favoris'
     : q ? `Résultats pour « ${q} »`
     : universe ? labelOf(universe)
+    : promoOnly ? 'Promotions'
     : sort === 'new' ? 'Nouveautés' : 'Les plus commandés'
   const items = showFavs ? fav.list : grid.items
   const withAd = !showFavs && !q && items.length >= 4
@@ -208,6 +210,26 @@ export default function Market() {
           <Svg d={PATHS.right} size={20} stroke="#0077B6" width={2.2} className="chev" />
         </Link>
 
+        {home?.promos?.length > 0 && (
+          <section className="mk-sec" id="promotions">
+            <div className="mk-sec-head">
+              <span>
+                <h2 className="h2">Promotions</h2>
+                <Countdown to={home.promos[0].promoEndsAt} />
+              </span>
+              <button type="button" className="more" onClick={() => { setPromoOnly(true); setUniverse(''); setQ(''); setQInput(''); setShowFavs(false); scrollToGrid() }}>Toutes les promos →</button>
+            </div>
+            <div className="mk-rail mk-promos">
+              {home.promos.map(p => (
+                <Link key={p.id} to={`/commander/${p.shop.id}`} className="card mk-mini">
+                  <Pic src={p.image} icon={iconOf(p)} size={70}><span className="cta flat mk-off">−{p.discountPct} %</span></Pic>
+                  <span className="body"><span className="sn">{p.shop.name}</span><strong>{p.name}</strong><span className="mk-promo-price"><b>{price(p.price)}</b><s>{price(p.oldPrice)}</s></span></span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
         {home && (home.newest.length > 0 || newShops.length > 0) && (
           <section className="mk-sec" id="nouveautes">
             <div className="mk-sec-head">
@@ -227,7 +249,7 @@ export default function Market() {
                   {home.newest.map(p => (
                     <Link key={p.id} to={`/commander/${p.shop.id}`} className="card mk-mini">
                       <Pic src={p.image} icon={iconOf(p)} size={70}><span className="mk-badge-new">Nouveau</span></Pic>
-                      <span className="body"><span>{p.shop.name}</span><strong>{p.name}</strong><b>{price(p.price)}</b></span>
+                      <span className="body"><span className="sn">{p.shop.name}</span><strong>{p.name}</strong><b>{price(p.price)}</b></span>
                     </Link>
                   ))}
                 </div>
@@ -261,6 +283,7 @@ export default function Market() {
             {!showFavs && (
               <span className="mk-filters">
                 <button type="button" className="more" aria-pressed={openNow} onClick={() => setOpenNow(v => !v)}>Ouvertes maintenant</button>
+                <button type="button" className="more" aria-pressed={promoOnly} onClick={() => setPromoOnly(v => !v)}>En promo</button>
                 <label className="more" style={{ gap: 8 }}>Trier
                   <select value={sort} onChange={e => setSort(e.target.value)}>
                     <option value="popular">Les plus commandés</option>
@@ -290,7 +313,7 @@ export default function Market() {
           ) : grid.loading && !showFavs ? (
             <div className="mk-grid">{[0, 1, 2, 3].map(i => <div key={i} className="mk-skel" />)}</div>
           ) : (
-            <Empty favs={showFavs} error={grid.error || homeError} searched={!!q || !!universe || openNow} />
+            <Empty favs={showFavs} error={grid.error || homeError} searched={!!q || !!universe || openNow || promoOnly} />
           )}
 
           {!showFavs && grid.hasMore && (
@@ -322,7 +345,7 @@ export default function Market() {
         <div className="wrap">
           <div className="cols">
             <div className="brand"><span><b>DEM</b><i>Market</i></span><p>Les boutiques DEM Pro de Dakar, livrées à moto par DEM.</p></div>
-            <div className="col"><strong>Acheter</strong><Link to="/market/autour-de-moi">Boutiques autour de moi</Link><a href="#produits">Promotions</a><a href="#nouveautes">Nouveautés</a></div>
+            <div className="col"><strong>Acheter</strong><Link to="/market/autour-de-moi">Boutiques autour de moi</Link><a href={home?.promos?.length ? '#promotions' : '#produits'}>Promotions</a><a href="#nouveautes">Nouveautés</a></div>
             <div className="col"><strong>Vendre et annoncer</strong><Link to="/essai-gratuit-dem-pro">Ouvrir ma boutique DEM Pro</Link><Link to={RENT_URL}>Louer un espace pub</Link><Link to="/developpeurs">Brancher mon site</Link></div>
             <div className="col"><strong>Aide</strong><Link to={live ? `/suivi/${live.id}` : '/contact'}>Suivre une commande</Link><Link to="/contact">Questions fréquentes</Link><Link to="/terms">Conditions d’utilisation</Link></div>
           </div>
@@ -330,6 +353,26 @@ export default function Market() {
         </div>
       </footer>
     </div>
+  )
+}
+
+// « Se termine dans 05:12:40 » : la promo qui finit le plus tôt
+function Countdown({ to }) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(t)
+  }, [])
+  const left = Math.max(0, Math.floor((new Date(to).getTime() - now) / 1000))
+  if (!left) return null
+  const d = Math.floor(left / 86400)
+  const parts = [Math.floor(left / 3600) % 24, Math.floor(left / 60) % 60, left % 60].map(n => String(n).padStart(2, '0'))
+  return (
+    <span className="mk-count" aria-label="Temps restant avant la fin de la promotion">
+      <span className="mk-count-lbl">Se termine dans</span>
+      {d > 0 && <><span className="cta flat">{d} j</span>{' '}</>}
+      {parts.map((v, i) => <span key={i}>{i > 0 && ':'}<span className="cta flat">{v}</span></span>)}
+    </span>
   )
 }
 
