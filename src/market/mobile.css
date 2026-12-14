@@ -117,10 +117,10 @@
 .mm-head { display: flex; flex-direction: column; gap: 6px; }
 .mm-head h1 { font-size: 22px; line-height: 1.2; font-weight: 800; }
 .mm-head .prices { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-.mm-head .prices strong { font-size: 26px; font-weight: 900; letter-spacing: -.5px; }
+.mm-head .prices strong { font-size: 26px; font-weight: 900; letter-spacing: -.5px; background: linear-gradient(135deg, #00B4D8, #0077B6); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .mm-head .prices s { font-size: 14px; font-weight: 600; color: #5A6480; }
 .mm-head .prices .until { font-size: 12px; font-weight: 700; color: #B45309; }
-.mm-seller { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: #F6F9FB; animation-delay: .06s; }
+.mm-seller { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: #F2FBFD; border: 1px solid #CAF0F8; animation-delay: .06s; }
 .mm-ava { flex: none; width: 44px; height: 44px; border-radius: 14px; overflow: hidden; background: linear-gradient(135deg, #00B4D8, #0096C7 45%, #0077B6); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 900; }
 .mm-ava img { width: 100%; height: 100%; object-fit: cover; }
 .mm-seller .who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -128,7 +128,8 @@
 .mm-seller .who strong { font-size: 14.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mm-seller .who span { font-size: 12px; font-weight: 600; color: #15803D; }
 .mm-seller .who span.closed { color: #5A6480; }
-.mm-seller .go { flex: none; font-size: 12.5px; font-weight: 800; color: #0077B6; }
+.mm-seller .go { flex: none; font-size: 12.5px; font-weight: 800; color: #0077B6; display: flex; align-items: center; gap: 2px; }
+.mm-seller .go::after { content: '›'; font-size: 18px; line-height: 1; }
 .mm-facts { display: flex; flex-direction: column; gap: 14px; animation-delay: .1s; }
 .mm-facts h2, .mm-more h2 { font-size: 15px; font-weight: 800; }
 .mm-fact { display: flex; gap: 12px; align-items: flex-start; }

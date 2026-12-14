@@ -209,8 +209,8 @@ export function ProductSheet({ p, icon, cart, fav, onClose, onOpen }) {
               <button type="button" onClick={() => setQty(q => Math.min(20, q + 1))} disabled={qty >= 20} aria-label="Un de plus">+</button>
             </div>
             <button type="button" className="mm-add" onClick={add} disabled={busy || cart.checking}>
-              <b>{busy ? 'Ajout…' : 'Ajouter au panier'}</b>
-              <small>{price(p.price * qty)} · livraison calculée ensuite</small>
+              <b>{busy ? 'Ajout…' : `Ajouter · ${price(p.price * qty)}`}</b>
+              <small>Livraison calculée ensuite</small>
             </button>
           </div>
         </div>

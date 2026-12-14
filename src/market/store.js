@@ -107,11 +107,11 @@ export function useCart() {
       if (sh.id !== shopId) return sh
       found = true
       const items = { ...sh.items }
-      if (qty > 0) items[p.id] = { qty, name: p.name, price: p.price }
+      if (qty > 0) items[p.id] = { qty, name: p.name, price: p.price, image: p.image ?? items[p.id]?.image ?? null }
       else delete items[p.id]
       return { ...sh, items }
     })
-    if (!found && qty > 0 && shopId) shops.push({ id: shopId, name: p.shop.name, items: { [p.id]: { qty, name: p.name, price: p.price } } })
+    if (!found && qty > 0 && shopId) shops.push({ id: shopId, name: p.shop.name, items: { [p.id]: { qty, name: p.name, price: p.price, image: p.image ?? null } } })
     return { v: 2, shops: cleanShops(shops) }
   }), [setCart])
 
@@ -139,7 +139,7 @@ export function useCart() {
 
   const confirmSwitch = useCallback(() => {
     if (!pending) return
-    setCart({ v: 2, shops: [{ id: pending.shop.id, name: pending.shop.name, items: { [pending.id]: { qty: 1, name: pending.name, price: pending.price } } }] })
+    setCart({ v: 2, shops: [{ id: pending.shop.id, name: pending.shop.name, items: { [pending.id]: { qty: 1, name: pending.name, price: pending.price, image: pending.image ?? null } } }] })
     setPending(null)
   }, [pending, setCart])
 
@@ -150,8 +150,8 @@ export function useCart() {
   const count = shops.reduce((n, sh) => n + sh.count, 0)
   const subtotal = shops.reduce((t, sh) => t + sh.subtotal, 0)
   const multi = shops.length > 1
-  // Une boutique : commande directe ; plusieurs : le panier d'abord
-  const checkoutUrl = !shops.length ? null : multi ? '/market/panier' : '/market/commande'
+  // Le panier d'abord (récapitulatif, Valider mon panier), puis la commande
+  const checkoutUrl = shops.length ? '/market/panier' : null
 
   return {
     shops, multi, settings, checking,
@@ -180,7 +180,7 @@ export function useCart() {
           const p = fresh.get(id)
           if (!p) continue
           const qty = Math.min(i.qty, p.quantity ?? 99)
-          if (qty > 0) items[id] = { qty, name: p.name, price: p.price }
+          if (qty > 0) items[id] = { qty, name: p.name, price: p.price, image: i.image ?? null }
         }
         return { ...sh, items }
       })),
