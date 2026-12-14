@@ -10,7 +10,7 @@ import { price } from './ui.jsx'
 import { quoteGroup, submitGroup } from './api.js'
 import { AddressSheet } from './Commande.jsx'
 import { Arrow, Check, GridLines, MotoIco, Pin, Tile } from './group.jsx'
-import { isValidSenegalMobile, localPhoneDigits, formatLocalPhone, useLightPage } from '../shop/ui.jsx'
+import { isValidSenegalMobile, localPhoneDigits, formatLocalPhone, rememberOrder, useLightPage } from '../shop/ui.jsx'
 import { loadClient, saveClient } from '../shop/boutique/format.js'
 import { AccountAddresses, AccountPill, AppBanner } from './appUi.jsx'
 import { inApp } from './appBridge.js'
@@ -98,6 +98,7 @@ export default function GroupCommande() {
       })
       saveClient({ name: name.trim(), phone, address: address.trim(), coords, landmark: landmark.trim() })
       if (!r.id) { navigate('/market'); return }
+      rememberOrder({ id: r.id, kind: 'group', merchantId: shops[0]?.id, merchantName: shops.map(s => s.name).join(' + ') })
       navigate(`/market/suivi/${r.id}`, { replace: true, state: { justOrdered: true } })
       cart.clear()
     } catch (e) {

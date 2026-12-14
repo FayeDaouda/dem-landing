@@ -2,19 +2,24 @@
 // Maquette validée le 13/12 (canevas UrXQnN559QXXNsUqSX1kUH, « premium »).
 // La commande passe par la page de la boutique (/commander/:id) : un panier
 // = une boutique.
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import './market.css'
+import './mobile.css'
 import { fetchHome, fetchProducts, adClick } from './api.js'
 import { useCart, useFavorites, useStickyHeader, useScrolled } from './store.js'
 import { PATHS, Svg, Moto, Pic, Avatar, ProductCard, price, universeIcon } from './ui.jsx'
 import { CartDock } from './group.jsx'
 import { AppBanner } from './appUi.jsx'
+import { MarketTabs, liveOrders, trackPath } from './tabs.jsx'
+import { ProductSheet, useProductSheet } from './ProductSheet.jsx'
 import { recentOrders, useLightPage } from '../shop/ui.jsx'
 import { loadClient, plural } from '../shop/boutique/format.js'
 
-const LIVE_MS = 3 * 60 * 60 * 1000 // « commande en cours » : 3 h après l'envoi
 const RENT_URL = '/contact'
+
+// Tuiles « Que cherchez-vous ? » du téléphone (maquette du 14/12)
+const TINTS = [['#EAF8FC', '#0077B6'], ['#FDF0F3', '#B4234F'], ['#EDF8F0', '#15803D'], ['#FFF6EA', '#B45309'], ['#F2F5F9', '#023E8A']]
 
 export default function Market() {
   useLightPage('#F5FAFC')
@@ -22,6 +27,10 @@ export default function Market() {
   const scrolled = useScrolled()
   const cart = useCart()
   const fav = useFavorites()
+  const sheet = useProductSheet()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const searchRef = useRef(null)
 
   const [home, setHome] = useState(null)
   const [homeError, setHomeError] = useState(false)
@@ -39,7 +48,7 @@ export default function Market() {
 
   const client = useMemo(() => loadClient(), [])
   const orders = useMemo(() => recentOrders(), [])
-  const live = orders.find(o => Date.now() - o.at < LIVE_MS) ?? null
+  const live = useMemo(() => liveOrders()[0] ?? null, [])
   const again = useMemo(() => {
     const seen = new Set()
     return orders.filter(o => o.merchantId && !seen.has(o.merchantId) && seen.add(o.merchantId)).slice(0, 3)
@@ -102,6 +111,17 @@ export default function Market() {
   }
   const pickUniverse = key => { setUniverse(key); setShowFavs(false) }
 
+  // Onglet « Rechercher » : en haut, curseur dans la recherche
+  const focusSearch = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    searchRef.current?.focus({ preventScroll: true })
+  }, [])
+  useEffect(() => {
+    if (!location.state?.focusSearch) return
+    focusSearch()
+    navigate(location.pathname + location.search, { replace: true, state: { ...location.state, focusSearch: undefined } })
+  }, [location, navigate, focusSearch])
+
   const gridTitle = showFavs ? 'Mes favoris'
     : q ? `Résultats pour « ${q} »`
     : universe ? labelOf(universe)
@@ -121,7 +141,7 @@ export default function Market() {
   const newShops = home?.newShops?.length ? home.newShops : (home?.shops ?? []).slice(0, 8)
 
   return (
-    <div className={`mk${cart.count ? ' has-cart' : ''}`}>
+    <div className={`mk mm-tabs${cart.count ? ' has-cart' : ''}`}>
       <AppBanner />
       <div className="mk-top">
         <div className="wrap">
@@ -139,7 +159,7 @@ export default function Market() {
           <Link to="/market" className="mk-logo" aria-label="DEM Market, accueil"><b>DEM</b><span>Market</span></Link>
           <form className="mk-search" role="search" onSubmit={onSearch}>
             <Svg size={20} stroke="#5A6480" width={2}><circle cx="11" cy="11" r="7" /><path d={PATHS.search} /></Svg>
-            <input type="search" aria-label="Rechercher" placeholder="Rechercher un produit, une boutique, une promo…"
+            <input ref={searchRef} type="search" aria-label="Rechercher" placeholder={window.matchMedia?.('(max-width: 760px)').matches ? 'Rechercher un produit ou une boutique' : 'Rechercher un produit, une boutique, une promo…'}
               value={qInput} onChange={e => { setQInput(e.target.value); if (!e.target.value) setQ('') }} />
             <button type="submit" className="cta flat">Rechercher</button>
           </form>
@@ -180,8 +200,34 @@ export default function Market() {
       </header>
 
       <main className="wrap mk-main">
+        {universes.length > 0 && (
+          <section aria-label="Catégories" className="mm-cats mm-only-m">
+            <h2>Que cherchez-vous ?</h2>
+            <div className="row">
+              {universes.map((u, i) => {
+                const [bg, ink] = TINTS[i % TINTS.length]
+                return (
+                  <button key={u.key} type="button" aria-pressed={!showFavs && universe === u.key} onClick={() => { pickUniverse(u.key); scrollToGrid() }}>
+                    <span className="ico" style={{ background: bg }}><Svg d={universeIcon(u.key, u.icon)} size={26} stroke={ink} width={1.8} strokeLinecap="round" strokeLinejoin="round" /></span>
+                    <span className="lbl">{u.label}</span>
+                  </button>
+                )
+              })}
+              <button type="button" onClick={() => { pickUniverse(''); setQ(''); setQInput(''); setPromoOnly(false); scrollToGrid() }}>
+                <span className="ico" style={{ background: 'linear-gradient(135deg,#00B4D8,#0096C7 45%,#0077B6)' }}><Svg d={PATHS.all} size={26} stroke="#FFFFFF" width={1.8} strokeLinejoin="round" /></span>
+                <span className="lbl">Tout voir</span>
+              </button>
+            </div>
+          </section>
+        )}
+        <div className="mm-trust mm-only-m">
+          <span><svg width="20" height="14" viewBox="0 0 120 80" fill="none" stroke="#0077B6" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="30" cy="58" r="14" /><circle cx="92" cy="58" r="14" /><path d="M30 58h26l14-22h16l6 22" /></svg>Livré à moto</span>
+          <span><Svg size={16} stroke="#0077B6" width={2} strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M3 10h18" /></Svg>Wave, OM, espèces</span>
+          <span><Svg d="M5 12l5 5L20 7" size={16} stroke="#0077B6" width={2.2} strokeLinecap="round" strokeLinejoin="round" />Prix clair</span>
+        </div>
+
         {live && (
-          <Link to={`/suivi/${live.id}`} className="mk-live">
+          <Link to={trackPath(live)} className="mk-live">
             <i />
             <span><strong>Commande · {live.merchantName || 'votre boutique'}</strong><small> — suivez votre livraison en direct</small></span>
             <span className="cta">Suivre</span>
@@ -311,8 +357,11 @@ export default function Market() {
               <h2 className="h2">{gridTitle}</h2>
               <span className="count">{showFavs ? plural(items.length, 'produit', 'produits') : grid.loading && !items.length ? '' : `${items.length}${grid.hasMore ? '+' : ''} produit${items.length > 1 ? 's' : ''}`}</span>
             </span>
-            {!showFavs && (
-              <span className="mk-filters">
+            <span className="mk-filters">
+              <button type="button" className="more mm-favs mm-only-m" aria-pressed={showFavs} onClick={() => setShowFavs(v => !v)}>
+                <Svg d={PATHS.heart} size={15} stroke="#0077B6" width={2} fill={showFavs ? '#00B4D8' : 'none'} />Mes favoris
+              </button>
+              {!showFavs && <>
                 <button type="button" className="more" aria-pressed={openNow} onClick={() => setOpenNow(v => !v)}>Ouvertes maintenant</button>
                 <button type="button" className="more" aria-pressed={promoOnly} onClick={() => setPromoOnly(v => !v)}>En promo</button>
                 <label className="more" style={{ gap: 8 }}>Trier
@@ -323,8 +372,8 @@ export default function Market() {
                     <option value="price_desc">Prix décroissant</option>
                   </select>
                 </label>
-              </span>
-            )}
+              </>}
+            </span>
           </div>
 
           {!showFavs && q && grid.shops.length > 0 && (
@@ -337,7 +386,7 @@ export default function Market() {
             <div className="mk-grid">
               {items.map((p, i) => (
                 <FragmentWithAd key={p.id} ad={withAd && i === 3}>
-                  <ProductCard p={p} icon={iconOf(p)} cart={cart} fav={fav} sponsored={!!p.sponsoredAd}
+                  <ProductCard p={p} icon={iconOf(p)} cart={cart} fav={fav} sponsored={!!p.sponsoredAd} onOpen={sheet.open}
                     onShow={p.sponsoredAd ? () => adClick(p.sponsoredAd) : undefined} />
                 </FragmentWithAd>
               ))}
@@ -366,11 +415,16 @@ export default function Market() {
             <div className="brand"><span><b>DEM</b><i>Market</i></span><p>Les boutiques DEM Pro de Dakar, livrées à moto par DEM.</p></div>
             <div className="col"><strong>Acheter</strong><Link to="/market/autour-de-moi">Boutiques autour de moi</Link><a href={home?.promos?.length ? '#promotions' : '#produits'}>Promotions</a><a href="#nouveautes">Nouveautés</a></div>
             <div className="col"><strong>Vendre et annoncer</strong><Link to="/essai-gratuit-dem-pro">Ouvrir ma boutique DEM Pro</Link><Link to={RENT_URL}>Louer un espace pub</Link><Link to="/developpeurs">Brancher mon site</Link></div>
-            <div className="col"><strong>Aide</strong><Link to={live ? `/suivi/${live.id}` : '/contact'}>Suivre une commande</Link><Link to="/contact">Questions fréquentes</Link><Link to="/terms">Conditions d’utilisation</Link></div>
+            <div className="col"><strong>Aide</strong><Link to="/market/commandes">Mes commandes</Link><Link to="/contact">Questions fréquentes</Link><Link to="/terms">Conditions d’utilisation</Link></div>
           </div>
           <div className="legal"><span>© DEM · dem.sn/market</span><span>Paiement : Wave · Orange Money · espèces selon la boutique</span></div>
         </div>
       </footer>
+
+      <MarketTabs active="home" cart={cart} onSearch={focusSearch} />
+      {sheet.product && (
+        <ProductSheet p={sheet.product} icon={iconOf(sheet.product)} cart={cart} fav={fav} onClose={sheet.close} onOpen={sheet.open} />
+      )}
     </div>
   )
 }

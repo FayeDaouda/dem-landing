@@ -59,6 +59,13 @@ export function CartDock({ cart }) {
           <span className="cta">Commander · {price(cart.subtotal)}</span>
         </Link>
       )}
+      {cart.checkoutUrl && (
+        <Link to={cart.checkoutUrl} className="mm-cartbar" aria-label={`Voir le panier, ${plural(cart.count, 'article', 'articles')}, ${price(cart.subtotal)}`}>
+          <span className="n" aria-hidden="true">{cart.count}</span>
+          <span className="t" aria-hidden="true">Voir le panier</span>
+          <strong aria-hidden="true">{price(cart.subtotal)}</strong>
+        </Link>
+      )}
       {cart.blocked && <BlockedSheet cart={cart} />}
     </>
   )

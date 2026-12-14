@@ -11,6 +11,8 @@ import { useCart, useFavorites, useStickyHeader } from './store.js'
 import { PATHS, Svg, Avatar, ProductCard, price, universeIcon } from './ui.jsx'
 import { CartDock } from './group.jsx'
 import { AppBanner } from './appUi.jsx'
+import { MarketTabs } from './tabs.jsx'
+import { ProductSheet, useProductSheet } from './ProductSheet.jsx'
 import { initials, useLightPage } from '../shop/ui.jsx'
 import { plural, formatKm } from '../shop/boutique/format.js'
 import { reverseGeocode } from '../shop/boutique/api.js'
@@ -24,6 +26,7 @@ export default function AutourDeMoi() {
   useStickyHeader()
   const cart = useCart()
   const fav = useFavorites()
+  const sheet = useProductSheet()
   const [step, setStep] = useState('off') // off | search | results
   const [error, setError] = useState(null)
   const [pos, setPos] = useState(null) // { lat, lng }
@@ -106,7 +109,7 @@ export default function AutourDeMoi() {
   const nextRadius = [3, 5, 10].find(k => k > radius)
 
   return (
-    <div className={`mk ad${cart.count ? ' has-cart' : ''}`}>
+    <div className={`mk ad mm-tabs${cart.count ? ' has-cart' : ''}`}>
       <AppBanner />
       <header className="ad-head">
         <div className="wrap ad-head-row">
@@ -225,7 +228,7 @@ export default function AutourDeMoi() {
                       const s = byShop.get(p.shop.id)
                       return (
                         <ProductCard key={p.id} p={{ ...p, shop: { ...p.shop, area: s ? [distLabel(s.distanceKm), etaLabel(s)].filter(Boolean).join(' · ') : p.shop.area } }}
-                          icon={universeIcon(p.shop.universe, data.universeIcons?.[p.shop.universe])} cart={cart} fav={fav} />
+                          icon={universeIcon(p.shop.universe, data.universeIcons?.[p.shop.universe])} cart={cart} fav={fav} onOpen={sheet.open} />
                       )
                     })}
                   </div>
@@ -247,6 +250,12 @@ export default function AutourDeMoi() {
           <MapPicker value={pos} reverse={reverseGeocode} openOnMount hidePreview theme="dem"
             onOpenChange={v => { if (!v) setPicking(false) }} onChange={onAddress} />
         </Suspense>
+      )}
+
+      <MarketTabs active="near" cart={cart} />
+      {sheet.product && (
+        <ProductSheet p={sheet.product} icon={universeIcon(sheet.product.shop.universe, data?.universeIcons?.[sheet.product.shop.universe])}
+          cart={cart} fav={fav} onClose={sheet.close} onOpen={sheet.open} />
       )}
     </div>
   )

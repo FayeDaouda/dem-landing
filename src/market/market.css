@@ -159,7 +159,6 @@
 .mk-prod .price { font-size: 20px; font-weight: 900; }
 .mk-prod .act { margin-top: auto; padding-top: 8px; }
 .mk-add { width: 100%; height: 46px; border: 1.5px solid #00B4D8; border-radius: 999px; background: #FFFFFF; color: #03045E; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; }
-.mk-add-m { display: none; }
 .mk-qty { height: 46px; border-radius: 999px; display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
 .mk-qty button { width: 44px; height: 46px; border: 0; background: transparent; color: #FFFFFF; font-size: 20px; font-weight: 800; }
 .mk-qty span { font-weight: 900; font-size: 14px; }
@@ -278,20 +277,18 @@
   .mk-filters::-webkit-scrollbar { display: none; }
   .mk-filters .more { flex: none; height: 36px; font-size: 12px; }
   .mk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .mk-prod .where { left: 8px; top: 8px; padding: 4px 8px; font-size: 10px; max-width: calc(100% - 50px); }
-  .mk-prod .where svg { display: none; }
-  .mk-heart { right: 8px; top: 8px; width: 30px; height: 30px; }
-  .mk-heart svg { width: 15px; height: 15px; }
-  .mk-prod .body { padding: 10px 12px 12px; gap: 4px; }
-  .mk-prod .shopname { font-size: 11px; }
-  .mk-prod .body > strong { font-size: 13px; line-height: 1.3; }
-  .mk-prod .act { padding-top: 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  /* Carte produit du téléphone : maquette 27DK9fXJFwLwGDt4GsUx4r, planche 1 */
+  .mk .card.mk-prod { border-radius: 20px; box-shadow: 0 1px 2px rgba(3,4,94,.05), 0 10px 24px -18px rgba(3,4,94,.35); border: 0; }
+  .mk-prod .pic { aspect-ratio: auto; height: 128px; }
+  .mk-prod .where, .mk-prod .mk-heart, .mk-prod .shopname { display: none; }
+  .mk-prod .body { padding: 10px 12px 12px; gap: 3px; }
+  .mk-prod .body > strong, .mk-prod .mm-name { font-size: 13.5px; font-weight: 700; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mk-prod .price { font-size: 16px; }
-  .mk-prod .body > .price { display: none; }
-  .mk-add { display: none; }
-  .mk-add-m { display: flex; width: 40px; height: 40px; border: 0; border-radius: 999px; align-items: center; justify-content: center; flex: none; }
-  .mk-qty { height: 40px; padding: 0; }
-  .mk-qty button { width: 30px; height: 40px; font-size: 18px; }
+  .mk-prod .act { padding-top: 10px; }
+  .mk-add { height: 40px; border: 1.5px solid #CDE6F1; border-radius: 12px; font-size: 13px; }
+  .mk-add svg { display: none; }
+  .mk-qty { height: 40px; padding: 0; border-radius: 12px; box-shadow: 0 8px 16px -10px rgba(0,119,182,.8); animation: mm-pop .3s both; }
+  .mk-qty button { width: 44px; height: 40px; font-size: 20px; font-weight: 700; }
   .mk-qty .long { display: none; }
   .mk-qty .short { display: inline; }
   .mk-adcard { min-height: 0; grid-column: 1 / -1; padding: 34px 18px 18px; border-radius: 22px; }
@@ -305,12 +302,6 @@
   .mk.has-cart .mk-foot { padding-bottom: 100px; }
   .mk-foot { margin-top: 40px; }
   .mk-foot .wrap { padding-top: 40px; }
-}
-@media (max-width: 760px) and (min-width: 0) {
-  .mk-prod .act .price { display: block; }
-}
-@media (min-width: 761px) {
-  .mk-prod .act .price { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mk-skel { animation: none; }
@@ -571,8 +562,7 @@
   .mk-rail, .mk-filters { margin: 0 -12px; padding: 0 12px; }
   .mk-grid { gap: 8px; }
   .mk-prod .body { padding: 8px 10px 10px; }
-  .mk-prod .body > strong { font-size: 12.5px; }
-  .mk-add-m { width: 36px; height: 36px; }
+  .mk-prod .body > strong, .mk-prod .mm-name { font-size: 12.5px; }
   .mk-pill { padding: 0 6px 0 12px; }
   .mk-pill .cta { padding: 0 12px; font-size: 13px; }
   .ad-radar { width: 240px; height: 240px; }
@@ -712,8 +702,7 @@
   .mk-pill { background: #03045E; backdrop-filter: none; -webkit-backdrop-filter: none; }
   /* Zones de toucher de 44 px sans changer le dessin */
   .mk-dots-m button, .mk-tabs button, .mk-qty button { position: relative; }
-  .mk-add-m::after, .mk-dots-m button::after, .mk-tabs button::after, .mk-qty button::after { content: ''; position: absolute; inset: -7px; }
-  .mk-add-m { position: relative; }
+  .mk-dots-m button::after, .mk-tabs button::after, .mk-qty button::after { content: ''; position: absolute; inset: -7px; }
   .mk-dots-m button::after { inset: -19px -3px; }
   .mk-qty button::after { inset: -7px 0; }
   .mc-sheet-box { max-height: calc(100dvh - 32px); }

@@ -68,13 +68,18 @@ export function Avatar({ name, logo, className = '' }) {
   )
 }
 
-export function ProductCard({ p, icon, cart, fav, sponsored = false, onShow }) {
+// onOpen : ouvre la fiche du produit (photo ou nom touchés)
+export function ProductCard({ p, icon, cart, fav, sponsored = false, onShow, onOpen }) {
   const qty = cart.qtyOf(p.id)
   const faved = fav.has(p.id)
   const closed = p.shop.openNow === false
+  const add = () => { onShow?.(); cart.add(p) }
+  const open = onOpen ? () => { onShow?.(); onOpen(p) } : undefined
+  const area = String(p.shop.area || '').split(',')[0]
   return (
     <article className="card mk-prod">
       <Pic src={p.image} icon={icon}>
+        {open && <button type="button" className="mm-open" onClick={open} aria-label={`Voir ${p.name}`} />}
         {p.discountPct != null && <span className="cta flat mk-off mk-off-r">−{p.discountPct} %</span>}
         <span className={`where${closed ? ' closed' : ''}`}>
           {closed ? <span>Fermée</span> : <><Moto /><span>{p.shop.area || 'Dakar'}</span></>}
@@ -86,21 +91,20 @@ export function ProductCard({ p, icon, cart, fav, sponsored = false, onShow }) {
       </Pic>
       <div className="body">
         <span className="shopname">{sponsored && <span className="mk-spons">Sponsorisé · </span>}{p.shop.name}</span>
-        <strong>{p.name}</strong>
+        {open
+          ? <button type="button" className="mm-name" onClick={open} tabIndex={-1}>{p.name}</button>
+          : <strong>{p.name}</strong>}
         <span className="price">{price(p.price)}{p.oldPrice != null && <s className="old">{price(p.oldPrice)}</s>}</span>
+        <span className={`mm-from${closed ? ' closed' : ''}`}>
+          <i aria-hidden="true" />{sponsored && 'Sponsorisé · '}{closed ? `${p.shop.name} · Fermée` : [p.shop.name, area].filter(Boolean).join(' · ')}
+        </span>
         <div className="act">
-          <span className="price">{price(p.price)}{p.oldPrice != null && <s className="old">{price(p.oldPrice)}</s>}</span>
           {qty === 0 ? (
-            <>
-              <button type="button" className="mk-add" onClick={() => { onShow?.(); cart.add(p) }} aria-label={`Ajouter ${p.name} au panier`}>
-                <Svg d={PATHS.plus} size={16} stroke="#0077B6" width={2.4} />Ajouter
-              </button>
-              <button type="button" className="mk-add-m cta" onClick={() => { onShow?.(); cart.add(p) }} aria-label={`Ajouter ${p.name} au panier`}>
-                <Svg d={PATHS.plus} size={18} stroke="#FFFFFF" width={2.6} />
-              </button>
-            </>
+            <button type="button" className="mk-add" onClick={add} aria-label={`Ajouter ${p.name} au panier`}>
+              <Svg d={PATHS.plus} size={16} stroke="#0077B6" width={2.4} />Ajouter
+            </button>
           ) : (
-            <span className="mk-qty cta">
+            <span className="mk-qty cta" role="group" aria-label={`Quantité de ${p.name}`}>
               <button type="button" onClick={() => cart.dec(p)} aria-label={`Retirer un ${p.name}`}>−</button>
               <span><span className="long">{qty} dans le panier</span><span className="short">{qty}</span></span>
               <button type="button" onClick={() => cart.add(p)} aria-label={`Ajouter un ${p.name}`}>+</button>
