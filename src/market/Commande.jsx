@@ -12,6 +12,8 @@ import { isInZone, isValidSenegalMobile, localPhoneDigits, formatLocalPhone, rem
 import { fetchDeliveryQuote, fetchMerchant, fetchProducts, placeDetails, placesAutocomplete, reverseGeocode, submitOrder } from '../shop/boutique/api.js'
 import { loadClient, saveClient, shopStatus } from '../shop/boutique/format.js'
 import { AccountAddresses, AccountPill, AfterOrderSheet, AppBanner } from './appUi.jsx'
+import { PayLogo } from './payLogos.jsx'
+import './panier.css'
 import { inApp } from './appBridge.js'
 
 const MapPicker = lazy(() => import('../shop/MapPicker.jsx'))
@@ -63,7 +65,10 @@ function SingleCommande() {
   const [pay, setPay] = useState(null)
   const [delivery, setDelivery] = useState({ status: 'idle' })
   const [quoteNonce, setQuoteNonce] = useState(0)
-  const [editing, setEditing] = useState(false)
+  // Pas encore d'adresse : la fenêtre « Où livrer ? » s'ouvre tout de suite
+  const [editing, setEditing] = useState(() => !(saved?.coords?.lat != null) && !!shopId)
+  const [editName, setEditName] = useState(false)
+  const [editPhone, setEditPhone] = useState(false)
   const [touched, setTouched] = useState(false)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState(null)
@@ -194,119 +199,96 @@ function SingleCommande() {
   const cta = cart.count ? (priced || delivery.status === 'legacy' || delivery.status === 'no-pickup' ? `Confirmer · ${price(total)}` : 'Confirmer') : 'Retour au Market'
 
   return (
-    <div className="mk mc">
+    <div className="pn pc">
       <AppBanner />
-      <header className="mc-hero">
-        <svg className="mc-map" viewBox="0 0 390 330" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
-          <path d="M-10 90 L400 130 M-10 230 L400 190 M110 -10 L80 340 M290 -10 L320 340 M-10 160 L400 290" stroke="rgba(255,255,255,0.07)" strokeWidth="12" />
-          <path d="M-10 40 L400 60 M200 -10 L180 340 M-10 300 L400 260" stroke="rgba(255,255,255,0.05)" strokeWidth="5" />
-          <path d="M80 250 C 130 200, 160 230, 200 175 S 280 120, 300 110" stroke="#00B4D8" strokeWidth="4" strokeLinecap="round" />
-          <path d="M80 250 C 130 200, 160 230, 200 175 S 280 120, 300 110" stroke="rgba(0,180,216,0.3)" strokeWidth="14" strokeLinecap="round" />
-          <circle cx="80" cy="250" r="8" fill="#FFFFFF" /><circle cx="80" cy="250" r="4" fill="#03045E" />
-        </svg>
-        <span className="mc-pin"><Svg d={PATHS.pin} size={22} stroke="#03045E" width={2.2}><circle cx="12" cy="10" r="2.5" /></Svg></span>
-        <span className="mc-moto"><Moto size={26} stroke="#03045E" width={1.8} /></span>
-        <span className="mc-from">{shopName}</span>
-        <div className="mc-bar">
-          <Link to="/market" className="mc-back" aria-label="Retour au Market"><Svg d={PATHS.left} size={20} stroke="#FFFFFF" width={2.2} /></Link>
-          <span className="mc-title"><strong>Livraison</strong><span>Étape 1 sur 2</span></span>
-          <span className="mc-steps" aria-hidden="true"><i className="on" /><i /></span>
-        </div>
+      <header className="pn-head">
+        <Link to="/market/panier" className="pn-ib cyan" aria-label="Retour au panier"><Svg d={PATHS.left} size={20} stroke="#FFFFFF" width={2.6} strokeLinecap="round" /></Link>
+        <span className="pn-ttl"><strong>Vérifier et commander</strong><span>{shopName}</span></span>
+        <span className="pn-ib ghost" aria-hidden="true" />
       </header>
 
-      <main className="mc-body">
+      <main className="pn-body">
         {loadState === 'empty' || !cart.count ? (
-          <section className="mc-card mc-empty">
+          <section className="pn-card pn-empty">
+            <span className="pn-empty-ico"><Svg d={PATHS.bag} size={30} stroke="#FFFFFF" width={1.8} strokeLinejoin="round" /></span>
             <strong>Votre panier est vide</strong>
-            <p>Ajoutez des articles depuis le Market, puis revenez ici pour commander.</p>
-            <Link to="/market" className="mc-btn">Voir le Market</Link>
+            <p>Ajoutez des produits depuis le Market, puis revenez ici pour commander.</p>
+            <Link to="/market" className="pn-go">Découvrir le Market</Link>
           </section>
         ) : loadState === 'error' ? (
-          <section className="mc-card mc-empty">
+          <section className="pn-card pn-empty">
             <strong>Boutique indisponible</strong>
             <p>Impossible de charger la boutique pour le moment. Vérifiez votre connexion puis réessayez.</p>
-            <button type="button" className="mc-btn" onClick={() => window.location.reload()}>Réessayer</button>
+            <button type="button" className="pn-go" onClick={() => window.location.reload()}>Réessayer</button>
           </section>
         ) : (
-          <div className="mc-grid">
-            <div className="mc-col">
-              {paused && <p className="mc-warn">{merchant.shop.pausedMessage || 'La boutique est en pause : elle ne prend pas de commande pour le moment.'}</p>}
-              {closedNote && !paused && <p className="mc-note">{closedNote}</p>}
+          <>
+            {paused && <p className="pc-warn">{merchant.shop.pausedMessage || 'La boutique est en pause : elle ne prend pas de commande pour le moment.'}</p>}
+            {closedNote && !paused && <p className="pc-note">{closedNote}</p>}
 
-              <section className="mc-card" aria-label="Adresse de livraison">
-                <div className="mc-addr">
-                  <span className="mc-ico"><Svg d={PATHS.pin} size={22} stroke="#0077B6" width={2}><circle cx="12" cy="10" r="2.5" /></Svg></span>
-                  <span className="mc-addr-txt">
-                    {coords ? <strong>{address || 'Point placé sur la carte'}</strong> : <strong>Où livrer ?</strong>}
-                    {zoneLine
-                      ? <span className={zoneLine.bad ? 'bad' : 'ok'}>{zoneLine.text}{zoneLine.retry && <> · <button type="button" onClick={() => setQuoteNonce(n => n + 1)}>Réessayer</button></>}</span>
-                      : <span className={touched ? 'bad' : ''}>Choisissez votre adresse</span>}
-                  </span>
-                  <button type="button" className={coords ? 'mc-edit' : 'mc-edit primary'} onClick={() => setEditing(true)}>{coords ? 'Modifier' : 'Choisir'}</button>
-                </div>
-                <AccountAddresses current={coords} onPick={a => { setAddress(a.address); setCoords({ lat: a.lat, lng: a.lng }); if (a.landmark) setLandmark(a.landmark) }} />
-                <label className="mc-field">Point de repère
-                  <input type="text" value={landmark} maxLength={120} placeholder="Ex. en face de la pharmacie, portail bleu" onChange={e => setLandmark(e.target.value)} />
-                </label>
-              </section>
-
-              <section className="mc-card" aria-label="Vos coordonnées">
-                <h2 className="dap-h">Vos coordonnées<AccountPill /></h2>
-                <label className="mc-field">Prénom et nom
-                  <input type="text" value={name} maxLength={80} autoComplete="name" onChange={e => setName(e.target.value)} />
-                </label>
-                <label className="mc-field">Téléphone
-                  <span className={`mc-phone${touched && !isValidSenegalMobile(phone) ? ' bad' : ''}`}>
-                    <span>+221</span>
-                    <input type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="77 123 45 67" value={formatLocalPhone(phone)} onChange={e => setPhone(localPhoneDigits(e.target.value))} />
-                  </span>
-                </label>
-                <span className="mc-hint">{inApp() ? 'Le livreur vous appelle à l’arrivée.' : 'Sans compte. Le livreur vous appelle à l’arrivée.'}</span>
-                <input type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="mc-hp" value={website} onChange={e => setWebsite(e.target.value)} />
-              </section>
-
-              <section className="mc-card" aria-label="Paiement">
-                <h2>Paiement</h2>
-                <div className="mc-pay">
-                  {choices.map(c => (
-                    <button key={c.key} type="button" aria-pressed={choice?.key === c.key} onClick={() => setPay(c.key)}>
-                      <PayMark k={c.key} />{LABEL[c.key]}
-                    </button>
-                  ))}
-                </div>
-                <span className="mc-hint">
-                  {!choice ? 'Selon ce que la boutique accepte.'
-                    : choice.timing === 'NOW' ? 'Vous payez maintenant ; la boutique est prévenue dès que c’est payé.'
-                    : 'Vous payez à l’arrivée du livreur. Selon ce que la boutique accepte.'}
+            <section className="pn-card pc-sec" aria-labelledby="pc-coord">
+              <div className="pc-sec-head"><h2 id="pc-coord">Vos coordonnées</h2><AccountPill /></div>
+              <Row icon="user" label="Nom" value={name.trim()} empty="Ajouter votre nom" editing={editName} onEdit={() => setEditName(true)}>
+                <input type="text" value={name} maxLength={80} autoComplete="name" autoFocus placeholder="Prénom et nom"
+                  onChange={e => setName(e.target.value)} onBlur={() => setEditName(false)} onKeyDown={e => { if (e.key === 'Enter') setEditName(false) }} />
+              </Row>
+              <Row icon="phone" label="Téléphone" value={isValidSenegalMobile(phone) ? formatLocalPhone(phone) : ''} empty="Ajouter votre numéro"
+                bad={touched && !isValidSenegalMobile(phone)} editing={editPhone || !isValidSenegalMobile(phone)} onEdit={() => setEditPhone(true)}>
+                <span className={`pc-phone${touched && !isValidSenegalMobile(phone) ? ' bad' : ''}`}>
+                  <span>+221</span>
+                  <input type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="77 123 45 67" value={formatLocalPhone(phone)}
+                    onChange={e => setPhone(localPhoneDigits(e.target.value))} onBlur={() => setEditPhone(false)} />
                 </span>
-              </section>
-            </div>
+              </Row>
+              <Row icon="pin" label="Livrer à" value={coords ? (address || 'Point placé sur la carte') : ''} empty="Choisir l’adresse de livraison"
+                bad={touched && !coords} sub={zoneLine} onRetry={() => setQuoteNonce(n => n + 1)} onEdit={() => setEditing(true)} />
+              <label className="pc-landmark">Repère pour le coursier (facultatif)
+                <input type="text" value={landmark} maxLength={120} placeholder="Ex. : portail bleu, à côté de la pharmacie" onChange={e => setLandmark(e.target.value)} />
+              </label>
+              <span className="pc-hint">{inApp() ? 'Le livreur vous appelle à l’arrivée.' : 'Sans compte. Le livreur vous appelle à l’arrivée.'}</span>
+              <input type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="mc-hp" value={website} onChange={e => setWebsite(e.target.value)} />
+            </section>
 
-            <aside className="mc-side">
-              <section className="mc-sum" aria-label="Récapitulatif">
-                {cart.items.map(i => (
-                  <div key={i.id} className="row">
-                    <span className="qty">
-                      <button type="button" aria-label={`Retirer un ${i.name}`} onClick={() => cart.setItemQty(i.id, i.qty - 1)}>−</button>
-                      <span>{i.qty} × {i.name}</span>
-                      <button type="button" aria-label={`Ajouter un ${i.name}`} onClick={() => cart.setItemQty(i.id, i.qty + 1)}>+</button>
-                    </span>
-                    <span>{price(i.qty * (i.price ?? 0))}</span>
-                  </div>
+            <section className="pn-card pc-sec" aria-labelledby="pc-cart">
+              <div className="pc-sec-head"><h2 id="pc-cart">Votre panier</h2><Link to="/market/panier" className="pc-link">Modifier</Link></div>
+              {cart.items.map(i => (
+                <div key={i.id} className="pc-line"><span><b>{i.qty} ×</b> {i.name}</span><strong>{price(i.qty * (i.price ?? 0))}</strong></div>
+              ))}
+              <span className="pc-shop">{shopName}</span>
+            </section>
+
+            <section className="pn-card pc-sec" aria-labelledby="pc-pay">
+              <div className="pc-sec-head"><h2 id="pc-pay">Paiement</h2></div>
+              <div className="pc-pay">
+                {choices.map(c => (
+                  <button key={c.key} type="button" aria-pressed={choice?.key === c.key} onClick={() => setPay(c.key)}>
+                    <PayLogo k={c.key} />{LABEL[c.key]}
+                  </button>
                 ))}
-                <div className="row"><span>Livraison à moto</span><span>{priced ? price(deliveryTotal) : delivery.status === 'loading' ? '…' : coords ? 'à la validation' : '—'}</span></div>
-                <div className="tot"><strong>Total</strong><strong>{price(total)}</strong></div>
-              </section>
-              {(error || (touched && blocker)) && <p className="mc-err" role="alert">{error || blocker}</p>}
-              <div className="mc-go">
-                {cart.count
-                  ? <button type="button" className="mc-confirm" onClick={confirm} disabled={sending || loadState !== 'ready'}>{sending ? 'Envoi…' : cta}</button>
-                  : <Link to="/market" className="mc-confirm">{cta}</Link>}
               </div>
-            </aside>
-          </div>
+              <span className="pc-hint">
+                {!choice ? 'Selon ce que la boutique accepte.'
+                  : choice.timing === 'NOW' ? 'Vous payez maintenant ; la boutique est prévenue dès que c’est payé.'
+                  : 'Vous payez à l’arrivée du livreur.'}
+              </span>
+            </section>
+
+            <section className="pc-total" aria-label="Total">
+              <div className="row"><span>Articles</span><span>{price(itemsTotal)}</span></div>
+              <div className="row"><span>Livraison à moto</span><span>{priced ? price(deliveryTotal) : delivery.status === 'loading' ? '…' : coords ? 'à la validation' : 'selon l’adresse'}</span></div>
+              <div className="line" />
+              <div className="row tot"><span>Total</span><strong>{price(total)}</strong></div>
+            </section>
+            {(error || (touched && blocker)) && <p className="pc-err" role="alert">{error || blocker}</p>}
+          </>
         )}
       </main>
+
+      {cart.count > 0 && loadState !== 'error' && (
+        <div className="pn-foot">
+          <button type="button" className="pn-go" onClick={confirm} disabled={sending || loadState !== 'ready'}>{sending ? 'Envoi…' : cta.replace('Confirmer', 'Commander')}</button>
+        </div>
+      )}
 
       {editing && (
         <AddressSheet
@@ -320,9 +302,31 @@ function SingleCommande() {
   )
 }
 
-export function PayMark({ k }) {
-  if (k === 'CASH') return <span className="mark cash">F</span>
-  return <span className={`mark ${k === 'WAVE' ? 'wave' : 'om'}`}>{k === 'WAVE' ? 'W' : 'OM'}</span>
+const ROW_ICONS = {
+  user: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
+  phone: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />,
+  pin: <><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z" /><circle cx="12" cy="9" r="2.5" /></>,
+}
+
+// Ligne des coordonnées : valeur + crayon ; en modification, le champ
+function Row({ icon, label, value, empty, sub, bad, editing, onEdit, onRetry, children }) {
+  return (
+    <div className={`pc-row${bad ? ' bad' : ''}`}>
+      <span className="pc-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0077B6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ROW_ICONS[icon]}</svg></span>
+      <span className="pc-val">
+        <span className="lbl">{label}</span>
+        {editing && children ? children : (
+          <button type="button" className={value ? 'v' : 'v empty'} onClick={onEdit}>{value || empty}</button>
+        )}
+        {sub && <span className={`sub${sub.bad ? ' bad' : ''}`}>{sub.text}{sub.retry && <> · <button type="button" onClick={onRetry}>Réessayer</button></>}</span>}
+      </span>
+      {!(editing && children) && (
+        <button type="button" className="pc-pen" aria-label={`Modifier : ${label}`} onClick={onEdit}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0077B6" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>
+        </button>
+      )}
+    </div>
+  )
 }
 
 // ── Choisir l'adresse : recherche, ma position, ou la carte ─────────────────
@@ -380,8 +384,9 @@ export function AddressSheet({ initial, coords, onClose, onPick }) {
     <div className="mc-sheet" role="dialog" aria-modal="true" aria-label="Adresse de livraison">
       <button type="button" className="mc-sheet-bg" aria-label="Fermer" onClick={onClose} />
       <div className="mc-sheet-box">
+        <span className="pc-grip" aria-hidden="true" />
         <div className="mc-sheet-head">
-          <strong>Où livrer ?</strong>
+          <span className="pc-sheet-ttl"><strong>Où livrer votre commande ?</strong><span>Le coursier DEM vous apporte tout à cette adresse.</span></span>
           <button type="button" onClick={onClose} aria-label="Fermer"><Svg d="M6 6l12 12M18 6L6 18" size={20} stroke="#03045E" width={2.2} /></button>
         </div>
         <label className="mc-search">
@@ -396,6 +401,7 @@ export function AddressSheet({ initial, coords, onClose, onPick }) {
           <span className="mc-ico"><Svg d={PATHS.pin} size={20} stroke="#0077B6" width={2}><circle cx="12" cy="10" r="2.5" /></Svg></span>
           Placer sur la carte
         </button>
+        <AccountAddresses current={coords} onPick={a => onPick(a.address, { lat: a.lat, lng: a.lng })} />
         {err && <p className="mc-err">{err}</p>}
         {list.length > 0 && (
           <ul className="mc-sugg">

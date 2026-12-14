@@ -4,6 +4,7 @@
 // est revérifié à l'envoi (POST /public/market/group).
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { PayLogo } from './payLogos.jsx'
 import './market.css'
 import { useCart } from './store.js'
 import { price } from './ui.jsx'
@@ -188,7 +189,7 @@ export default function GroupCommande() {
                 <div className="mg-pays">
                   {PAYS.map(p => (
                     <button key={p.key} type="button" aria-pressed={pay === p.key} onClick={() => setPay(p.key)}>
-                      <span className={`mark ${p.cls}`}>{p.mark}</span>{p.name}
+                      <PayLogo k={p.key} />{p.name}
                       {pay === p.key && <span className="tick"><Check size={11} /></span>}
                     </button>
                   ))}
