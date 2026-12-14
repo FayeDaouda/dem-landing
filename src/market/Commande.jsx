@@ -13,6 +13,7 @@ import { fetchDeliveryQuote, fetchMerchant, fetchProducts, placeDetails, placesA
 import { loadClient, saveClient, shopStatus } from '../shop/boutique/format.js'
 import { AccountAddresses, AccountPill, AfterOrderSheet, AppBanner } from './appUi.jsx'
 import { PayLogo } from './payLogos.jsx'
+import { isPhone } from './mobileHome.jsx'
 import './panier.css'
 import { inApp } from './appBridge.js'
 
@@ -69,6 +70,9 @@ function SingleCommande() {
   const [editing, setEditing] = useState(() => !(saved?.coords?.lat != null) && !!shopId)
   const [editName, setEditName] = useState(false)
   const [editPhone, setEditPhone] = useState(false)
+  // Téléphone : coordonnées et panier repliés (résumé d'une ligne)
+  const [openCoord, setOpenCoord] = useState(() => !isPhone())
+  const [openCart, setOpenCart] = useState(() => !isPhone())
   const [touched, setTouched] = useState(false)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState(null)
@@ -132,6 +136,10 @@ function SingleCommande() {
     : delivery.status === 'error' ? 'Prix de la livraison indisponible : réessayez.'
     : !choice ? 'Cette boutique n’accepte aucun moyen de paiement pour ce montant.'
     : null
+
+  // Coordonnées incomplètes : le bloc reste ouvert
+  const needCoord = !coords || !isValidSenegalMobile(phone)
+  const showCoord = openCoord || needCoord
 
   async function confirm() {
     if (blocker) { setTouched(true); if (!coords) setEditing(true); return }
@@ -227,7 +235,10 @@ function SingleCommande() {
             {closedNote && !paused && <p className="pc-note">{closedNote}</p>}
 
             <section className="pn-card pc-sec" aria-labelledby="pc-coord">
-              <div className="pc-sec-head"><h2 id="pc-coord">Vos coordonnées</h2><AccountPill /></div>
+              <Fold id="pc-coord" title="Vos coordonnées" open={showCoord} onToggle={() => setOpenCoord(o => !o)} locked={needCoord}
+                extra={<AccountPill />}
+                summary={[name.trim(), isValidSenegalMobile(phone) ? formatLocalPhone(phone) : null, coords ? (address || 'Point sur la carte').split(',')[0] : null].filter(Boolean).join(' · ')} />
+              {showCoord && <>
               <Row icon="user" label="Nom" value={name.trim()} empty="Ajouter votre nom" editing={editName} onEdit={() => setEditName(true)}>
                 <input type="text" value={name} maxLength={80} autoComplete="name" autoFocus placeholder="Prénom et nom"
                   onChange={e => setName(e.target.value)} onBlur={() => setEditName(false)} onKeyDown={e => { if (e.key === 'Enter') setEditName(false) }} />
@@ -246,15 +257,20 @@ function SingleCommande() {
                 <input type="text" value={landmark} maxLength={120} placeholder="Ex. : portail bleu, à côté de la pharmacie" onChange={e => setLandmark(e.target.value)} />
               </label>
               <span className="pc-hint">{inApp() ? 'Le livreur vous appelle à l’arrivée.' : 'Sans compte. Le livreur vous appelle à l’arrivée.'}</span>
+              </>}
               <input type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="mc-hp" value={website} onChange={e => setWebsite(e.target.value)} />
             </section>
 
             <section className="pn-card pc-sec" aria-labelledby="pc-cart">
-              <div className="pc-sec-head"><h2 id="pc-cart">Votre panier</h2><Link to="/market/panier" className="pc-link">Modifier</Link></div>
-              {cart.items.map(i => (
-                <div key={i.id} className="pc-line"><span><b>{i.qty} ×</b> {i.name}</span><strong>{price(i.qty * (i.price ?? 0))}</strong></div>
-              ))}
-              <span className="pc-shop">{shopName}</span>
+              <Fold id="pc-cart" title="Votre panier" open={openCart} onToggle={() => setOpenCart(o => !o)}
+                extra={<Link to="/market/panier" className="pc-link">Modifier</Link>}
+                summary={`${cart.count} article${cart.count > 1 ? 's' : ''} · ${price(itemsTotal)} · ${shopName}`} />
+              {openCart && <>
+                {cart.items.map(i => (
+                  <div key={i.id} className="pc-line"><span><b>{i.qty} ×</b> {i.name}</span><strong>{price(i.qty * (i.price ?? 0))}</strong></div>
+                ))}
+                <span className="pc-shop">{shopName}</span>
+              </>}
             </section>
 
             <section className="pn-card pc-sec" aria-labelledby="pc-pay">
@@ -297,6 +313,24 @@ function SingleCommande() {
           onClose={() => setEditing(false)}
           onPick={(a, c) => { setAddress(a); setCoords(c); setEditing(false) }}
         />
+      )}
+    </div>
+  )
+}
+
+// En-tête de bloc repliable : titre, résumé d'une ligne une fois replié
+function Fold({ id, title, open, onToggle, locked = false, summary, extra }) {
+  return (
+    <div className="pc-sec-head pc-fold">
+      <button type="button" className="pc-fold-btn" onClick={locked ? undefined : onToggle} aria-expanded={open} aria-controls={id} disabled={locked}>
+        <h2 id={id}>{title}</h2>
+        {!open && summary && <span className="pc-fold-sum">{summary}</span>}
+      </button>
+      {extra}
+      {!locked && (
+        <button type="button" className="pc-chev" onClick={onToggle} aria-label={open ? `Replier : ${title}` : `Déplier : ${title}`} aria-expanded={open}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0077B6" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }}><path d="M6 9l6 6 6-6" /></svg>
+        </button>
       )}
     </div>
   )
