@@ -22,11 +22,19 @@ import OrderRequest from './OrderRequest.jsx'
 import NotFound from './pages/NotFound.jsx'
 import Developpeurs from './pages/Developpeurs.jsx'
 import AmbassadorInvite from './pages/AmbassadorInvite.jsx'
+import { initAppMode } from './market/appBridge.js'
 
 // Chargé à la demande : la carte (Leaflet) n'alourdit pas le reste du site
 const Tracking = lazy(() => import('./Tracking.jsx'))
 // « Il envoie sa position » : page ouverte depuis le SMS DEM
 const Position = lazy(() => import('./Position.jsx'))
+// DEM Market : toutes les boutiques DEM Pro (dem.sn/market)
+const Market = lazy(() => import('./market/Market.jsx'))
+const AutourDeMoi = lazy(() => import('./market/AutourDeMoi.jsx'))
+const MarketCommande = lazy(() => import('./market/Commande.jsx'))
+const MarketPanier = lazy(() => import('./market/Panier.jsx'))
+const MarketSuivi = lazy(() => import('./market/GroupSuivi.jsx'))
+const MesCommandes = lazy(() => import('./market/MesCommandes.jsx'))
 
 // Pages du site : en-tête et pied de page communs.
 function SiteLayout() {
@@ -40,6 +48,9 @@ function SiteLayout() {
     </>
   )
 }
+
+// Ouvert depuis l'app DEM : infos du compte reçues dans l'adresse
+initAppMode()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -80,6 +91,30 @@ createRoot(document.getElementById('root')).render(
         {/* Boutique DEM Pro et suivi de commande : pages plein écran, avec
             leur propre barre (pas l'en-tête ni le pied de page du site). */}
         <Route path="/commander/:merchantId" element={<OrderRequest />} />
+        <Route
+          path="/market"
+          element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#F5FAFC' }} />}><Market /></Suspense>}
+        />
+        <Route
+          path="/market/commande"
+          element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#F5F8FC' }} />}><MarketCommande /></Suspense>}
+        />
+        <Route
+          path="/market/panier"
+          element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#F3F7FB' }} />}><MarketPanier /></Suspense>}
+        />
+        <Route
+          path="/market/suivi/:id"
+          element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#F3F7FB' }} />}><MarketSuivi /></Suspense>}
+        />
+        <Route
+          path="/market/commandes"
+          element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#F6F9FB' }} />}><MesCommandes /></Suspense>}
+        />
+        <Route
+          path="/market/autour-de-moi"
+          element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#F5FAFC' }} />}><AutourDeMoi /></Suspense>}
+        />
         <Route
           path="/suivi/:id"
           element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#f4f6fa' }} />}><Tracking /></Suspense>}

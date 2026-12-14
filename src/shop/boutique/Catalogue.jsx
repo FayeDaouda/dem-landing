@@ -169,7 +169,7 @@ function ProductCard({ product: p, qty, index, variant, readOnly, onChange, onOp
         {low && <span className="bq-stock">Plus que {p.quantity}</span>}
         <div className="bq-card-foot">
           {p.defaultPrice != null
-            ? <span className="bq-price">{formatPrice(p.defaultPrice)}</span>
+            ? <span className="bq-price">{formatPrice(p.defaultPrice)}{p.oldPrice != null && <s className="bq-old-price">{formatPrice(p.oldPrice)}</s>}</span>
             : <span className="bq-price is-muted">Prix à confirmer</span>}
           {!readOnly && (
             <QtyControl
@@ -273,7 +273,7 @@ function ProductSheet({ product, qty, readOnly, accentStyle, onClose, onConfirm 
         <div className="bq-pd-info">
           {p.category && <p className="bq-eyebrow"><span aria-hidden="true" />{p.category}</p>}
           <h2 className="bq-pd-name">{p.name}</h2>
-          <p className="bq-pd-price">{p.defaultPrice != null ? formatPrice(price) : 'Prix à confirmer'}</p>
+          <p className="bq-pd-price">{p.defaultPrice != null ? formatPrice(price) : 'Prix à confirmer'}{p.oldPrice != null && <s className="bq-old-price">{formatPrice(p.oldPrice)}</s>}</p>
           {p.quantity != null && p.quantity > 0 && p.quantity <= 5 && <p className="bq-stock">Plus que {p.quantity} en stock</p>}
           {p.description && <p className="bq-pd-desc">{p.description}</p>}
           {readOnly && <p className="bq-pd-note"><Icon name="pause" size={15} /> Commandes en pause pour le moment</p>}

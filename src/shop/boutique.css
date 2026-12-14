@@ -834,3 +834,6 @@ textarea.bq-input { height: auto; min-height: 76px; padding: 12px 14px; line-hei
   .bq *, .bq *::before, .bq *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .bq .bq-spinner { animation-duration: 1.4s !important; animation-iteration-count: infinite !important; }
 }
+
+/* Prix normal barré pendant une promo (DEM Market, 13/12) */
+.bq-old-price { margin-left: 6px; font-size: .78em; font-weight: 600; color: #8A94AD; }

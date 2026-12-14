@@ -1,0 +1,55 @@
+/* DEM Market ⇄ app DEM (maquette validée le 14/12, planches 3 et 4) */
+.dap-banner {
+  position: relative; z-index: 40; display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; padding-top: calc(10px + env(safe-area-inset-top, 0px));
+  background: #03045E; color: #FFFFFF; font-family: Montserrat, system-ui, sans-serif;
+  animation: dap-down .4s cubic-bezier(.2,.8,.2,1) both;
+}
+.dap-logo { flex: none; width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg,#00B4D8,#0077B6); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; }
+.dap-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dap-txt strong { font-size: 13px; font-weight: 800; }
+.dap-txt span { font-size: 11px; color: #ADE8F4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dap-open { flex: none; height: 36px; padding: 0 14px; border: 0; border-radius: 10px; background: #FFFFFF; color: #03045E; font: 800 12.5px Montserrat, system-ui, sans-serif; cursor: pointer; }
+.dap-x { flex: none; width: 36px; height: 36px; border: 0; background: transparent; color: #ADE8F4; font-size: 20px; line-height: 1; cursor: pointer; }
+
+.dap-layer { position: fixed; inset: 0; z-index: 1000; font-family: Montserrat, system-ui, sans-serif; color: #03045E; }
+.dap-scrim { position: absolute; inset: 0; width: 100%; border: 0; padding: 0; background: rgba(2,3,56,.45); animation: dap-fade .25s both; cursor: default; }
+.dap-sheet {
+  position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 520px; box-sizing: border-box;
+  max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 10px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  border-radius: 26px 26px 0 0; background: #FFFFFF; box-shadow: 0 -20px 50px -20px rgba(3,4,94,.35);
+  animation: dap-up .4s cubic-bezier(.2,.8,.2,1) both;
+}
+.dap-grip { align-self: center; width: 40px; height: 5px; border-radius: 9px; background: #DCE5EE; }
+.dap-tile, .dap-done { align-self: center; width: 64px; height: 64px; border-radius: 20px; display: flex; align-items: center; justify-content: center; }
+.dap-tile { background: radial-gradient(130% 110% at 90% 0%, #0A3A8C 0%, #03045E 60%); color: #FFFFFF; font-size: 15px; font-weight: 900; animation: dap-bob 2.4s ease-in-out infinite; }
+.dap-done { border-radius: 999px; background: linear-gradient(135deg,#00B4D8,#0077B6); animation: dap-pop .5s cubic-bezier(.2,.8,.2,1) both; }
+.dap-sent { align-self: center; margin-top: -6px; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #0077B6; }
+.dap-title { text-align: center; font-size: 20px; font-weight: 900; font-style: italic; letter-spacing: -.3px; }
+.dap-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 13px; line-height: 1.4; color: #4A5A78; }
+.dap-rows li { display: flex; gap: 10px; align-items: center; }
+.dap-rows li span { flex: none; width: 26px; height: 26px; border-radius: 8px; background: #E0F7FC; color: #0077B6; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; }
+.dap-miss { margin: 0; text-align: center; font-size: 13px; line-height: 1.5; color: #4A5A78; }
+.dap-primary { min-height: 56px; border: 0; border-radius: 16px; background: linear-gradient(135deg,#00B4D8,#0096C7 45%,#0077B6); color: #FFFFFF; font: 800 16px Montserrat, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; box-shadow: 0 14px 28px -14px rgba(0,119,182,.8); }
+.dap-second { min-height: 50px; border-radius: 16px; border: 1px solid #CDE6F1; background: #FFFFFF; color: #03045E; font: 800 15px Montserrat, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.dap-stay { min-height: 44px; border: 0; background: transparent; color: #0077B6; font: 800 14px Montserrat, system-ui, sans-serif; cursor: pointer; }
+body.dap-lock { overflow: hidden; }
+
+.dap-h { display: flex !important; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.dap-h .dap-pill { letter-spacing: 0; text-transform: none; }
+.dap-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; background: #DCFCE7; color: #166534; font-size: 10.5px; font-weight: 800; white-space: nowrap; }
+.dap-addrs { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
+.dap-addr { min-height: 36px; padding: 7px 12px; border-radius: 999px; border: 0; background: #F0F6FA; color: #03045E; font: 700 12px Montserrat, system-ui, sans-serif; cursor: pointer; }
+.dap-addr[aria-pressed="true"] { background: #03045E; color: #FFFFFF; font-weight: 800; }
+
+/* Dans l'app : la barre de l'app remplace le haut et le bas du site */
+html.in-app .mk-top, html.in-app .mk-foot { display: none; }
+
+@keyframes dap-down { from { transform: translateY(-100%); } to { transform: none; } }
+@keyframes dap-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes dap-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dap-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes dap-pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .dap-banner, .dap-sheet, .dap-scrim, .dap-tile, .dap-done { animation: none; } }
