@@ -69,13 +69,33 @@ export function useCart() {
   const entries = Object.entries(cart.items)
   const count = entries.reduce((s, [, i]) => s + i.qty, 0)
   const subtotal = entries.reduce((s, [, i]) => s + i.qty * (i.price ?? 0), 0)
-  const checkoutUrl = cart.shop
-    ? `/commander/${cart.shop.id}?panier=${entries.map(([id, i]) => `${id}:${i.qty}`).join(',')}`
-    : null
+  // Commande directement dans le Market (retours du 14/12), sans passer par
+  // la page de la boutique
+  const checkoutUrl = cart.shop ? '/market/commande' : null
 
   return {
     shop: cart.shop, qtyOf: id => cart.items[id]?.qty ?? 0, count, subtotal, checkoutUrl,
     add, dec: p => setQty(p, (cart.items[p.id]?.qty ?? 0) - 1),
+    items: entries.map(([id, i]) => ({ id, ...i })),
+    setItemQty: (id, qty) => setCart(c => {
+      const items = { ...c.items }
+      if (qty > 0 && items[id]) items[id] = { ...items[id], qty }
+      else delete items[id]
+      return Object.keys(items).length ? { ...c, items } : EMPTY_CART
+    }),
+    // Prix et noms à jour (catalogue de la boutique) ; produits disparus retirés
+    sync: fresh => setCart(c => {
+      if (!c.shop) return c
+      const items = {}
+      for (const [id, i] of Object.entries(c.items)) {
+        const p = fresh.get(id)
+        if (!p) continue
+        const qty = Math.min(i.qty, p.quantity ?? 99)
+        if (qty > 0) items[id] = { qty, name: p.name, price: p.price }
+      }
+      return Object.keys(items).length ? { ...c, items } : EMPTY_CART
+    }),
+    clear: () => setCart(EMPTY_CART),
     pending, confirmSwitch, cancelSwitch: () => setPending(null),
   }
 }
