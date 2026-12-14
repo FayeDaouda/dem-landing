@@ -9,6 +9,7 @@ import './market.css'
 import { fetchNearby } from './api.js'
 import { useCart, useFavorites, useStickyHeader } from './store.js'
 import { PATHS, Svg, Avatar, ProductCard, price, universeIcon } from './ui.jsx'
+import { CartDock } from './group.jsx'
 import { initials, useLightPage } from '../shop/ui.jsx'
 import { plural, formatKm } from '../shop/boutique/format.js'
 import { reverseGeocode } from '../shop/boutique/api.js'
@@ -234,20 +235,7 @@ export default function AutourDeMoi() {
           <button type="button" className="ad-reset" onClick={reset}>Désactiver ma localisation</button>
 
           <div className="mk-dock">
-            {cart.pending && (
-              <div role="alert" className="mk-conflict">
-                <p><strong>Une boutique à la fois.</strong> Votre panier est chez {cart.shop?.name}. Le vider pour {cart.pending.shop.name} ?</p>
-                <button type="button" onClick={cart.cancelSwitch}>Garder</button>
-                <button type="button" className="dark" onClick={cart.confirmSwitch}>Vider et ajouter</button>
-              </div>
-            )}
-            {cart.checkoutUrl && (
-              <Link to={cart.checkoutUrl} className="mk-pill">
-                <Avatar name={cart.shop.name} />
-                <span className="txt"><strong>{cart.shop.name} · {plural(cart.count, 'article', 'articles')}</strong><small>Livraison calculée sur votre adresse</small></span>
-                <span className="cta">Commander · {price(cart.subtotal)}</span>
-              </Link>
-            )}
+            <CartDock cart={cart} />
           </div>
         </div>
       )}

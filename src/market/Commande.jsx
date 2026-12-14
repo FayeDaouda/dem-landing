@@ -13,6 +13,7 @@ import { fetchDeliveryQuote, fetchMerchant, fetchProducts, placeDetails, placesA
 import { loadClient, saveClient, shopStatus } from '../shop/boutique/format.js'
 
 const MapPicker = lazy(() => import('../shop/MapPicker.jsx'))
+const GroupCommande = lazy(() => import('./GroupCommande.jsx'))
 const PREP_MIN = 10 // préparation ajoutée au trajet à moto
 const LABEL = { WAVE: 'Wave', ORANGE_MONEY: 'Orange Money', CASH: 'Espèces' }
 const newToken = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`
@@ -35,7 +36,14 @@ function payChoices(merchant, total) {
   return out
 }
 
+// Panier à plusieurs boutiques : commande groupée (GroupCommande.jsx)
 export default function Commande() {
+  const cart = useCart()
+  if (cart.multi) return <Suspense fallback={<div style={{ minHeight: '100vh', background: '#F3F7FB' }} />}><GroupCommande /></Suspense>
+  return <SingleCommande />
+}
+
+function SingleCommande() {
   useLightPage('#F5F8FC')
   useStickyHeader()
   const navigate = useNavigate()
@@ -71,7 +79,7 @@ export default function Commande() {
         setMerchant(m)
         if (!synced.current) {
           synced.current = true
-          cart.sync(new Map(products.map(p => [p.id, { name: p.name, price: p.defaultPrice ?? 0, quantity: p.quantity ?? null }])))
+          cart.sync(shopId, new Map(products.map(p => [p.id, { name: p.name, price: p.defaultPrice ?? 0, quantity: p.quantity ?? null }])))
         }
         setLoadState('ready')
       })
@@ -308,13 +316,13 @@ export default function Commande() {
   )
 }
 
-function PayMark({ k }) {
+export function PayMark({ k }) {
   if (k === 'CASH') return <span className="mark cash">F</span>
   return <span className={`mark ${k === 'WAVE' ? 'wave' : 'om'}`}>{k === 'WAVE' ? 'W' : 'OM'}</span>
 }
 
 // ── Choisir l'adresse : recherche, ma position, ou la carte ─────────────────
-function AddressSheet({ initial, coords, onClose, onPick }) {
+export function AddressSheet({ initial, coords, onClose, onPick }) {
   const [q, setQ] = useState('')
   const [list, setList] = useState([])
   const [busy, setBusy] = useState(null) // 'gps' | 'place'

@@ -31,6 +31,8 @@ const Position = lazy(() => import('./Position.jsx'))
 const Market = lazy(() => import('./market/Market.jsx'))
 const AutourDeMoi = lazy(() => import('./market/AutourDeMoi.jsx'))
 const MarketCommande = lazy(() => import('./market/Commande.jsx'))
+const MarketPanier = lazy(() => import('./market/Panier.jsx'))
+const MarketSuivi = lazy(() => import('./market/GroupSuivi.jsx'))
 
 // Pages du site : en-tête et pied de page communs.
 function SiteLayout() {
@@ -91,6 +93,14 @@ createRoot(document.getElementById('root')).render(
         <Route
           path="/market/commande"
           element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#F5F8FC' }} />}><MarketCommande /></Suspense>}
+        />
+        <Route
+          path="/market/panier"
+          element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#F3F7FB' }} />}><MarketPanier /></Suspense>}
+        />
+        <Route
+          path="/market/suivi/:id"
+          element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#F3F7FB' }} />}><MarketSuivi /></Suspense>}
         />
         <Route
           path="/market/autour-de-moi"

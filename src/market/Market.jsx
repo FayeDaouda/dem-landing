@@ -8,6 +8,7 @@ import './market.css'
 import { fetchHome, fetchProducts, adClick } from './api.js'
 import { useCart, useFavorites, useStickyHeader, useScrolled } from './store.js'
 import { PATHS, Svg, Moto, Pic, Avatar, ProductCard, price, universeIcon } from './ui.jsx'
+import { CartDock } from './group.jsx'
 import { recentOrders, useLightPage } from '../shop/ui.jsx'
 import { loadClient, plural } from '../shop/boutique/format.js'
 
@@ -353,20 +354,7 @@ export default function Market() {
         </section>
 
         <div className="mk-dock" id="panier">
-          {cart.pending && (
-            <div role="alert" className="mk-conflict">
-              <p><strong>Une boutique à la fois.</strong> Votre panier est chez {cart.shop?.name}. Le vider pour {cart.pending.shop.name} ?</p>
-              <button type="button" onClick={cart.cancelSwitch}>Garder</button>
-              <button type="button" className="dark" onClick={cart.confirmSwitch}>Vider et ajouter</button>
-            </div>
-          )}
-          {cart.checkoutUrl && (
-            <Link to={cart.checkoutUrl} className="mk-pill">
-              <Avatar name={cart.shop.name} />
-              <span className="txt"><strong>{cart.shop.name} · {plural(cart.count, 'article', 'articles')}</strong><small>Livraison calculée sur votre adresse</small></span>
-              <span className="cta">Commander · {price(cart.subtotal)}</span>
-            </Link>
-          )}
+          <CartDock cart={cart} />
         </div>
       </main>
 

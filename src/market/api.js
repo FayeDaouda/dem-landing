@@ -9,6 +9,32 @@ async function get(path, params = {}, signal) {
     const err = new Error(data.message || 'Erreur réseau')
     err.status = res.status
     err.code = data.code
+    err.data = data
+    throw err
+  }
+  return data
+}
+
+async function post(path, body) {
+  let res, data
+  try {
+    res = await fetch(`${API_URL}/public/market${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+    data = await res.json().catch(() => ({}))
+  } catch {
+    const err = new Error('Connexion impossible. Vérifiez votre réseau et réessayez.')
+    err.status = 0
+    err.code = 'NETWORK'
+    throw err
+  }
+  if (!res.ok) {
+    const err = new Error(data.message || 'Erreur réseau')
+    err.status = res.status
+    err.code = data.code
+    err.data = data
     throw err
   }
   return data
@@ -26,3 +52,10 @@ export function adClick(id) {
   } catch { /* repli ci-dessous */ }
   fetch(url, { method: 'POST', keepalive: true }).catch(() => {})
 }
+
+// ── Panier à plusieurs boutiques (un coursier pour 2 ou 3 boutiques) ─────────
+export const fetchGroupSettings = () => get('/group/settings')
+export const checkGroupShops = merchantIds => post('/group/check', { merchantIds })
+export const quoteGroup = body => post('/group/quote', body)
+export const submitGroup = body => post('/group', body)
+export const fetchGroup = (id, signal) => get(`/group/${encodeURIComponent(id)}`, {}, signal)
