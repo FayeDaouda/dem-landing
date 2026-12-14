@@ -259,10 +259,10 @@ function SingleCommande() {
 
             <section className="pn-card pc-sec" aria-labelledby="pc-pay">
               <div className="pc-sec-head"><h2 id="pc-pay">Paiement</h2></div>
-              <div className="pc-pay">
+              <div className="pc-pay" style={{ gridTemplateColumns: `repeat(${Math.max(1, choices.length)}, minmax(0, 1fr))` }}>
                 {choices.map(c => (
                   <button key={c.key} type="button" aria-pressed={choice?.key === c.key} onClick={() => setPay(c.key)}>
-                    <PayLogo k={c.key} />{LABEL[c.key]}
+                    <PayLogo k={c.key} size={42} />{LABEL[c.key]}
                   </button>
                 ))}
               </div>

@@ -132,3 +132,12 @@ html.in-app .pn-head { padding-top: 12px; }
   .mc-sheet { align-items: flex-end; padding: 0; }
   .mc-sheet-box { width: 100%; max-height: calc(100dvh - 24px); border-radius: 30px 30px 0 0; padding: 12px 18px max(18px, env(safe-area-inset-bottom)); animation: pn-up .4s cubic-bezier(.2,.8,.2,1) both; }
 }
+
+/* Retours iPhone du 14/12 */
+.pc-val input:focus-visible, .pc-landmark input:focus-visible { outline: none; }
+/* Saisie (nom, téléphone, repère, adresse) : le bouton du bas ne couvre pas le champ */
+.pn:has(input:focus) .pn-foot { display: none; }
+/* Dans l'app, la barre de l'app a déjà son bouton retour */
+html.in-app .pn-head > a.pn-ib.cyan { visibility: hidden; pointer-events: none; }
+html.in-app .pn-head { padding-top: 10px; padding-bottom: 10px; }
+.pc-pay button { min-height: 92px; font-size: 13px; }

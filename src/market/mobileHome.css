@@ -69,3 +69,13 @@
 @media (prefers-reduced-motion: reduce) {
   .mm-marq .ico, .mm-intro, .mm-live { animation: none; }
 }
+
+/* Retours iPhone du 14/12 : un seul cadre autour des champs de recherche */
+.mk .mk-search input:focus, .mk .mk-search input:focus-visible,
+.mc-search input:focus, .mc-search input:focus-visible { outline: none; box-shadow: none; }
+/* Clavier ouvert : rien ne flotte au-dessus (onglets, barre du panier) */
+@media (max-width: 760px) {
+  .mk:has(.mk-search input:focus) .mm-tabbar, .mk:has(.mk-search input:focus) .mk-dock { display: none; }
+}
+/* Peu de catégories : réparties sur la largeur, sans défilement */
+.mm-marq.few { justify-content: space-evenly; }
