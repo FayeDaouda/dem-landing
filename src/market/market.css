@@ -700,8 +700,9 @@
   .mc-sum .tot strong:last-child { font-size: 22px; }
 }
 
-/* ── Téléphone : défilement fluide et doigts (audit mobile du 14/12) ── */
-@media (max-width: 720px) {
+/* ── Téléphone : défilement fluide et doigts (audit mobile du 14/12) ──
+   Aussi téléphone couché (740 à 930 px de large, écran tactile). */
+@media (max-width: 720px), (pointer: coarse) and (max-width: 1024px) {
   /* iOS zoome sur un champ en dessous de 16 px */
   .mk-search input { font-size: 16px; }
   /* Le flou recalculé à chaque image sous un en-tête collant saccade sur

@@ -299,3 +299,13 @@
 @media (prefers-reduced-motion: reduce) {
   .mg *, .mg-sheet * { animation: none !important; }
 }
+
+/* ── Téléphone (audit mobile du 14/12) ── */
+@media (pointer: coarse), (max-width: 720px) {
+  /* iOS zoome sur un champ en dessous de 16 px */
+  .mg-field > input, .mg-phone input { font-size: 16px; }
+  /* + / − du panier : 44 px au doigt, même dessin */
+  .mg-qty button { position: relative; }
+  .mg-qty button::after { content: ''; position: absolute; inset: -6px -2px; }
+  .mg-back { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 255, 255, .12); }
+}
