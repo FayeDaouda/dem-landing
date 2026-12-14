@@ -8,8 +8,9 @@ import './market.css'
 import './mobile.css'
 import { fetchHome, fetchProducts, adClick } from './api.js'
 import { useCart, useFavorites, useStickyHeader, useScrolled } from './store.js'
-import { PATHS, Svg, Moto, Pic, Avatar, ProductCard, price, universeIcon } from './ui.jsx'
+import { PATHS, Svg, Moto, Avatar, ProductCard, price, universeIcon } from './ui.jsx'
 import { CartDock } from './group.jsx'
+import { CatMarquee, LiveSearch, MiniCard, isPhone } from './mobileHome.jsx'
 import { AppBanner } from './appUi.jsx'
 import { MarketTabs, liveOrders, trackPath } from './tabs.jsx'
 import { ProductSheet, useProductSheet } from './ProductSheet.jsx'
@@ -17,9 +18,6 @@ import { recentOrders, useLightPage } from '../shop/ui.jsx'
 import { loadClient, plural } from '../shop/boutique/format.js'
 
 const RENT_URL = '/contact'
-
-// Tuiles « Que cherchez-vous ? » du téléphone (maquette du 14/12)
-const TINTS = [['#EAF8FC', '#0077B6'], ['#FDF0F3', '#B4234F'], ['#EDF8F0', '#15803D'], ['#FFF6EA', '#B45309'], ['#F2F5F9', '#023E8A']]
 
 export default function Market() {
   useLightPage('#F5FAFC')
@@ -94,13 +92,16 @@ export default function Market() {
   const adSet = home?.ads ?? { hero: [], tile: null, banner: null, grid: [] }
   const slides = [...adSet.hero.map(ad => ({ kind: 'ad', ad })), ...branded.slice(0, 3).map(s => ({ kind: 'shop', s })), { kind: 'dem' }, { kind: 'rent' }]
   const tileShop = branded[3] ?? null
-  const cur = Math.min(slide, slides.length - 1)
-  const go = i => setSlide((i + slides.length) % slides.length)
+  // Téléphone (et app) : seulement les vraies annonces ; rien → pas de bannière
+  const phone = useMemo(() => isPhone(), [])
+  const shownSlides = phone ? slides.filter(s => s.kind === 'ad' || s.kind === 'shop') : slides
+  const cur = Math.min(slide, Math.max(0, shownSlides.length - 1))
+  const go = i => setSlide((i + shownSlides.length) % shownSlides.length)
   useEffect(() => {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-    const t = setTimeout(() => setSlide(s => (s + 1) % slides.length), 7000)
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || shownSlides.length < 2) return undefined
+    const t = setTimeout(() => setSlide(s => (s + 1) % shownSlides.length), 7000)
     return () => clearTimeout(t)
-  }, [slide, slides.length])
+  }, [slide, shownSlides.length])
 
   const scrollToGrid = () => gridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   const onSearch = e => {
@@ -137,7 +138,7 @@ export default function Market() {
     ...sponsored.map(a => ({ ...a.product, sponsoredAd: a.id })),
     ...grid.items.filter(p => !sponsoredIds.has(p.id)),
   ]
-  const withAd = !showFavs && !q && items.length >= 4
+  const withAd = !phone && !showFavs && !q && items.length >= 4
   const newShops = home?.newShops?.length ? home.newShops : (home?.shops ?? []).slice(0, 8)
 
   return (
@@ -157,12 +158,25 @@ export default function Market() {
       <header className={`mk-head${scrolled ? ' is-scrolled' : ''}`}>
         <div className="wrap mk-head-row">
           <Link to="/market" className="mk-logo" aria-label="DEM Market, accueil"><b>DEM</b><span>Market</span></Link>
+          <div className="mm-intro mm-only-m">
+            <h1>Tout Dakar dans votre panier.</h1>
+            <p>Les produits des boutiques de Dakar, réunis au même endroit. Un coursier DEM vous les apporte à moto.</p>
+          </div>
           <form className="mk-search" role="search" onSubmit={onSearch}>
             <Svg size={20} stroke="#5A6480" width={2}><circle cx="11" cy="11" r="7" /><path d={PATHS.search} /></Svg>
-            <input ref={searchRef} type="search" aria-label="Rechercher" placeholder={window.matchMedia?.('(max-width: 760px)').matches ? 'Rechercher un produit ou une boutique' : 'Rechercher un produit, une boutique, une promo…'}
-              value={qInput} onChange={e => { setQInput(e.target.value); if (!e.target.value) setQ('') }} />
+            <input ref={searchRef} type="search" aria-label="Rechercher" placeholder={phone ? 'Un produit, une boutique…' : 'Rechercher un produit, une boutique, une promo…'}
+              enterKeyHint="search" value={qInput} onChange={e => { setQInput(e.target.value); if (!e.target.value) setQ('') }}
+              onFocus={() => { if (phone) window.scrollTo({ top: 0, behavior: 'smooth' }) }} />
             <button type="submit" className="cta flat">Rechercher</button>
+            <button type="button" className="mm-filter mm-only-m" aria-label="Filtres et tri" onClick={() => { searchRef.current?.blur(); scrollToGrid() }}>
+              <Svg size={18} stroke="#FFFFFF" width={2.2} strokeLinecap="round"><path d="M4 7h10M4 12h16M4 17h7" /><circle cx="17" cy="7" r="2" /><circle cx="14" cy="17" r="2" /></Svg>
+            </button>
           </form>
+          {phone && (
+            <LiveSearch inputRef={searchRef} q={qInput} cart={cart} iconOf={iconOf} onOpen={sheet.open}
+              onAll={() => { searchRef.current?.blur(); setShowFavs(false); setQ(qInput.trim()); scrollToGrid() }}
+              onCancel={() => { setQInput(''); setQ(''); searchRef.current?.blur() }} />
+          )}
           <div className="mk-where">
             <Svg d={PATHS.pin} size={20} stroke="#0077B6" width={1.8}><circle cx="12" cy="10" r="2.5" /></Svg>
             <span><small>LIVRER À</small><strong>{client?.address?.split(',')[0] || 'Dakar'}</strong></span>
@@ -202,29 +216,14 @@ export default function Market() {
       <main className="wrap mk-main">
         {universes.length > 0 && (
           <section aria-label="Catégories" className="mm-cats mm-only-m">
-            <h2>Que cherchez-vous ?</h2>
-            <div className="row">
-              {universes.map((u, i) => {
-                const [bg, ink] = TINTS[i % TINTS.length]
-                return (
-                  <button key={u.key} type="button" aria-pressed={!showFavs && universe === u.key} onClick={() => { pickUniverse(u.key); scrollToGrid() }}>
-                    <span className="ico" style={{ background: bg }}><Svg d={universeIcon(u.key, u.icon)} size={26} stroke={ink} width={1.8} strokeLinecap="round" strokeLinejoin="round" /></span>
-                    <span className="lbl">{u.label}</span>
-                  </button>
-                )
-              })}
-              <button type="button" onClick={() => { pickUniverse(''); setQ(''); setQInput(''); setPromoOnly(false); scrollToGrid() }}>
-                <span className="ico" style={{ background: 'linear-gradient(135deg,#00B4D8,#0096C7 45%,#0077B6)' }}><Svg d={PATHS.all} size={26} stroke="#FFFFFF" width={1.8} strokeLinejoin="round" /></span>
-                <span className="lbl">Tout voir</span>
-              </button>
+            <div className="mm-cats-head">
+              <h2>Que cherchez-vous ?</h2>
+              <button type="button" onClick={() => { pickUniverse(''); setQ(''); setQInput(''); setPromoOnly(false); scrollToGrid() }}>Tout voir</button>
             </div>
+            <CatMarquee items={universes.map(u => ({ key: u.key, label: u.label, d: universeIcon(u.key, u.icon), on: !showFavs && universe === u.key }))}
+              onPick={key => { pickUniverse(key); scrollToGrid() }} />
           </section>
         )}
-        <div className="mm-trust mm-only-m">
-          <span><svg width="20" height="14" viewBox="0 0 120 80" fill="none" stroke="#0077B6" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="30" cy="58" r="14" /><circle cx="92" cy="58" r="14" /><path d="M30 58h26l14-22h16l6 22" /></svg>Livré à moto</span>
-          <span><Svg size={16} stroke="#0077B6" width={2} strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M3 10h18" /></Svg>Wave, OM, espèces</span>
-          <span><Svg d="M5 12l5 5L20 7" size={16} stroke="#0077B6" width={2.2} strokeLinecap="round" strokeLinejoin="round" />Prix clair</span>
-        </div>
 
         {live && (
           <Link to={trackPath(live)} className="mk-live">
@@ -234,20 +233,20 @@ export default function Market() {
           </Link>
         )}
 
-        <section aria-label="Annonces" className="mk-ads">
+        {shownSlides.length > 0 && <section aria-label="Annonces" className="mk-ads">
           <div className="mk-hero" aria-roledescription="carrousel">
-            <Slide data={slides[cur]} />
+            <Slide data={shownSlides[cur]} />
             <div className="mk-hero-nav">
-              {slides.map((_, i) => (
+              {shownSlides.map((_, i) => (
                 <button key={i} type="button" className="mk-dot" aria-label={`Annonce ${i + 1}`} aria-current={i === cur} onClick={() => go(i)} />
               ))}
               <button type="button" className="mk-arrow first" aria-label="Annonce précédente" onClick={() => go(cur - 1)}><Svg d={PATHS.left} size={18} width={2.2} /></button>
               <button type="button" className="mk-arrow" aria-label="Annonce suivante" onClick={() => go(cur + 1)}><Svg d={PATHS.right} size={18} width={2.2} /></button>
             </div>
           </div>
-          <div className="mk-dots-m">
-            {slides.map((_, i) => <button key={i} type="button" aria-label={`Annonce ${i + 1}`} aria-current={i === cur} onClick={() => go(i)} />)}
-          </div>
+          {shownSlides.length > 1 && <div className="mk-dots-m">
+            {shownSlides.map((_, i) => <button key={i} type="button" aria-label={`Annonce ${i + 1}`} aria-current={i === cur} onClick={() => go(i)} />)}
+          </div>}
           <div className="mk-tiles">
             {adSet.tile ? (
               <AdLink ad={adSet.tile} className={`mk-tile navy${adSet.tile.image ? ' img' : ''}`} style={adSet.tile.image ? { backgroundImage: `url("${adSet.tile.image}")` } : undefined}>
@@ -276,7 +275,7 @@ export default function Market() {
               <span>Louer cette tuile →</span>
             </Link>
           </div>
-        </section>
+        </section>}
 
         {home?.promos?.length > 0 && (
           <section className="mk-sec" id="promotions">
@@ -289,10 +288,8 @@ export default function Market() {
             </div>
             <div className="mk-rail mk-promos">
               {home.promos.map(p => (
-                <Link key={p.id} to={`/commander/${p.shop.id}`} className="card mk-mini">
-                  <Pic src={p.image} icon={iconOf(p)} size={70}><span className="cta flat mk-off">−{p.discountPct} %</span></Pic>
-                  <span className="body"><span className="sn">{p.shop.name}</span><strong>{p.name}</strong><span className="mk-promo-price"><b>{price(p.price)}</b><s>{price(p.oldPrice)}</s></span></span>
-                </Link>
+                <MiniCard key={p.id} p={p} icon={iconOf(p)} cart={cart} onOpen={sheet.open}
+                  badge={<span className="cta flat mk-off">−{p.discountPct} %</span>} />
               ))}
             </div>
           </section>
@@ -324,10 +321,8 @@ export default function Market() {
               home.newest.length ? (
                 <div className="mk-rail">
                   {home.newest.map(p => (
-                    <Link key={p.id} to={`/commander/${p.shop.id}`} className="card mk-mini">
-                      <Pic src={p.image} icon={iconOf(p)} size={70}><span className="mk-badge-new">Nouveau</span></Pic>
-                      <span className="body"><span className="sn">{p.shop.name}</span><strong>{p.name}</strong><b>{price(p.price)}</b></span>
-                    </Link>
+                    <MiniCard key={p.id} p={p} icon={iconOf(p)} cart={cart} onOpen={sheet.open}
+                      badge={<span className="mk-badge-new">Nouveau</span>} />
                   ))}
                 </div>
               ) : <p className="count">Pas de nouveau produit cette semaine.</p>
