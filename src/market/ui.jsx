@@ -101,7 +101,7 @@ export function ProductCard({ p, icon, cart, fav, sponsored = false, onShow, onO
         <div className="act">
           {qty === 0 ? (
             <button type="button" className="mk-add" onClick={add} aria-label={`Ajouter ${p.name} au panier`}>
-              <Svg d={PATHS.plus} size={16} stroke="#0077B6" width={2.4} />Ajouter
+              <Svg d={PATHS.plus} size={16} stroke="#FFFFFF" width={2.6} strokeLinecap="round" />Ajouter
             </button>
           ) : (
             <span className="mk-qty cta" role="group" aria-label={`Quantité de ${p.name}`}>

@@ -46,6 +46,8 @@ body.dap-lock { overflow: hidden; }
 
 /* Dans l'app : la barre de l'app remplace le haut et le bas du site */
 html.in-app .mk-top, html.in-app .mk-foot { display: none; }
+/* Le logo DEM Market est dans la barre de l'app (maquette 2cpVYwhZtxB4RVRptN4wnw) */
+html.in-app .mk-head-row .mk-logo, html.in-app .mk-head-row .mk-where { display: none; }
 
 @keyframes dap-down { from { transform: translateY(-100%); } to { transform: none; } }
 @keyframes dap-up { from { transform: translateY(100%); } to { transform: none; } }
