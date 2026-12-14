@@ -3,12 +3,13 @@
 // n'a pas répondu) de la maquette validée le 14/12. Données :
 // GET /public/market/group/:id, relu toutes les 5 s tant que ce n'est pas fini.
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { fetchGroup } from './api.js'
 import { price } from './ui.jsx'
 import { Arrow, Check, GridLines, MotoIco, PAY_LABEL, Pin, Tile, initials } from './group.jsx'
 import { useLightPage } from '../shop/ui.jsx'
 import './group.css'
+import { AfterOrderSheet, AppBanner } from './appUi.jsx'
 
 const POLL_MS = 5000
 const PREP_MIN = 10
@@ -35,6 +36,7 @@ function useNow(active) {
 export default function GroupSuivi() {
   useLightPage('#F3F7FB')
   const { id } = useParams()
+  const justOrdered = !!useLocation().state?.justOrdered
   const [data, setData] = useState(null)
   const [failure, setFailure] = useState(null) // 404 | 410 | 'network'
   const [view, setView] = useState('live') // live | detail
@@ -152,6 +154,8 @@ function Live({ data, refLabel, now, onDetail }) {
 
   return (
     <div className="mg">
+      <AppBanner />
+      {justOrdered && <AfterOrderSheet path={`/market/suivi/${id}`} />}
       <header className="mg-dark mg-hero" style={{ height: 400 }}>
         <GridLines h={400} />
         <div className="map" style={{ height: 400 }} aria-hidden="true">

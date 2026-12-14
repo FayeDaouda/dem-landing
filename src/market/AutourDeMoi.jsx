@@ -10,6 +10,7 @@ import { fetchNearby } from './api.js'
 import { useCart, useFavorites, useStickyHeader } from './store.js'
 import { PATHS, Svg, Avatar, ProductCard, price, universeIcon } from './ui.jsx'
 import { CartDock } from './group.jsx'
+import { AppBanner } from './appUi.jsx'
 import { initials, useLightPage } from '../shop/ui.jsx'
 import { plural, formatKm } from '../shop/boutique/format.js'
 import { reverseGeocode } from '../shop/boutique/api.js'
@@ -106,6 +107,7 @@ export default function AutourDeMoi() {
 
   return (
     <div className={`mk ad${cart.count ? ' has-cart' : ''}`}>
+      <AppBanner />
       <header className="ad-head">
         <div className="wrap ad-head-row">
           <Link to="/market" className="mk-logo ad-desk" aria-label="DEM Market, accueil"><b>DEM</b><span>Market</span></Link>

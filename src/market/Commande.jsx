@@ -11,6 +11,8 @@ import { PATHS, Svg, Moto, price } from './ui.jsx'
 import { isInZone, isValidSenegalMobile, localPhoneDigits, formatLocalPhone, rememberOrder, useLightPage } from '../shop/ui.jsx'
 import { fetchDeliveryQuote, fetchMerchant, fetchProducts, placeDetails, placesAutocomplete, reverseGeocode, submitOrder } from '../shop/boutique/api.js'
 import { loadClient, saveClient, shopStatus } from '../shop/boutique/format.js'
+import { AccountAddresses, AccountPill, AfterOrderSheet, AppBanner } from './appUi.jsx'
+import { inApp } from './appBridge.js'
 
 const MapPicker = lazy(() => import('../shop/MapPicker.jsx'))
 const GroupCommande = lazy(() => import('./GroupCommande.jsx'))
@@ -193,6 +195,7 @@ function SingleCommande() {
 
   return (
     <div className="mk mc">
+      <AppBanner />
       <header className="mc-hero">
         <svg className="mc-map" viewBox="0 0 390 330" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
           <path d="M-10 90 L400 130 M-10 230 L400 190 M110 -10 L80 340 M290 -10 L320 340 M-10 160 L400 290" stroke="rgba(255,255,255,0.07)" strokeWidth="12" />
@@ -241,13 +244,14 @@ function SingleCommande() {
                   </span>
                   <button type="button" className={coords ? 'mc-edit' : 'mc-edit primary'} onClick={() => setEditing(true)}>{coords ? 'Modifier' : 'Choisir'}</button>
                 </div>
+                <AccountAddresses current={coords} onPick={a => { setAddress(a.address); setCoords({ lat: a.lat, lng: a.lng }); if (a.landmark) setLandmark(a.landmark) }} />
                 <label className="mc-field">Point de repère
                   <input type="text" value={landmark} maxLength={120} placeholder="Ex. en face de la pharmacie, portail bleu" onChange={e => setLandmark(e.target.value)} />
                 </label>
               </section>
 
               <section className="mc-card" aria-label="Vos coordonnées">
-                <h2>Vos coordonnées</h2>
+                <h2 className="dap-h">Vos coordonnées<AccountPill /></h2>
                 <label className="mc-field">Prénom et nom
                   <input type="text" value={name} maxLength={80} autoComplete="name" onChange={e => setName(e.target.value)} />
                 </label>
@@ -257,7 +261,7 @@ function SingleCommande() {
                     <input type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="77 123 45 67" value={formatLocalPhone(phone)} onChange={e => setPhone(localPhoneDigits(e.target.value))} />
                   </span>
                 </label>
-                <span className="mc-hint">Sans compte. Le livreur vous appelle à l’arrivée.</span>
+                <span className="mc-hint">{inApp() ? 'Le livreur vous appelle à l’arrivée.' : 'Sans compte. Le livreur vous appelle à l’arrivée.'}</span>
                 <input type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="mc-hp" value={website} onChange={e => setWebsite(e.target.value)} />
               </section>
 
@@ -446,6 +450,7 @@ function Sent({ result }) {
           <Link to="/market">Continuer</Link>
         </div>
       </div>
+      {result.id && <AfterOrderSheet path={`/suivi/${result.id}`} />}
     </div>
   )
 }

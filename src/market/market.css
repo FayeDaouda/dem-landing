@@ -699,3 +699,22 @@
   .mc-pay button { height: 70px; font-size: 12px; }
   .mc-sum .tot strong:last-child { font-size: 22px; }
 }
+
+/* ── Téléphone : défilement fluide et doigts (audit mobile du 14/12) ── */
+@media (max-width: 720px) {
+  /* iOS zoome sur un champ en dessous de 16 px */
+  .mk-search input { font-size: 16px; }
+  /* Le flou recalculé à chaque image sous un en-tête collant saccade sur
+     les petits Android : fond presque plein, même rendu à l'œil */
+  .mk-head { background: rgba(255,255,255,.97); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .ad-head { background: rgba(255,255,255,.98); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .mk-pill { background: #03045E; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  /* Zones de toucher de 44 px sans changer le dessin */
+  .mk-dots-m button, .mk-tabs button, .mk-qty button { position: relative; }
+  .mk-add-m::after, .mk-dots-m button::after, .mk-tabs button::after, .mk-qty button::after { content: ''; position: absolute; inset: -7px; }
+  .mk-add-m { position: relative; }
+  .mk-dots-m button::after { inset: -19px -3px; }
+  .mk-qty button::after { inset: -7px 0; }
+  .mc-sheet-box { max-height: calc(100dvh - 32px); }
+}
+.mk, .mg { min-height: 100dvh; }

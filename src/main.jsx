@@ -22,6 +22,7 @@ import OrderRequest from './OrderRequest.jsx'
 import NotFound from './pages/NotFound.jsx'
 import Developpeurs from './pages/Developpeurs.jsx'
 import AmbassadorInvite from './pages/AmbassadorInvite.jsx'
+import { initAppMode } from './market/appBridge.js'
 
 // Chargé à la demande : la carte (Leaflet) n'alourdit pas le reste du site
 const Tracking = lazy(() => import('./Tracking.jsx'))
@@ -46,6 +47,9 @@ function SiteLayout() {
     </>
   )
 }
+
+// Ouvert depuis l'app DEM : infos du compte reçues dans l'adresse
+initAppMode()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

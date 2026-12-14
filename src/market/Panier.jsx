@@ -9,6 +9,7 @@ import { price } from './ui.jsx'
 import { quoteGroup } from './api.js'
 import { Arrow, MotoIco, Pin, Tile, GridLines } from './group.jsx'
 import { useLightPage } from '../shop/ui.jsx'
+import { AppBanner } from './appUi.jsx'
 import { fetchMerchant, fetchProducts } from '../shop/boutique/api.js'
 import { loadClient, shopStatus } from '../shop/boutique/format.js'
 
@@ -65,6 +66,7 @@ export default function Panier() {
 
   return (
     <div className="mg">
+      <AppBanner />
       <div className="mg-dark" style={{ padding: '18px 18px 58px' }}>
         <GridLines h={300} />
         <div className="mg-col">

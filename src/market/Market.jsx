@@ -9,6 +9,7 @@ import { fetchHome, fetchProducts, adClick } from './api.js'
 import { useCart, useFavorites, useStickyHeader, useScrolled } from './store.js'
 import { PATHS, Svg, Moto, Pic, Avatar, ProductCard, price, universeIcon } from './ui.jsx'
 import { CartDock } from './group.jsx'
+import { AppBanner } from './appUi.jsx'
 import { recentOrders, useLightPage } from '../shop/ui.jsx'
 import { loadClient, plural } from '../shop/boutique/format.js'
 
@@ -121,6 +122,7 @@ export default function Market() {
 
   return (
     <div className={`mk${cart.count ? ' has-cart' : ''}`}>
+      <AppBanner />
       <div className="mk-top">
         <div className="wrap">
           <span><Moto size={16} stroke="#48CAE4" width={1.8} />Livraison à moto dans tout Dakar · Prix affiché avant de payer</span>

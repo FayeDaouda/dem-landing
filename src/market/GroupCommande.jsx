@@ -12,6 +12,8 @@ import { AddressSheet } from './Commande.jsx'
 import { Arrow, Check, GridLines, MotoIco, Pin, Tile } from './group.jsx'
 import { isValidSenegalMobile, localPhoneDigits, formatLocalPhone, useLightPage } from '../shop/ui.jsx'
 import { loadClient, saveClient } from '../shop/boutique/format.js'
+import { AccountAddresses, AccountPill, AppBanner } from './appUi.jsx'
+import { inApp } from './appBridge.js'
 
 const PREP_MIN = 10 // préparation ajoutée au trajet
 const STOP_MIN = 5 // par retrait en plus
@@ -96,7 +98,7 @@ export default function GroupCommande() {
       })
       saveClient({ name: name.trim(), phone, address: address.trim(), coords, landmark: landmark.trim() })
       if (!r.id) { navigate('/market'); return }
-      navigate(`/market/suivi/${r.id}`, { replace: true })
+      navigate(`/market/suivi/${r.id}`, { replace: true, state: { justOrdered: true } })
       cart.clear()
     } catch (e) {
       if (e.code === 'DELIVERY_PRICE_CHANGED') { setNonce(x => x + 1); setError('Le prix de la livraison a changé. Vérifiez le total puis confirmez à nouveau.') }
@@ -113,6 +115,7 @@ export default function GroupCommande() {
 
   return (
     <div className="mg">
+      <AppBanner />
       <header className="mg-dark mg-hero">
         <GridLines h={350} />
         <div className="map" aria-hidden="true">
@@ -158,13 +161,14 @@ export default function GroupCommande() {
                   </span>
                   <button type="button" className={coords ? 'mg-edit' : 'mg-edit primary'} onClick={() => setEditing(true)}>{coords ? 'Modifier' : 'Choisir'}</button>
                 </div>
+                <AccountAddresses current={coords} onPick={a => { setAddress(a.address); setCoords({ lat: a.lat, lng: a.lng }); if (a.landmark) setLandmark(a.landmark) }} />
                 <label className="mg-field">Point de repère
                   <input type="text" value={landmark} maxLength={120} placeholder="Ex. en face de la pharmacie, portail bleu" onChange={e => setLandmark(e.target.value)} />
                 </label>
               </section>
 
               <section className="mg-card mg-pad mg-rise" style={{ animationDelay: '.2s' }} aria-label="Vos coordonnées">
-                <span className="mg-kicker">VOS COORDONNÉES</span>
+                <span className="mg-kicker dap-h">VOS COORDONNÉES<AccountPill /></span>
                 <label className="mg-field">Prénom et nom
                   <input type="text" value={name} maxLength={80} autoComplete="name" onChange={e => setName(e.target.value)} />
                 </label>
@@ -174,7 +178,7 @@ export default function GroupCommande() {
                     <input type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="77 123 45 67" value={formatLocalPhone(phone)} onChange={e => setPhone(localPhoneDigits(e.target.value))} />
                   </span>
                 </label>
-                <span className="mg-muted">Sans compte. Le coursier vous appelle à l’arrivée.</span>
+                <span className="mg-muted">{inApp() ? 'Le coursier vous appelle à l’arrivée.' : 'Sans compte. Le coursier vous appelle à l’arrivée.'}</span>
                 <input type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="mg-hp" value={website} onChange={e => setWebsite(e.target.value)} />
               </section>
 
