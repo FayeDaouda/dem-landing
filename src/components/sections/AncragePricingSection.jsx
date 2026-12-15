@@ -1,16 +1,14 @@
 import React from 'react';
 import MiniTitleWithBar from '../atoms/MiniTitleWithBar.jsx';
 
-export default function AncragePricingSection() {
-  return (
-    <section className="px-6 lg:px-16 border-b border-black/10 bg-white font-['DM_Sans',sans-serif] pb-20 lg:pb-32 pt-20 lg:pt-32">
-      <div className="max-w-[1400px] mx-auto">
-        <div className="border border-black/10 bg-slate-50 p-8 sm:p-12 lg:p-16">
-          {/* Grille de synthèse d'ancrage */}
-          <div className="border border-black/10 bg-white p-6 sm:p-8">
-            <h4 className="text-sm font-bold uppercase tracking-widest text-[#0086C8] mb-4 font-['DM_Sans',sans-serif]">
-              Synthèse de la grille tarifaire & Positionnement
-            </h4>
+export default function AncragePricingSection({ embedded = false }) {
+  const content = (
+    <div className={`border border-black/10 bg-slate-50 p-8 sm:p-12 lg:p-16 ${embedded ? 'mb-16' : ''}`}>
+      {/* Grille de synthèse d'ancrage */}
+      <div className="border border-black/10 bg-white p-6 sm:p-8">
+        <h4 className="text-sm font-bold uppercase tracking-widest text-[#0086C8] mb-4 font-['DM_Sans',sans-serif]">
+          Synthèse de la grille tarifaire &amp; Positionnement
+        </h4>
             
             <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-black/10 border border-black/10">
               <div className="p-5">
@@ -19,7 +17,7 @@ export default function AncragePricingSection() {
                     DEM Pro Starter
                   </span>
                   <span className="px-1.5 py-0.5 bg-black text-[#FFD700] text-[9px] font-mono font-black uppercase">
-                    Découverte -30%
+                    Promo Découverte -30%
                   </span>
                 </div>
                 <span className="text-xs font-bold text-slate-400 line-through block">9 900 FCFA / mois</span>
@@ -40,7 +38,7 @@ export default function AncragePricingSection() {
                     DEM Pro Business (Cible)
                   </span>
                   <span className="px-1.5 py-0.5 bg-black text-[#FFD700] text-[9px] font-mono font-black uppercase">
-                    Découverte -30%
+                    Promo Découverte -30%
                   </span>
                 </div>
                 <span className="text-xs font-bold text-slate-500 line-through block">15 900 FCFA / mois</span>
@@ -61,7 +59,7 @@ export default function AncragePricingSection() {
                     DEM Pro Premium · API
                   </span>
                   <span className="px-1.5 py-0.5 bg-black text-[#FFD700] text-[9px] font-mono font-black uppercase">
-                    Découverte -30%
+                    Promo Découverte -30%
                   </span>
                 </div>
                 <span className="text-xs font-bold text-slate-400 line-through block">34 900 FCFA / mois</span>
@@ -80,8 +78,16 @@ export default function AncragePricingSection() {
             <p className="text-xs text-slate-500 mt-4 m-0 leading-relaxed italic font-['Poppins',sans-serif]">
               Chaque formule s'adapte à votre activité. Prenez celle dont vous avez besoin aujourd'hui, et DEM vous accompagne à chaque étape. À votre rythme, avec DEM à vos côtés.
             </p>
-          </div>
-        </div>
+      </div>
+    </div>
+  );
+
+  if (embedded) return content;
+
+  return (
+    <section className="px-6 lg:px-16 border-b border-black/10 bg-white font-['DM_Sans',sans-serif] pb-20 lg:pb-32 pt-20 lg:pt-32">
+      <div className="max-w-[1400px] mx-auto">
+        {content}
       </div>
     </section>
   );

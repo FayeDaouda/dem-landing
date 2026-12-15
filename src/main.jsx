@@ -15,6 +15,7 @@ import Contact from './pages/Contact.jsx'
 import Actualites from './pages/Actualites.jsx'
 import Download from './pages/Download.jsx'
 import EssaiGratuitDemPro from './pages/EssaiGratuitDemPro.jsx'
+import TutoMaxIt from './pages/TutoMaxIt.jsx'
 import Privacy from './Privacy.jsx'
 import Terms from './Terms.jsx'
 import DeleteAccount from './DeleteAccount.jsx'
@@ -66,6 +67,8 @@ createRoot(document.getElementById('root')).render(
           <Route path="/download" element={<Download />} />
           <Route path="/essai-gratuit-dem-pro" element={<EssaiGratuitDemPro />} />
           <Route path="/essai-gratuit" element={<EssaiGratuitDemPro />} />
+          <Route path="/max-it" element={<TutoMaxIt />} />
+          <Route path="/tuto-max-it" element={<TutoMaxIt />} />
           {/* Documentation de l'API DEM (lien de l'écran « API DEM » de l'app DEM Pro) */}
           <Route path="/developpeurs" element={<Developpeurs />} />
           <Route path="/developers" element={<Developpeurs />} />

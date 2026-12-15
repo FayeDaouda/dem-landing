@@ -2350,6 +2350,13 @@ export default function CommanderCourse() {
                ================================================================ */}
             {step === 'tracking' && (
               <div className="space-y-4">
+                <div className="bg-[#021520] text-white px-4 py-2.5 flex items-center justify-center gap-2 -mx-5 -mt-5 sm:-mx-7 sm:-mt-7 mb-4 border-b border-slate-200">
+                  <Package size={15} className="text-[#00D2FF]" />
+                  <span className="text-xs font-extrabold uppercase tracking-widest">
+                    Bon de livraison
+                  </span>
+                </div>
+
                 <div className="flex items-center justify-between border-b border-slate-200 pb-3">
                   <div>
                     <span className="text-[11px] font-semibold text-[#0086C8] block">
@@ -2381,31 +2388,31 @@ export default function CommanderCourse() {
                     PENDING: {
                       title: "Recherche d'un coursier proche…",
                       desc: 'Nous notifions les coursiers DEM disponibles autour du départ.',
-                      color: '#0086C8',
+                      color: '#0066CC',
                       stepIdx: 1,
                     },
                     SCHEDULED: {
                       title: 'Course programmée',
                       desc: 'Votre course est enregistrée et sera lancée à l’heure prévue.',
-                      color: '#0086C8',
+                      color: '#0066CC',
                       stepIdx: 1,
                     },
                     ACCEPTED: {
                       title: 'Coursier en route vers le départ',
                       desc: 'Un coursier a accepté votre course et arrive au point de collecte.',
-                      color: '#D97706',
+                      color: '#38BDF8',
                       stepIdx: 2,
                     },
                     PICKED_UP: {
                       title: 'Colis récupéré · En livraison',
                       desc: 'Votre coursier est en route vers le destinataire.',
-                      color: '#059669',
+                      color: '#F97316',
                       stepIdx: 3,
                     },
                     DELIVERED: {
                       title: 'Course livrée avec succès !',
                       desc: 'Le colis a été remis au destinataire. Merci !',
-                      color: '#059669',
+                      color: '#16A34A',
                       stepIdx: 4,
                     },
                     CANCELLED: {
@@ -2417,7 +2424,7 @@ export default function CommanderCourse() {
                   }[st] || {
                     title: 'Mise à jour du statut…',
                     desc: 'Connexion au serveur DEM…',
-                    color: '#0086C8',
+                    color: '#0066CC',
                     stepIdx: 1,
                   };
 
@@ -2425,15 +2432,15 @@ export default function CommanderCourse() {
                     <div
                       className="p-4 border"
                       style={{
-                        borderColor: `${statusConfig.color}35`,
-                        backgroundColor: `${statusConfig.color}0C`,
+                        borderColor: `${statusConfig.color}45`,
+                        backgroundColor: `${statusConfig.color}12`,
                       }}
                     >
                       <div className="flex items-center gap-2.5 mb-1.5">
                         {st === 'PENDING' ? (
-                          <RefreshCw size={17} className="animate-spin text-[#0086C8] shrink-0" />
+                          <RefreshCw size={17} style={{ color: statusConfig.color }} className="animate-spin shrink-0" />
                         ) : st === 'DELIVERED' ? (
-                          <CheckCircle2 size={17} className="text-emerald-600 shrink-0" />
+                          <CheckCircle2 size={17} style={{ color: statusConfig.color }} className="shrink-0" />
                         ) : (
                           <Truck size={17} style={{ color: statusConfig.color }} className="shrink-0" />
                         )}
@@ -2445,14 +2452,19 @@ export default function CommanderCourse() {
 
                       {st !== 'CANCELLED' && (
                         <div className="grid grid-cols-4 gap-1.5 mt-4">
-                          {['Recherche', 'Acceptée', 'En route', 'Livrée'].map((lbl, idx) => {
+                          {[
+                            { lbl: 'Recherche', color: '#0066CC' },
+                            { lbl: 'Acceptée', color: '#38BDF8' },
+                            { lbl: 'En route', color: '#F97316' },
+                            { lbl: 'Livrée', color: '#16A34A' },
+                          ].map(({ lbl, color }, idx) => {
                             const reached = statusConfig.stepIdx >= idx + 1;
                             return (
                               <div key={lbl}>
                                 <div
                                   className="h-1.5 mb-1 transition-all"
                                   style={{
-                                    backgroundColor: reached ? statusConfig.color : '#E2E8F0',
+                                    backgroundColor: reached ? color : '#E2E8F0',
                                   }}
                                 />
                                 <span
@@ -2544,7 +2556,7 @@ export default function CommanderCourse() {
                     className="flex-1 py-3 px-4 bg-slate-100 hover:bg-slate-200 text-[#021520] text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
                   >
                     {copiedLink ? <Check size={15} className="text-emerald-600" /> : <Copy size={15} className="text-[#0086C8]" />}
-                    <span>{copiedLink ? 'Lien copié !' : 'Partager le suivi'}</span>
+                    <span>{copiedLink ? 'Lien copié !' : 'Partager le lien de suivi'}</span>
                   </button>
 
                   {token &&
@@ -2562,6 +2574,28 @@ export default function CommanderCourse() {
               </div>
             )}
             </fieldset>
+
+            {/* ── TÉLÉCHARGER L'APP DEM (VISIBLE EN PERMANENCE) ── */}
+            <div className="mt-5 pt-5 border-t border-slate-200">
+              <div className="p-4 bg-[#0086C8] text-white border border-[#006091] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white block">
+                    Télécharger l&apos;app DEM
+                  </span>
+                  <span className="text-[11px] text-white/85 block">
+                    Suivi en direct, historique et notifications mobile.
+                  </span>
+                </div>
+
+                <Link
+                  to="/download"
+                  className="px-4 py-2.5 bg-white hover:bg-[#021520] !text-[#0086C8] hover:!text-white font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors shrink-0 shadow-sm"
+                >
+                  <span>Télécharger</span>
+                  <ChevronRight size={15} />
+                </Link>
+              </div>
+            </div>
           </div>
 
           {/* ── COLONNE DROITE : CARTE INTERACTIVE ── */}

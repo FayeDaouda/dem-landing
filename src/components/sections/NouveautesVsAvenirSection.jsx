@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import MiniTitleWithBar from '../atoms/MiniTitleWithBar.jsx';
+import maxItLogo from '../../assets/img/logoPartenaires/maxIt.png';
 import {
   Smartphone,
   Globe,
@@ -24,6 +25,13 @@ const NOUVEAUTES = [
     title: 'DEM EST MAINTENANT SUR MAX IT',
     desc: "Retrouvez DEM directement depuis l'application Max it d'Orange pour commander vos courses en un geste, au cœur de votre quotidien numérique.",
     icon: Smartphone,
+    logo: maxItLogo,
+    logoAlt: "Logo Max it d'Orange",
+    cta: {
+      label: 'Comment ça marche',
+      to: '/max-it',
+      className: 'bg-[#FF7900] hover:bg-[#E06800] !text-white hover:!text-white',
+    },
   },
   {
     num: '02',
@@ -37,12 +45,6 @@ const NOUVEAUTES = [
   },
   {
     num: '03',
-    title: 'AMBASSADEURS DEM',
-    desc: "Lancement du programme Ambassadeurs DEM : une communauté engagée qui fait découvrir la livraison express DEM partout à Dakar.",
-    icon: Award,
-  },
-  {
-    num: '04',
     title: 'API DEM PRO',
     desc: "Connectez directement votre site e-commerce ou votre application à la flotte DEM : création de courses automatique, tarif en direct et suivi temps réel (inclus en DEM Pro Premium).",
     icon: Code2,
@@ -52,13 +54,13 @@ const NOUVEAUTES = [
     },
   },
   {
-    num: '05',
+    num: '04',
     title: 'DEM PRO : FORMULES MENSUELLES & 0 % COMMISSION',
     desc: "Des formules mensuelles désormais disponibles (en plus de l'hebdomadaire), toujours avec 0 % de commission sur chacune de vos ventes.",
     icon: Briefcase,
   },
   {
-    num: '06',
+    num: '05',
     title: "LA FLOTTE DEM S'EST AGRANDIE",
     desc: "Une flotte renforcée avec 15 motos internes et plus de 100 coursiers indépendants en externe pour des prises en charge encore plus rapides.",
     icon: Bike,
@@ -86,6 +88,13 @@ const A_VENIR = [
     title: 'AGRANDISSEMENT DE LA FLOTTE ÉLECTRIQUE & SACS ISOTHERMES',
     desc: "Arrivée de nouvelles motos électriques et équipement en sacs isothermes dédiés pour livrer vos plats chauds et produits frais à la bonne température.",
     icon: Flame,
+  },
+  {
+    num: '04',
+    tag: 'COMMUNAUTÉ',
+    title: 'AMBASSADEURS DEM',
+    desc: "Lancement prochain du programme Ambassadeurs DEM : une communauté engagée qui fait découvrir la livraison express DEM partout à Dakar.",
+    icon: Award,
   },
 ];
 
@@ -262,9 +271,19 @@ export default function NouveautesVsAvenirSection() {
                     <span className="absolute top-4 right-4 text-[11px] font-mono font-bold text-[#0086C8]/40 select-none">
                       {item.num}
                     </span>
-                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-none bg-cyan/20 text-[#0086C8] flex items-center justify-center shrink-0 border border-cyan/30">
-                      <Icon size={20} />
-                    </div>
+                    {item.logo ? (
+                      <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-none bg-white flex items-center justify-center shrink-0 border border-black/15 p-1 overflow-hidden">
+                        <img
+                          src={item.logo}
+                          alt={item.logoAlt || item.title}
+                          className="w-full h-full object-contain"
+                        />
+                      </div>
+                    ) : (
+                      <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-none bg-cyan/20 text-[#0086C8] flex items-center justify-center shrink-0 border border-cyan/30">
+                        <Icon size={20} />
+                      </div>
+                    )}
                     <div className="flex-1 pr-6">
                       <h4 className="text-base sm:text-lg font-bold uppercase text-dark mb-2 font-['DM_Sans',sans-serif] leading-snug">
                         {item.title}
@@ -275,7 +294,10 @@ export default function NouveautesVsAvenirSection() {
                       {item.cta && (
                         <Link
                           to={item.cta.to}
-                          className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-[#021520] hover:bg-[#0086C8] !text-white hover:!text-white text-[11px] font-extrabold uppercase tracking-wider transition-colors"
+                          className={`mt-4 inline-flex items-center gap-2 px-4 py-2 text-[11px] font-extrabold uppercase tracking-wider transition-colors ${
+                            item.cta.className ||
+                            'bg-[#021520] hover:bg-[#0086C8] !text-white hover:!text-white'
+                          }`}
                         >
                           <span>{item.cta.label}</span>
                           <ArrowRight size={13} />

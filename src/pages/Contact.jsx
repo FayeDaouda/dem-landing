@@ -76,6 +76,15 @@ export default function Contact() {
               <p className="text-xs text-white/60 mt-1">Pour les demandes générales et presse</p>
             </div>
 
+            {/* Partenariats & Offres personnalisées Box */}
+            <div className="p-6 rounded-none bg-white/[0.04] border border-white/10">
+              <span className="text-xs font-bold uppercase tracking-wider text-cyan block mb-1">Partenariats &amp; Offres personnalisées</span>
+              <a href="mailto:partnership@dem.sn" className="text-lg font-bold text-white hover:text-cyan transition-colors">
+                partnership@dem.sn
+              </a>
+              <p className="text-xs text-white/60 mt-1">Pour tout partenariat, contrat entreprise ou offre sur mesure</p>
+            </div>
+
             {/* Téléphone Box */}
             <div className="p-6 rounded-none bg-white/[0.04] border border-white/10">
               <span className="text-xs font-bold uppercase tracking-wider text-cyan block mb-1">Standard Téléphonique</span>

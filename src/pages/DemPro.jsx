@@ -1,11 +1,12 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Code2 } from 'lucide-react';
 import SectionHeading from '../components/atoms/SectionHeading.jsx';
 import PageHeroSection from '../components/sections/PageHeroSection.jsx';
 import DemProInterfaceGallery from '../components/sections/DemProInterfaceGallery.jsx';
 import AvantagesDemProSection from '../components/sections/AvantagesDemProSection.jsx';
 import TerrainVsDemSection from '../components/sections/TerrainVsDemSection.jsx';
 import PricingDemPro from '../components/sections/PricingDemPro.jsx';
-import AncragePricingSection from '../components/sections/AncragePricingSection.jsx';
 import DownloadAppCTA from '../components/sections/DownloadAppCTA.jsx';
 import ContactCTA from '../components/sections/ContactCTA.jsx';
 
@@ -33,8 +34,8 @@ export default function DemPro() {
             <SectionHeading
               align="left"
               titleTag="h3"
-              subtitle="Offre API · Nouveau"
-              title="Maintenant DEM a son API : branchez-la à"
+              subtitle="Nouveauté · API DEM"
+              title="Connectez l'API DEM directement à"
               highlight="votre site."
               titleColor="text-white"
               highlightClassName="text-[#00D2FF]"
@@ -45,8 +46,19 @@ export default function DemPro() {
             />
 
             <p className="text-sm sm:text-base text-white/80 leading-relaxed font-['Poppins',sans-serif] m-0">
-              Connectez votre site e-commerce ou votre application directement à la flotte DEM pour automatiser vos livraisons, inclus dans l'offre <strong className="text-white">DEM Pro Premium</strong> avec accompagnement technique.
+              Automatisez vos livraisons en reliant votre site e-commerce ou votre application à la flotte DEM. Inclus dans l&apos;offre <strong className="text-white">DEM Pro Premium</strong>, avec l&apos;accompagnement de notre équipe technique.
             </p>
+
+            <div className="mt-6">
+              <Link
+                to="/api"
+                className="inline-flex items-center gap-2.5 px-5 py-3 bg-[#00D2FF] hover:bg-white !text-[#021520] font-extrabold text-xs uppercase tracking-wider transition-colors"
+              >
+                <Code2 size={15} className="shrink-0" />
+                <span>Récupérer mes accès API</span>
+                <ArrowRight size={15} className="shrink-0" />
+              </Link>
+            </div>
           </div>
         }
       />
@@ -63,9 +75,6 @@ export default function DemPro() {
 
       {/* ── 3. COMPARATIF EN 2 COLONNES : PROBLÈMES TERRAIN VS SOLUTIONS DEM ── */}
       <TerrainVsDemSection />
-      
-      {/* ── 4b. MÉCANIQUE D'ANCRAGE ── */}
-      <AncragePricingSection />
 
       {/* ── 5. SECTION TÉLÉCHARGEMENT & ONBOARDING DEM PRO ── */}
       <DownloadAppCTA

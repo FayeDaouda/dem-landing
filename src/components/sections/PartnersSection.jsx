@@ -19,6 +19,7 @@ import spectro from "../../assets/img/logoPartenaires/spectro.jpeg"
 import wati from "../../assets/img/logoPartenaires/wati.png"
 import orange from "../../assets/img/logoPartenaires/orange.png"
 import maxIt from "../../assets/img/logoPartenaires/maxIt.png"
+import maraz from "../../assets/img/logoPartenaires/maraz.jpeg"
 
 
 const PARTNERS = [
@@ -39,6 +40,7 @@ const PARTNERS = [
     { name: "Revoo", category: "Mobilité", image: revoo },
     { name: "Spectro", category: "Technologie", image: spectro },
     { name: "Wati", category: "Distribution", image: wati },
+    { name: "Maraz", category: "Partenaire", image: maraz },
 ];
 
 export default function PartnersSection() {

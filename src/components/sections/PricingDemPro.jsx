@@ -2,15 +2,38 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Check, ArrowRight, Code2, Sparkles, Tag, Webhook, Terminal } from 'lucide-react';
+import { Check, ArrowRight, Code2, Sparkles, Tag, Webhook, Terminal, Clock } from 'lucide-react';
 import MiniTitleWithBar from '../atoms/MiniTitleWithBar.jsx';
 import SectionHeading from '../atoms/SectionHeading.jsx';
+import AncragePricingSection from './AncragePricingSection.jsx';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function PricingDemPro({ onSelectPlan }) {
   const sectionRef = useRef(null);
   const [billingCycle, setBillingCycle] = useState('monthly'); // 'monthly' | 'weekly'
+  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+
+  // Compte à rebours dynamique jusqu'au 31 janvier à 23h59:59
+  useEffect(() => {
+    const now = new Date();
+    const targetYear = now.getMonth() === 0 ? now.getFullYear() : now.getFullYear() + 1;
+    const targetTime = new Date(targetYear, 0, 31, 23, 59, 59).getTime();
+
+    const updateCountdown = () => {
+      const diff = Math.max(0, targetTime - Date.now());
+      setTimeLeft({
+        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+        minutes: Math.floor((diff / (1000 * 60)) % 60),
+        seconds: Math.floor((diff / 1000) % 60),
+      });
+    };
+
+    updateCountdown();
+    const timer = setInterval(updateCountdown, 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -282,7 +305,7 @@ export default function PricingDemPro({ onSelectPlan }) {
               >
                 <span>Mensuel</span>
                 <span className="px-1.5 py-0.5 bg-cyan text-dark text-[9px] font-mono font-black">
-                  DÉCOUVERTE -30%
+                  PROMO DÉCOUVERTE -30%
                 </span>
               </button>
               <button
@@ -300,6 +323,49 @@ export default function PricingDemPro({ onSelectPlan }) {
           </div>
         </div>
 
+
+        {/* ── 2. BANDEAU PROMO DÉCOUVERTE + COMPTE À REBOURS (FIN LE 31 JANVIER) ── */}
+        <div className="mb-10 bg-[#021520] text-white border border-cyan/30 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="flex items-start sm:items-center gap-3.5">
+            <div className="w-10 h-10 bg-[#FFD700] text-[#021520] flex items-center justify-center shrink-0">
+              <Clock size={20} strokeWidth={2.5} />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2 mb-1">
+                <span className="px-2 py-0.5 bg-[#FFD700] text-[#021520] text-[10px] font-mono font-black uppercase tracking-widest">
+                  PROMO DÉCOUVERTE · -30 %
+                </span>
+                <span className="text-[11px] font-mono uppercase tracking-wider text-cyan font-bold">
+                  Fin le 31 janvier
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-white/85 font-['Poppins',sans-serif] m-0">
+                Profitez de <strong className="text-white">-30 % sur toutes les formules mensuelles DEM Pro</strong> jusqu&apos;au <strong className="text-[#FFD700]">31 janvier</strong>.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            {[
+              { value: timeLeft.days, label: 'Jours' },
+              { value: timeLeft.hours, label: 'Heures' },
+              { value: timeLeft.minutes, label: 'Min' },
+              { value: timeLeft.seconds, label: 'Sec' },
+            ].map((unit) => (
+              <div
+                key={unit.label}
+                className="min-w-[58px] sm:min-w-[66px] px-2.5 py-2 bg-white/[0.06] border border-white/15 text-center"
+              >
+                <span className="block text-xl sm:text-2xl font-black font-mono tabular-nums text-[#FFD700] leading-none">
+                  {String(unit.value).padStart(2, '0')}
+                </span>
+                <span className="block text-[9px] font-mono uppercase tracking-widest text-white/60 mt-1">
+                  {unit.label}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
 
         {/* ── 3. LES 3 CARTES DE PRICING OFFICIELLES ── */}
         <div data-pr="plans-grid" className="grid grid-cols-1 lg:grid-cols-3 border border-black/10 divide-y lg:divide-y-0 lg:divide-x divide-black/10 bg-white mb-24">
@@ -323,7 +389,7 @@ export default function PricingDemPro({ onSelectPlan }) {
                     {currentPricing.discount ? (
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-black text-[#FFD700] border border-[#FFD700]/60 text-[10px] font-mono font-black uppercase tracking-widest shadow-md">
                         <Tag size={11} className="text-[#FFD700]" />
-                        <span>OFFRE DÉCOUVERTE · {currentPricing.discount}</span>
+                        <span>PROMO DÉCOUVERTE · {currentPricing.discount}</span>
                       </span>
                     ) : (
                       <span
@@ -531,6 +597,9 @@ export default function PricingDemPro({ onSelectPlan }) {
           </div>
         </div>
 
+        {/* ── 3c. SYNTHÈSE DE LA GRILLE TARIFAIRE & POSITIONNEMENT ── */}
+        <AncragePricingSection embedded />
+
         {/* ── 4. TABLEAU COMPARATIF COMPLET (MATRICE DÉTAILLÉE) ── */}
         <div data-pr="comparison" className="border border-black/10 bg-white mb-28">
           
@@ -587,7 +656,7 @@ export default function PricingDemPro({ onSelectPlan }) {
                     </span>
                     {billingCycle === 'monthly' && (
                       <span className="text-[10px] tracking-widest block font-bold uppercase mt-0.5">
-                        OFFRE DÉCOUVERTE · -30%
+                        PROMO DÉCOUVERTE · -30%
                       </span>
                     )}
                   </th>

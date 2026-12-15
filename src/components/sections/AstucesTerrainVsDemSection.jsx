@@ -28,8 +28,8 @@ export default function AstucesTerrainVsDemSection() {
         icon: ShieldAlert
       },
       dem: {
-        title: "OUVREZ DIRECTEMENT UN LIEN DE LOCALISATION",
-        desc: "On vous envoie un lien de localisation DEM ? Cliquez dessus pour l'ouvrir directement dans l'application et lancer votre course sans ressaisir l'adresse.",
+        title: "ENVOYEZ VOTRE LOCALISATION À L'EXPÉDITEUR DEPUIS DEM",
+        desc: "Depuis DEM, envoyez directement votre localisation exacte à l'expéditeur en un clic : il reçoit votre position précise et lance la course sans ressaisir l'adresse.",
         icon: Link2
       }
     },

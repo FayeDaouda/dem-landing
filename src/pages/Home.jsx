@@ -67,6 +67,9 @@ export default function Home() {
       {/* ── MISSION ── */}
       <Mission />
 
+      {/* ── PARTNERS SECTION ── */}
+      <PartnersSection />
+
       {/* ── HORIZONTAL GALLERY ── */}
       <HorizontalGallery theme="white" />
 
@@ -102,9 +105,6 @@ export default function Home() {
           />
         </div>
       </section> */}
-
-      {/* ── PARTNERS SECTION ── */}
-      <PartnersSection />
 
       {/* ── CONTACT CTA SECTION (Watermark CONTACT) ── */}
       <ContactCTA
