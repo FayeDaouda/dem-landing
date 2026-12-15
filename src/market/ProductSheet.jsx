@@ -9,6 +9,7 @@ import { fetchProducts } from './api.js'
 import { PATHS, Svg, price } from './ui.jsx'
 import { initials } from './group.jsx'
 import { safeImage } from '../shop/boutique/format.js'
+import { ReportProduct } from './report.jsx'
 
 // Produits déjà affichés, par id (la fiche se rouvre sans rechargement)
 const seen = new Map()
@@ -192,6 +193,8 @@ export function ProductSheet({ p, icon, cart, fav, onClose, onOpen }) {
               </div>
             </section>
           )}
+
+          <ReportProduct key={p.id} productId={p.id} />
         </div>
 
         <div className="mm-foot">
