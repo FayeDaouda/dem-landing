@@ -305,6 +305,29 @@ export default function ChefDeFlotte() {
         contentMiniBar="PARTENAIRES · CHEF DE FLOTTE EXTERNE"
         firstTitle="Estimez vos revenus en intégrant le réseau DEM."
         watermark="FLOTTE"
+        rightContent={
+          <div className="bg-[#021520] text-white p-6 sm:p-8 border border-[#00D2FF]/20 relative overflow-hidden">
+            <div className="absolute top-0 left-0 w-full h-[2px] bg-[#00D2FF]" />
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00D2FF] mb-3 font-['Raleway',sans-serif]">
+              ESPACE CHEF DE FLOTTE
+            </p>
+            <h2 className="text-xl sm:text-2xl font-extrabold leading-tight font-['DM_Sans',sans-serif] text-white mb-2">
+              Vous êtes chef de flotte ?
+            </h2>
+            <p className="text-sm text-slate-300 leading-relaxed mb-6">
+              Connectez-vous pour suivre vos coursiers, vos pass prépayés et vos revenus en temps réel.
+            </p>
+            <a
+              href="https://admin.dem.sn/fleet/login"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full inline-flex items-center justify-center gap-2.5 bg-[#00D2FF] hover:bg-white !text-[#021520] hover:!text-[#021520] px-6 py-3.5 text-xs font-extrabold uppercase tracking-[0.14em] transition-colors"
+            >
+              <span>Accéder à votre espace ici</span>
+              <ArrowRight className="w-4 h-4 shrink-0" />
+            </a>
+          </div>
+        }
       />
 
       {/* ── 5. SIMULATEUR DYNAMIQUE DE RENTABILITÉ FLOTTE (OFFICIEL DOSSIER) ── */}
