@@ -12,6 +12,7 @@ import { PATHS, Svg, Moto, Avatar, ProductCard, price, universeIcon } from './ui
 import { CartDock } from './group.jsx'
 import { CatMarquee, LiveSearch, MiniCard, isPhone } from './mobileHome.jsx'
 import { AppBanner } from './appUi.jsx'
+import { VisitorsBadge } from './visitors.jsx'
 import { MarketTabs, liveOrders, trackPath } from './tabs.jsx'
 import { ProductSheet, useProductSheet } from './ProductSheet.jsx'
 import { recentOrders, useLightPage } from '../shop/ui.jsx'
@@ -216,6 +217,8 @@ export default function Market() {
       </header>
 
       <main className="wrap mk-main">
+        <VisitorsBadge />
+
         {universes.length > 0 && (
           <section aria-label="Catégories" className="mm-cats mm-only-m">
             <div className="mm-cats-head">
