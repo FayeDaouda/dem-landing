@@ -132,3 +132,34 @@ html.in-app .pn-head { padding-top: 12px; }
   .mc-sheet { align-items: flex-end; padding: 0; }
   .mc-sheet-box { width: 100%; max-height: calc(100dvh - 24px); border-radius: 30px 30px 0 0; padding: 12px 18px max(18px, env(safe-area-inset-bottom)); animation: pn-up .4s cubic-bezier(.2,.8,.2,1) both; }
 }
+
+/* Retours iPhone du 14/12 */
+.pc-val input:focus-visible, .pc-landmark input:focus-visible { outline: none; }
+/* Saisie (nom, téléphone, repère, adresse) : le bouton du bas ne couvre pas le champ */
+.pn:has(input:focus) .pn-foot { display: none; }
+/* Dans l'app, la barre de l'app a déjà son bouton retour */
+html.in-app .pn-head > a.pn-ib.cyan { visibility: hidden; pointer-events: none; }
+html.in-app .pn-head { padding-top: 10px; padding-bottom: 10px; }
+.pc-pay button { min-height: 92px; font-size: 13px; }
+
+/* ── Style DEM Pro (retours du 14/12) : un seul contour sur les champs,
+   fenêtre d'adresse comme celle de DEM Pro dans l'app ───────────────── */
+.pc-val input, .pc-landmark input, .pc-landmark input:focus { box-shadow: none; }
+.pc-val input { border: 1.5px solid #00B4D8; }
+.mc-search { height: 50px; border-radius: 12px; background: #EEF3F8; border: 1px solid #E3EAF2; box-shadow: none; }
+.mc-search:focus-within { background: #FFFFFF; border: 1.5px solid #00B4D8; box-shadow: none; }
+.mc-search svg { stroke: #5A6480; }
+.mc-sheet-box { gap: 12px; }
+.mc-sheet-head button { width: 36px; height: 36px; background: #EEF3F8; }
+.pc-sheet-ttl strong { font-size: 18px; }
+.mc-opt { padding: 12px; border-radius: 18px; border: 1px solid #E3EAF2; background: #FFFFFF; font-size: 13.5px; }
+.mc-opt:hover { background: #F2FBFD; }
+.mc-opt .mc-ico { width: 38px; height: 38px; border-radius: 11px; background: #EEF7FB; }
+.mc-opt .mc-ico svg { stroke: #0077B6; }
+.mc-sugg { border-radius: 18px; border: 1px solid #E3EAF2; overflow: hidden; }
+.pc-grip { width: 36px; height: 4px; background: #E3EAF2; }
+.pc-fold { gap: 10px; }
+.pc-fold-btn { all: unset; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; cursor: pointer; }
+.pc-fold-btn:disabled { cursor: default; }
+.pc-fold-sum { font-size: 13px; font-weight: 700; color: #03045E; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc-chev { flex: none; width: 32px; height: 32px; border: 0; border-radius: 10px; background: #F2FBFD; display: flex; align-items: center; justify-content: center; }

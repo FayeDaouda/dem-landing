@@ -65,9 +65,9 @@ export function CatMarquee({ items, onPick }) {
   }, [items.length])
 
   // Deux tours de la liste : la boucle ne se voit pas
-  const loop = items.length > 3 ? [...items, ...items] : items
+  const loop = items.length > 4 ? [...items, ...items] : items
   return (
-    <div className="mm-marq" ref={row}>
+    <div className={`mm-marq${items.length <= 4 ? ' few' : ''}`} ref={row}>
       {loop.map((c, i) => {
         const copy = i >= items.length
         return (

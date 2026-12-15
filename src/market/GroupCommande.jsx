@@ -4,6 +4,7 @@
 // est revérifié à l'envoi (POST /public/market/group).
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { LandmarkField, uploadLandmarkVoice, useVoiceNote } from './landmarkVoice.jsx'
 import { PayLogo } from './payLogos.jsx'
 import './market.css'
 import { useCart } from './store.js'
@@ -40,6 +41,7 @@ export default function GroupCommande() {
   const [address, setAddress] = useState(saved?.address || '')
   const [coords, setCoords] = useState(saved?.coords?.lat != null ? saved.coords : null)
   const [landmark, setLandmark] = useState(saved?.landmark || '')
+  const voice = useVoiceNote() // repère vocal, envoyé après la commande
   const [pay, setPay] = useState('WAVE')
   const [quote, setQuote] = useState({ status: 'idle' })
   const [nonce, setNonce] = useState(0)
@@ -100,6 +102,7 @@ export default function GroupCommande() {
       saveClient({ name: name.trim(), phone, address: address.trim(), coords, landmark: landmark.trim() })
       if (!r.id) { navigate('/market'); return }
       rememberOrder({ id: r.id, kind: 'group', merchantId: shops[0]?.id, merchantName: shops.map(s => s.name).join(' + ') })
+      if (voice.blob) await uploadLandmarkVoice('group', r.id, voice.blob)
       navigate(`/market/suivi/${r.id}`, { replace: true, state: { justOrdered: true } })
       cart.clear()
     } catch (e) {
@@ -164,9 +167,7 @@ export default function GroupCommande() {
                   <button type="button" className={coords ? 'mg-edit' : 'mg-edit primary'} onClick={() => setEditing(true)}>{coords ? 'Modifier' : 'Choisir'}</button>
                 </div>
                 <AccountAddresses current={coords} onPick={a => { setAddress(a.address); setCoords({ lat: a.lat, lng: a.lng }); if (a.landmark) setLandmark(a.landmark) }} />
-                <label className="mg-field">Point de repère
-                  <input type="text" value={landmark} maxLength={120} placeholder="Ex. en face de la pharmacie, portail bleu" onChange={e => setLandmark(e.target.value)} />
-                </label>
+                <LandmarkField text={landmark} onText={setLandmark} voice={voice} />
               </section>
 
               <section className="mg-card mg-pad mg-rise" style={{ animationDelay: '.2s' }} aria-label="Vos coordonnées">

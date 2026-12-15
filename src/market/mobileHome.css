@@ -29,7 +29,7 @@
 
   /* Recherche premium */
   .mk.mm-tabs .mk-search { height: 54px; border-radius: 18px; background: #FFFFFF; border: 1.5px solid #CAF0F8; box-shadow: 0 10px 28px -14px rgba(0,119,182,.45); padding: 0 7px 0 16px; transition: border-color .2s, box-shadow .2s; }
-  .mk.mm-tabs .mk-search:focus-within { border-color: #00B4D8; box-shadow: 0 0 0 4px rgba(0,180,216,.14); }
+  .mk.mm-tabs .mk-search:focus-within { border-color: #00B4D8; box-shadow: 0 10px 28px -14px rgba(0,119,182,.45); }
   .mk.mm-tabs .mk-search > svg { stroke: #0077B6; }
   .mk.mm-tabs .mk-search input { font-size: 16px; font-weight: 600; }
   .mm-filter { display: flex; flex: none; width: 40px; height: 40px; border: 0; border-radius: 13px; background: linear-gradient(135deg, #00B4D8, #0077B6); align-items: center; justify-content: center; cursor: pointer; }
@@ -69,3 +69,13 @@
 @media (prefers-reduced-motion: reduce) {
   .mm-marq .ico, .mm-intro, .mm-live { animation: none; }
 }
+
+/* Retours iPhone du 14/12 : un seul cadre autour des champs de recherche */
+.mk .mk-search input:focus, .mk .mk-search input:focus-visible,
+.mc-search input:focus, .mc-search input:focus-visible { outline: none; box-shadow: none; }
+/* Clavier ouvert : rien ne flotte au-dessus (onglets, barre du panier) */
+@media (max-width: 760px) {
+  .mk:has(.mk-search input:focus) .mm-tabbar, .mk:has(.mk-search input:focus) .mk-dock { display: none; }
+}
+/* Peu de catégories : réparties sur la largeur, sans défilement */
+.mm-marq.few { justify-content: space-evenly; }
