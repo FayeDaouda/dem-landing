@@ -7,7 +7,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import './market.css'
 import './mobile.css'
 import { fetchHome, fetchProducts, adClick } from './api.js'
-import { useCart, useFavorites, useStickyHeader, useScrolled } from './store.js'
+import { useCart, useFavorites, useStickyHeader, useScrolled, useSearchSticks } from './store.js'
 import { PATHS, Svg, Moto, Avatar, ProductCard, price, universeIcon } from './ui.jsx'
 import { CartDock } from './group.jsx'
 import { CatMarquee, LiveSearch, MiniCard, isPhone } from './mobileHome.jsx'
@@ -29,6 +29,8 @@ export default function Market() {
   const location = useLocation()
   const navigate = useNavigate()
   const searchRef = useRef(null)
+  const headRef = useRef(null)
+  useSearchSticks(headRef, searchRef)
 
   const [home, setHome] = useState(null)
   const [homeError, setHomeError] = useState(false)
@@ -155,7 +157,7 @@ export default function Market() {
         </div>
       </div>
 
-      <header className={`mk-head${scrolled ? ' is-scrolled' : ''}`}>
+      <header ref={headRef} className={`mk-head${scrolled ? ' is-scrolled' : ''}`}>
         <div className="wrap mk-head-row">
           <Link to="/market" className="mk-logo" aria-label="DEM Market, accueil"><b>DEM</b><span>Market</span></Link>
           <div className="mm-intro mm-only-m">

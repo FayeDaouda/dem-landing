@@ -227,8 +227,10 @@
   .mk-cats { align-items: center; gap: 8px; padding-top: 2px; padding-bottom: 10px; }
   .mk-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .mk-chips::-webkit-scrollbar { display: none; }
-  .mk-head.is-scrolled .mk-where { display: none; }
-  .mk-head.is-scrolled .mk-head-row { padding-top: 8px; padding-bottom: 8px; }
+  /* Téléphone de l'accueil Market : rien ne se replie au défilement
+     (voir useSearchSticks) ; les autres pages gardent l'en-tête resserré */
+  .mk:not(.mm-tabs) .mk-head.is-scrolled .mk-where { display: none; }
+  .mk:not(.mm-tabs) .mk-head.is-scrolled .mk-head-row { padding-top: 8px; padding-bottom: 8px; }
   .mk-chip { height: 38px; }
   .mk-chip svg { display: none; }
 
