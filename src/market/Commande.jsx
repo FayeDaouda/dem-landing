@@ -98,7 +98,7 @@ function SingleCommande() {
         }
         setLoadState('ready')
       })
-      .catch(() => { if (!off) setLoadState('error') })
+      .catch(e => { if (!off) setLoadState(e?.code === 'SHOP_OFFLINE' ? 'offline' : 'error') })
     return () => { off = true }
   }, [shopId]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -230,6 +230,12 @@ function SingleCommande() {
             <strong>Votre panier est vide</strong>
             <p>Ajoutez des produits depuis le Market, puis revenez ici pour commander.</p>
             <Link to="/market" className="pn-go">Découvrir le Market</Link>
+          </section>
+        ) : loadState === 'offline' ? (
+          <section className="pn-card pn-empty">
+            <strong>Boutique momentanément hors ligne</strong>
+            <p>Elle ne prend pas de commande pour le moment. Retirez-la de votre panier ou revenez plus tard.</p>
+            <Link to="/market/panier" className="pn-go">Voir mon panier</Link>
           </section>
         ) : loadState === 'error' ? (
           <section className="pn-card pn-empty">

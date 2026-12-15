@@ -78,7 +78,7 @@ export default function OrderRequest() {
         setPayMethod(arrivalMethods(m)[0]?.value ?? null)
         setLoadState('ready')
       })
-      .catch(() => { if (!cancelled) setLoadState('notfound') })
+      .catch(e => { if (!cancelled) setLoadState(e?.code === 'SHOP_OFFLINE' ? 'offline' : 'notfound') })
     return () => { cancelled = true }
   }, [merchantId])
 
@@ -338,8 +338,8 @@ export default function OrderRequest() {
         onCart={!result && !paused ? focusCart : null}
       />
 
-      {loadState === 'notfound' ? (
-        <NotFoundShop />
+      {loadState === 'notfound' || loadState === 'offline' ? (
+        <NotFoundShop offline={loadState === 'offline'} />
       ) : loadState === 'loading' ? (
         <VitrineSkeleton />
       ) : (
