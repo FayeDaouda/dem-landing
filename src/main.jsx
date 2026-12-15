@@ -35,6 +35,9 @@ const MarketCommande = lazy(() => import('./market/Commande.jsx'))
 const MarketPanier = lazy(() => import('./market/Panier.jsx'))
 const MarketSuivi = lazy(() => import('./market/GroupSuivi.jsx'))
 const MesCommandes = lazy(() => import('./market/MesCommandes.jsx'))
+// Mode maintenance du Market (réglé par le Super) : les pages de navigation
+// et de commande laissent la place à la page de maintenance
+const MarketGate = lazy(() => import('./market/Maintenance.jsx').then(m => ({ default: m.MarketGate })))
 
 // Pages du site : en-tête et pied de page communs.
 function SiteLayout() {
@@ -93,15 +96,15 @@ createRoot(document.getElementById('root')).render(
         <Route path="/commander/:merchantId" element={<OrderRequest />} />
         <Route
           path="/market"
-          element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#F5FAFC' }} />}><Market /></Suspense>}
+          element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#F5FAFC' }} />}><MarketGate><Market /></MarketGate></Suspense>}
         />
         <Route
           path="/market/commande"
-          element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#F5F8FC' }} />}><MarketCommande /></Suspense>}
+          element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#F5F8FC' }} />}><MarketGate><MarketCommande /></MarketGate></Suspense>}
         />
         <Route
           path="/market/panier"
-          element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#F3F7FB' }} />}><MarketPanier /></Suspense>}
+          element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#F3F7FB' }} />}><MarketGate><MarketPanier /></MarketGate></Suspense>}
         />
         <Route
           path="/market/suivi/:id"
@@ -113,7 +116,7 @@ createRoot(document.getElementById('root')).render(
         />
         <Route
           path="/market/autour-de-moi"
-          element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#F5FAFC' }} />}><AutourDeMoi /></Suspense>}
+          element={<Suspense fallback={<div style={{ minHeight: '100vh', background: '#F5FAFC' }} />}><MarketGate><AutourDeMoi /></MarketGate></Suspense>}
         />
         <Route
           path="/suivi/:id"
