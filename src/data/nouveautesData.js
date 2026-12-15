@@ -25,9 +25,9 @@ export const nouveautesData = {
       statusColor: "emerald",
       title: "DEM Pro : trois formules pour chaque activité",
       version: "Déployé",
-      description: "Starter, Business et Premium : DEM Pro évolue avec trois formules adaptées à chaque niveau d'activité, dès 2 300 F par semaine. Boutique en ligne, wallet intégré, factures à votre logo : choisissez celle dont vous avez besoin, et évoluez à votre rythme.",
+      description: "Starter, Business et Premium : DEM Pro évolue avec trois formules adaptées à chaque niveau d'activité, dès 2 900 F par semaine ou 6 900 F par mois (Offre Découverte -30 %). Boutique en ligne, wallet intégré, factures à votre logo : choisissez celle dont vous avez besoin, et évoluez à votre rythme.",
       benefits: [
-        "Trois formules souples (Starter, Business, Premium) dès 2 300 F / semaine",
+        "Trois formules souples (Starter, Business, Premium) dès 2 900 F / semaine ou 6 900 F / mois",
         "Lien de commande partageable et catalogue marchand en ligne",
         "Wallet intégré, factures automatisées et historique complet des ventes"
       ],

@@ -10,7 +10,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function PricingDemPro({ onSelectPlan }) {
   const sectionRef = useRef(null);
-  const [billingCycle, setBillingCycle] = useState('weekly'); // 'weekly' | 'monthly'
+  const [billingCycle, setBillingCycle] = useState('monthly'); // 'monthly' | 'weekly'
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -93,27 +93,25 @@ export default function PricingDemPro({ onSelectPlan }) {
     }
   };
 
-  // Données des 3 cartes d'offres officielles DEM Pro (Nouveaux prix actifs + prix barrés Black Friday)
+  // Données des 3 cartes d'offres officielles DEM Pro (Offre Découverte -30 % sur le mensuel, hebdo au prix normal)
   const plans = [
     {
       key: 'starter',
       name: 'DEM Pro Starter',
       tagline: 'Le tremplin',
-      monthly: { oldPrice: '12 500', price: '9 900', discount: '-21%', unit: 'FCFA / mois', alt: 'ou 2 900 FCFA / semaine' },
-      weekly: { oldPrice: '3 500', price: '2 900', discount: '-17%', unit: 'FCFA / semaine', alt: 'ou 9 900 FCFA / mois' },
+      monthly: { oldPrice: '9 900', price: '6 900', discount: '-30%', unit: 'FCFA / mois', alt: 'ou 2 900 FCFA / semaine' },
+      weekly: { oldPrice: null, price: '2 900', discount: null, unit: 'FCFA / semaine', alt: 'ou 6 900 FCFA / mois (-30%)' },
       badge: 'PRODUIT D\'APPEL',
       isFeatured: false,
       desc: 'Pour démarrer, organiser ses courses et son catalogue privé.',
       highlights: [
-        'Course simple incluse',
-        'Courses groupées (2 simultanées)',
-        'Courses programmées (3 simultanées)',
-        '1 catalogue de 3 produits',
-        'Analytics & filtres : 3 jours',
-        'Compte solo (1 utilisateur)',
-        '3 adresses enregistrées',
-        'Support Standard',
-        'Vente en ligne non incluse (grisé)'
+        'Courses groupées (3 simultanées)',
+        'Courses programmées (2 simultanées)',
+        '1 catalogue · 5 produits max',
+        'Analytics & filtres : 7 jours',
+        '1 téléphone connecté',
+        '2 adresses / points de vente',
+        'Support Standard'
       ],
       ctaText: 'Choisir Starter',
     },
@@ -121,23 +119,24 @@ export default function PricingDemPro({ onSelectPlan }) {
       key: 'business',
       name: 'DEM Pro Business',
       tagline: 'Le best-seller',
-      monthly: { oldPrice: '19 900', price: '15 900', discount: '-20%', unit: 'FCFA / mois', alt: 'ou 4 500 FCFA / semaine' },
-      weekly: { oldPrice: '5 500', price: '4 500', discount: '-18%', unit: 'FCFA / semaine', alt: 'ou 15 900 FCFA / mois' },
+      monthly: { oldPrice: '15 900', price: '10 900', discount: '-30%', unit: 'FCFA / mois', alt: 'ou 4 500 FCFA / semaine' },
+      weekly: { oldPrice: null, price: '4 500', discount: null, unit: 'FCFA / semaine', alt: 'ou 10 900 FCFA / mois (-30%)' },
       badge: 'LE PLUS CHOISI',
       isFeatured: true,
       desc: 'Vendre en ligne, encaisser, analyser. Tout ce qu’un commerçant sérieux veut vraiment.',
       highlights: [
         <span className="bg-dark text-white px-2 py-0.5 font-bold tracking-tight">Toutes les fonctionnalités de l'offre <span className="font-bold text-cyan">Starter</span></span>,
-        'Vente en ligne (lien + paiement)',
-        'Wallet (retrait 100 000 F / sem.)',
-        'Courses groupées (4 simultanées)',
-        'Courses programmées (6 simultanées)',
-        '4 catalogues de 5 produits chacun',
+        'Catalogue partageable · vente en ligne (lien + paiement)',
+        'Wallet (plafond de retrait 150 000 F / sem.)',
+        'Visible sur DEM Market (après validation interne)',
+        'Courses groupées (8 simultanées)',
+        'Courses programmées (8 simultanées)',
+        '5 catalogues · 10 produits / catalogue (50 produits)',
+        'Analytics & filtres : 90 jours',
         'Export CSV + PDF & Factures avec logo',
         'Mes clients (CRM)',
-        'Analytics & filtres : 8 jours',
-        '3 utilisateurs par compte',
-        '5 adresses enregistrées',
+        '3 téléphones connectés en même temps',
+        '10 adresses / points de vente',
         'Support Prioritaire'
       ],
       ctaText: 'Choisir Business',
@@ -146,25 +145,23 @@ export default function PricingDemPro({ onSelectPlan }) {
       key: 'premium',
       name: 'DEM Pro Premium',
       tagline: 'L’offre complète · API Incluse',
-      monthly: { oldPrice: '44 900', price: '34 900', discount: '-22%', unit: 'FCFA / mois', alt: 'ou 9 900 FCFA / semaine' },
-      weekly: { oldPrice: '12 500', price: '9 900', discount: '-21%', unit: 'FCFA / semaine', alt: 'ou 34 900 FCFA / mois' },
+      monthly: { oldPrice: '34 900', price: '23 900', discount: '-30%', unit: 'FCFA / mois', alt: 'ou 9 900 FCFA / semaine' },
+      weekly: { oldPrice: null, price: '9 900', discount: null, unit: 'FCFA / semaine', alt: 'ou 23 900 FCFA / mois (-30%)' },
       badge: 'VOLUME & API',
       isFeatured: false,
       hasApiHighlight: true,
       desc: 'Volume illimité, API DEM pour connecter votre site et accompagnement dédié. Pensé pour les gros vendeurs et e-commerçants.',
       highlights: [
         <span className="bg-[#006091] text-white px-2 py-0.5 font-bold tracking-tight">Toutes les fonctionnalités de l'offre <span className="font-bold text-[#99d9fa]">Business</span></span>,
-        // <span className="font-extrabold text-[#006091]">API DEM incluse (connectez votre site e-commerce)</span>,
-        <span className="font-bold text-dark">Assistance connexion API clé en main</span>,
-        <Link to="/developpeurs" className="underline font-bold text-dark decoration-[#0086C8]/40 underline-offset-2 hover:text-[#0086C8] transition-colors">API DEM (brancher son site)</Link>,
-        'Courses groupées (8 simultanées)',
-        'Courses programmées (8 simultanées)',
-        '8 catalogues de 8 produits chacun',
-        'Wallet (retrait 250 000 F / sem.)',
-        'Analytics & filtres : 1 mois',
-        '6 utilisateurs par compte',
-        '8 adresses enregistrées',
-        'Support Dédié'
+        <Link to="/developpeurs" className="underline font-bold text-dark decoration-[#0086C8]/40 underline-offset-2 hover:text-[#0086C8] transition-colors">API DEM (brancher son site) · 60 / min, 200 / jour</Link>,
+        'Courses groupées & programmées illimitées',
+        'Catalogues & produits illimités',
+        'Wallet (plafond de retrait 350 000 F / sem.)',
+        'Analytics & filtres : 180 jours',
+        'Facturation groupée',
+        '5 téléphones connectés en même temps',
+        'Adresses / points de vente illimités',
+        'Support Premium'
       ],
       ctaText: 'Choisir Premium',
     }
@@ -175,21 +172,25 @@ export default function PricingDemPro({ onSelectPlan }) {
     {
       category: 'FONCTIONNALITÉS',
       rows: [
-        { name: 'Course simple', starter: 'Inclus', business: 'Inclus', premium: 'Inclus' },
-        { name: 'Courses groupées (simultanées)', starter: '2', business: '4', premium: '8' },
-        { name: 'Courses programmées (simultanées)', starter: '3', business: '6', premium: '8' },
-        { name: 'Catalogue produits', starter: '1 catalogue de 3 produits', business: '4 catalogues de 5 produits chacun', premium: '8 catalogues de 8 produits chacun' },
-        { name: 'Vente en ligne (lien + paiement)', starter: false, business: 'Inclus', premium: 'Inclus' },
-        { name: 'Wallet, plafond de retrait', starter: false, business: '100 000 F / sem.', premium: '250 000 F / sem.' },
-        { name: 'Analytics & filtres (historique)', starter: '3 jours', business: '8 jours', premium: '1 mois' },
+        { name: 'Courses groupées (simultanées)', starter: '3', business: '8', premium: 'Illimité' },
+        { name: 'Courses programmées (simultanées)', starter: '2', business: '8', premium: 'Illimité' },
+        { name: 'Catalogues', starter: '1', business: '5', premium: 'Illimité' },
+        { name: 'Produits par catalogue', starter: '5', business: '10', premium: 'Illimité' },
+        { name: 'Total produits', starter: '5', business: '50', premium: 'Illimité' },
+        { name: 'Catalogue partageable · vente en ligne (lien + paiement)', starter: false, business: 'Inclus', premium: 'Inclus' },
+        { name: 'Wallet', starter: false, business: 'Inclus', premium: 'Inclus' },
+        { name: 'Plafond de retrait wallet (par semaine)', starter: false, business: '150 000 F', premium: '350 000 F' },
+        { name: 'Visible sur DEM Market (après validation interne)', starter: false, business: 'Inclus', premium: 'Inclus' },
+        { name: 'Analytics & filtres', starter: '7 jours', business: '90 jours', premium: '180 jours' },
         { name: 'Export CSV + PDF', starter: false, business: 'Inclus', premium: 'Inclus' },
         { name: 'Mes clients (CRM)', starter: false, business: 'Inclus', premium: 'Inclus' },
         { name: 'Factures avec logo', starter: false, business: 'Inclus', premium: 'Inclus' },
-        // { name: 'API DEM (brancher son site)', starter: false, business: false, premium: 'Inclus + Assistance' },
-        { name: <Link to="/developpeurs" className="underline decoration-[#0086C8]/40 underline-offset-2 hover:text-[#0086C8] transition-colors">API DEM (brancher son site)</Link>, starter: false, business: false, premium: 'Inclus + Assistance' },
-        { name: 'Utilisateurs par compte', starter: '1', business: '3', premium: '6' },
-        { name: 'Adresses enregistrées', starter: '3', business: '5', premium: '8' },
-        { name: 'Support', starter: 'Standard', business: 'Prioritaire', premium: 'Dédié' },
+        { name: <Link to="/developpeurs" className="underline decoration-[#0086C8]/40 underline-offset-2 hover:text-[#0086C8] transition-colors">API DEM (brancher son site)</Link>, starter: false, business: false, premium: 'Inclus' },
+        { name: 'API : appels / livraisons', starter: false, business: false, premium: '60 / min · 200 / jour' },
+        { name: 'Téléphones connectés en même temps', starter: '1', business: '3', premium: '5' },
+        { name: 'Adresses / points de vente', starter: '2', business: '10', premium: 'Illimité' },
+        { name: 'Support', starter: 'Standard', business: 'Prioritaire', premium: 'Premium' },
+        { name: 'Facturation groupée', starter: false, business: false, premium: 'Inclus' },
       ]
     }
   ];
@@ -261,19 +262,8 @@ export default function PricingDemPro({ onSelectPlan }) {
               Chaque formule débloque plus d'outils pour développer votre business plus rapidement, et en toute simplicité : plus votre offre est complète, plus vendre et gérer devient simple.
             </p>
 
-            {/* Sélecteur Hebdomadaire / Mensuel */}
+            {/* Sélecteur Mensuel / Hebdomadaire */}
             <div className="inline-flex border border-dark/20 bg-slate-100 p-1 shrink-0 self-start md:self-end">
-              <button
-                type="button"
-                onClick={() => setBillingCycle('weekly')}
-                className={`px-4 py-2 text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
-                  billingCycle === 'weekly'
-                    ? 'bg-dark text-white shadow'
-                    : 'text-slate-600 hover:text-dark'
-                }`}
-              >
-                Hebdomadaire
-              </button>
               <button
                 type="button"
                 onClick={() => setBillingCycle('monthly')}
@@ -285,8 +275,19 @@ export default function PricingDemPro({ onSelectPlan }) {
               >
                 <span>Mensuel</span>
                 <span className="px-1.5 py-0.5 bg-cyan text-dark text-[9px] font-mono font-black">
-                  ÉCONOMIQUE
+                  DÉCOUVERTE -30%
                 </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setBillingCycle('weekly')}
+                className={`px-4 py-2 text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
+                  billingCycle === 'weekly'
+                    ? 'bg-dark text-white shadow'
+                    : 'text-slate-600 hover:text-dark'
+                }`}
+              >
+                Hebdomadaire
               </button>
             </div>
           </div>
@@ -310,12 +311,24 @@ export default function PricingDemPro({ onSelectPlan }) {
                 }`}
               >
                 <div>
-                  {/* Pins / Badge Black Friday */}
+                  {/* Pins / Badge Offre Découverte */}
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-black text-[#FFD700] border border-[#FFD700]/60 text-[10px] font-mono font-black uppercase tracking-widest shadow-md">
-                      <Tag size={11} className="text-[#FFD700]" />
-                      <span>BLACK FRIDAY · {currentPricing.discount}</span>
-                    </span>
+                    {currentPricing.discount ? (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-black text-[#FFD700] border border-[#FFD700]/60 text-[10px] font-mono font-black uppercase tracking-widest shadow-md">
+                        <Tag size={11} className="text-[#FFD700]" />
+                        <span>OFFRE DÉCOUVERTE · {currentPricing.discount}</span>
+                      </span>
+                    ) : (
+                      <span
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-mono font-black uppercase tracking-widest ${
+                          plan.key === 'premium'
+                            ? 'bg-slate-100 text-dark border border-black/10'
+                            : 'bg-white/10 text-white border border-white/20'
+                        }`}
+                      >
+                        <span>{plan.badge}</span>
+                      </span>
+                    )}
                     {plan.hasApiHighlight && (
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#006091] text-white text-[10px] font-mono font-black uppercase tracking-wider">
                         <Code2 size={12} className="text-cyan" />
@@ -342,22 +355,24 @@ export default function PricingDemPro({ onSelectPlan }) {
                     </h3>
                   </div>
 
-                  {/* Prix barré + Nouveau prix actif Black Friday */}
+                  {/* Prix barré + Nouveau prix actif */}
                   <div className="mb-6 pb-6 border-b border-black/10">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span
-                        className={`text-base lg:text-lg font-bold line-through decoration-2 ${
-                          plan.key === 'premium'
-                            ? 'text-slate-400 decoration-[#FF5C5C]'
-                            : 'text-white/50 decoration-[#FFD700]'
-                        }`}
-                      >
-                        {currentPricing.oldPrice} FCFA
-                      </span>
-                      <span className="px-1.5 py-0.5 bg-[#FFD700] text-[#021520] text-[10px] font-mono font-black uppercase">
-                        {currentPricing.discount}
-                      </span>
-                    </div>
+                    {currentPricing.oldPrice && (
+                      <div className="flex items-center gap-2 mb-1">
+                        <span
+                          className={`text-base lg:text-lg font-bold line-through decoration-2 ${
+                            plan.key === 'premium'
+                              ? 'text-slate-400 decoration-[#FF5C5C]'
+                              : 'text-white/50 decoration-[#FFD700]'
+                          }`}
+                        >
+                          {currentPricing.oldPrice} FCFA
+                        </span>
+                        <span className="px-1.5 py-0.5 bg-[#FFD700] text-[#021520] text-[10px] font-mono font-black uppercase">
+                          {currentPricing.discount}
+                        </span>
+                      </div>
+                    )}
                     <div className="flex items-baseline gap-2">
                       <span
                         className={`text-4xl lg:text-5xl font-black font-['DM_Sans',sans-serif] tracking-tight ${
@@ -538,41 +553,49 @@ export default function PricingDemPro({ onSelectPlan }) {
                   </th>
                   <th className="py-5 px-6 font-bold text-xs uppercase tracking-wider text-center w-1/5 font-['DM_Sans',sans-serif]">
                     <span className="block">Starter</span>
-                    <span className="text-[11px] text-white/50 line-through mr-1.5">
-                      {billingCycle === 'monthly' ? '12 500 F' : '3 500 F'}
-                    </span>
+                    {billingCycle === 'monthly' && (
+                      <span className="text-[11px] text-white/50 line-through mr-1.5">
+                        9 900 F
+                      </span>
+                    )}
                     <span className="text-[#FFD700] font-black">
-                      {billingCycle === 'monthly' ? '9 900 F/m' : '2 900 F/s'}
+                      {billingCycle === 'monthly' ? '6 900 F/m' : '2 900 F/s'}
                     </span>
                     <span className="block text-[10px] font-mono font-normal normal-case text-white/65 mt-0.5">
-                      {billingCycle === 'monthly' ? 'ou 2 900 F / sem' : 'ou 9 900 F / mois'}
+                      {billingCycle === 'monthly' ? 'ou 2 900 F / sem' : 'ou 6 900 F / mois (-30%)'}
                     </span>
                   </th>
                   <th className="py-5 px-6 font-bold text-xs uppercase tracking-wider text-center w-1/5 bg-cyan text-dark font-['DM_Sans',sans-serif] relative">
                     <span className="block font-black">Business</span>
-                    <span className="text-[11px] text-dark/60 line-through mr-1.5">
-                      {billingCycle === 'monthly' ? '19 900 F' : '5 500 F'}
-                    </span>
+                    {billingCycle === 'monthly' && (
+                      <span className="text-[11px] text-dark/60 line-through mr-1.5">
+                        15 900 F
+                      </span>
+                    )}
                     <span className="font-black">
-                      {billingCycle === 'monthly' ? '15 900 F/m' : '4 500 F/s'}
+                      {billingCycle === 'monthly' ? '10 900 F/m' : '4 500 F/s'}
                     </span>
                     <span className="block text-[10px] font-mono font-semibold normal-case text-dark/75 mt-0.5">
-                      {billingCycle === 'monthly' ? 'ou 4 500 F / sem' : 'ou 15 900 F / mois'}
+                      {billingCycle === 'monthly' ? 'ou 4 500 F / sem' : 'ou 10 900 F / mois (-30%)'}
                     </span>
-                    <span className="text-[10px] tracking-widest block font-bold uppercase mt-0.5">
-                      BLACK FRIDAY · {billingCycle === 'monthly' ? '-20%' : '-18%'}
-                    </span>
+                    {billingCycle === 'monthly' && (
+                      <span className="text-[10px] tracking-widest block font-bold uppercase mt-0.5">
+                        OFFRE DÉCOUVERTE · -30%
+                      </span>
+                    )}
                   </th>
                   <th className="py-5 px-6 font-bold text-xs uppercase tracking-wider text-center w-1/5 font-['DM_Sans',sans-serif]">
                     <span className="block">Premium · API</span>
-                    <span className="text-[11px] text-white/50 line-through mr-1.5">
-                      {billingCycle === 'monthly' ? '44 900 F' : '12 500 F'}
-                    </span>
+                    {billingCycle === 'monthly' && (
+                      <span className="text-[11px] text-white/50 line-through mr-1.5">
+                        34 900 F
+                      </span>
+                    )}
                     <span className="text-[#FFD700] font-black">
-                      {billingCycle === 'monthly' ? '34 900 F/m' : '9 900 F/s'}
+                      {billingCycle === 'monthly' ? '23 900 F/m' : '9 900 F/s'}
                     </span>
                     <span className="block text-[10px] font-mono font-normal normal-case text-white/65 mt-0.5">
-                      {billingCycle === 'monthly' ? 'ou 9 900 F / sem' : 'ou 34 900 F / mois'}
+                      {billingCycle === 'monthly' ? 'ou 9 900 F / sem' : 'ou 23 900 F / mois (-30%)'}
                     </span>
                   </th>
                 </tr>

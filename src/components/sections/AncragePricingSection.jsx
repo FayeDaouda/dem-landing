@@ -19,15 +19,15 @@ export default function AncragePricingSection() {
                     DEM Pro Starter
                   </span>
                   <span className="px-1.5 py-0.5 bg-black text-[#FFD700] text-[9px] font-mono font-black uppercase">
-                    Black Friday -17%
+                    Découverte -30%
                   </span>
                 </div>
-                <span className="text-xs font-bold text-slate-400 line-through block">3 500 FCFA / sem</span>
+                <span className="text-xs font-bold text-slate-400 line-through block">9 900 FCFA / mois</span>
                 <span className="text-xl font-black text-dark block mb-0.5">
-                  2 900 FCFA <span className="text-xs font-normal text-slate-500">/ sem</span>
+                  6 900 FCFA <span className="text-xs font-normal text-slate-500">/ mois</span>
                 </span>
                 <span className="text-[11px] font-mono text-[#0086C8] block mb-2">
-                  ou 9 900 FCFA / mois <span className="line-through text-slate-400 ml-1">12 500 F</span>
+                  ou 2 900 FCFA / semaine
                 </span>
                 <p className="text-xs text-slate-600 m-0 leading-relaxed">
                   Produit d'appel, accessible à tous pour démarrer sans risque.
@@ -40,18 +40,18 @@ export default function AncragePricingSection() {
                     DEM Pro Business (Cible)
                   </span>
                   <span className="px-1.5 py-0.5 bg-black text-[#FFD700] text-[9px] font-mono font-black uppercase">
-                    Black Friday -18%
+                    Découverte -30%
                   </span>
                 </div>
-                <span className="text-xs font-bold text-slate-500 line-through block">5 500 FCFA / sem</span>
+                <span className="text-xs font-bold text-slate-500 line-through block">15 900 FCFA / mois</span>
                 <span className="text-xl font-black text-dark block mb-0.5">
-                  4 500 FCFA <span className="text-xs font-normal text-slate-500">/ sem</span>
+                  10 900 FCFA <span className="text-xs font-normal text-slate-500">/ mois</span>
                 </span>
                 <span className="text-[11px] font-mono text-[#006091] font-bold block mb-2">
-                  ou 15 900 FCFA / mois <span className="line-through text-slate-500 font-normal ml-1">19 900 F</span>
+                  ou 4 500 FCFA / semaine
                 </span>
                 <p className="text-xs text-slate-700 m-0 leading-relaxed font-semibold">
-                  Le best-seller — 0 % de commission sur vos ventes, boutique en ligne, stock et accès ordinateur.
+                  Le best-seller — 0 % de commission sur vos ventes, boutique en ligne, wallet et DEM Market.
                 </p>
               </div>
 
@@ -61,18 +61,18 @@ export default function AncragePricingSection() {
                     DEM Pro Premium · API
                   </span>
                   <span className="px-1.5 py-0.5 bg-black text-[#FFD700] text-[9px] font-mono font-black uppercase">
-                    Black Friday -21%
+                    Découverte -30%
                   </span>
                 </div>
-                <span className="text-xs font-bold text-slate-400 line-through block">12 500 FCFA / sem</span>
+                <span className="text-xs font-bold text-slate-400 line-through block">34 900 FCFA / mois</span>
                 <span className="text-xl font-black text-dark block mb-0.5">
-                  9 900 FCFA <span className="text-xs font-normal text-slate-500">/ sem</span>
+                  23 900 FCFA <span className="text-xs font-normal text-slate-500">/ mois</span>
                 </span>
                 <span className="text-[11px] font-mono text-[#0086C8] block mb-2">
-                  ou 34 900 FCFA / mois <span className="line-through text-slate-400 ml-1">44 900 F</span>
+                  ou 9 900 FCFA / semaine
                 </span>
                 <p className="text-xs text-slate-600 m-0 leading-relaxed">
-                  Pour les gros vendeurs et ceux qui ont déjà un site : l'API DEM, l'assistance intégration et un support dédié.
+                  Pour les gros vendeurs et ceux qui ont déjà un site : volumes illimités, API DEM, facturation groupée et support Premium.
                 </p>
               </div>
             </div>
