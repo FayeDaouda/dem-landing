@@ -16,7 +16,7 @@ export default function AncragePricingSection({ embedded = false }) {
                   <span className="text-[10px] font-['Raleway',sans-serif] font-bold uppercase tracking-widest text-slate-500">
                     DEM Pro Starter
                   </span>
-                  <span className="px-1.5 py-0.5 bg-black text-[#FFD700] text-[9px] font-['DM_Sans',sans-serif] font-black uppercase tracking-wider">
+                  <span className="px-1.5 py-0.5 bg-[#FF5A1F] text-white text-[9px] font-['DM_Sans',sans-serif] font-black uppercase tracking-wider">
                     Promo Découverte -30%
                   </span>
                 </div>
@@ -37,7 +37,7 @@ export default function AncragePricingSection({ embedded = false }) {
                   <span className="text-[10px] font-['Raleway',sans-serif] uppercase tracking-widest text-[#0086C8] font-bold">
                     DEM Pro Business (Cible)
                   </span>
-                  <span className="px-1.5 py-0.5 bg-black text-[#FFD700] text-[9px] font-['DM_Sans',sans-serif] font-black uppercase tracking-wider">
+                  <span className="px-1.5 py-0.5 bg-[#FF5A1F] text-white text-[9px] font-['DM_Sans',sans-serif] font-black uppercase tracking-wider">
                     Promo Découverte -30%
                   </span>
                 </div>
@@ -58,7 +58,7 @@ export default function AncragePricingSection({ embedded = false }) {
                   <span className="text-[10px] font-['Raleway',sans-serif] font-bold uppercase tracking-widest text-slate-500">
                     DEM Pro Premium · API
                   </span>
-                  <span className="px-1.5 py-0.5 bg-black text-[#FFD700] text-[9px] font-['DM_Sans',sans-serif] font-black uppercase tracking-wider">
+                  <span className="px-1.5 py-0.5 bg-[#FF5A1F] text-white text-[9px] font-['DM_Sans',sans-serif] font-black uppercase tracking-wider">
                     Promo Découverte -30%
                   </span>
                 </div>

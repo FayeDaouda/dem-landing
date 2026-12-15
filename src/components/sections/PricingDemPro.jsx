@@ -327,12 +327,12 @@ export default function PricingDemPro({ onSelectPlan }) {
         {/* ── 2. BANDEAU PROMO DÉCOUVERTE + COMPTE À REBOURS (FIN LE 31 JANVIER) ── */}
         <div className="mb-10 bg-[#021520] text-white border border-cyan/30 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5 font-['DM_Sans',sans-serif]">
           <div className="flex items-start sm:items-center gap-3.5">
-            <div className="w-10 h-10 bg-[#FFD700] text-[#021520] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 bg-[#FF5A1F] text-white flex items-center justify-center shrink-0">
               <Clock size={20} strokeWidth={2.5} />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-1">
-                <span className="px-2 py-0.5 bg-[#FFD700] text-[#021520] text-[10px] font-['DM_Sans',sans-serif] font-black uppercase tracking-widest">
+                <span className="px-2 py-0.5 bg-[#FF5A1F] text-white text-[10px] font-['DM_Sans',sans-serif] font-black uppercase tracking-widest">
                   PROMO DÉCOUVERTE · -30 %
                 </span>
                 <span className="text-[11px] font-['Raleway',sans-serif] uppercase tracking-widest text-cyan font-bold">
@@ -340,7 +340,7 @@ export default function PricingDemPro({ onSelectPlan }) {
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-white/85 font-['Poppins',sans-serif] m-0">
-                Profitez de <strong className="text-white">-30 % sur toutes les formules mensuelles DEM Pro</strong> jusqu&apos;au <strong className="text-[#FFD700]">31 janvier</strong>.
+                Profitez de <strong className="text-white">-30 % sur toutes les formules mensuelles DEM Pro</strong> jusqu&apos;au <strong className="text-[#FF7A45]">31 janvier</strong>.
               </p>
             </div>
           </div>
@@ -356,7 +356,7 @@ export default function PricingDemPro({ onSelectPlan }) {
                 key={unit.label}
                 className="min-w-[58px] sm:min-w-[66px] px-2.5 py-2 bg-white/[0.06] border border-white/15 text-center"
               >
-                <span className="block text-xl sm:text-2xl font-black font-['DM_Sans',sans-serif] tabular-nums text-[#FFD700] leading-none">
+                <span className="block text-xl sm:text-2xl font-black font-['DM_Sans',sans-serif] tabular-nums text-[#FF7A45] leading-none">
                   {String(unit.value).padStart(2, '0')}
                 </span>
                 <span className="block text-[9px] font-['Raleway',sans-serif] font-bold uppercase tracking-widest text-white/65 mt-1">
@@ -387,8 +387,8 @@ export default function PricingDemPro({ onSelectPlan }) {
                   {/* Pins / Badge Offre Découverte */}
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
                     {currentPricing.discount ? (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-black text-[#FFD700] border border-[#FFD700]/60 text-[10px] font-['DM_Sans',sans-serif] font-black uppercase tracking-widest shadow-md">
-                        <Tag size={11} className="text-[#FFD700]" />
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#FF5A1F] text-white border border-[#FF7A45]/70 text-[10px] font-['DM_Sans',sans-serif] font-black uppercase tracking-widest shadow-md">
+                        <Tag size={11} className="text-white" />
                         <span>PROMO DÉCOUVERTE · {currentPricing.discount}</span>
                       </span>
                     ) : (
@@ -435,13 +435,13 @@ export default function PricingDemPro({ onSelectPlan }) {
                         <span
                           className={`text-base lg:text-lg font-bold line-through decoration-2 ${
                             plan.key === 'premium'
-                              ? 'text-slate-400 decoration-[#FF5C5C]'
-                              : 'text-white/50 decoration-[#FFD700]'
+                              ? 'text-slate-400 decoration-[#FF5A1F]'
+                              : 'text-white/50 decoration-[#FF7A45]'
                           }`}
                         >
                           {currentPricing.oldPrice} FCFA
                         </span>
-                        <span className="px-1.5 py-0.5 bg-[#FFD700] text-[#021520] text-[10px] font-['DM_Sans',sans-serif] font-black uppercase tracking-wider">
+                        <span className="px-1.5 py-0.5 bg-[#FF5A1F] text-white text-[10px] font-['DM_Sans',sans-serif] font-black uppercase tracking-wider">
                           {currentPricing.discount}
                         </span>
                       </div>
@@ -634,7 +634,7 @@ export default function PricingDemPro({ onSelectPlan }) {
                         9 900 F
                       </span>
                     )}
-                    <span className="text-[#FFD700] font-black">
+                    <span className="text-[#00D2FF] font-black">
                       {billingCycle === 'monthly' ? '6 900 F/m' : '2 900 F/s'}
                     </span>
                     <span className="block text-[10px] font-['Poppins',sans-serif] font-normal normal-case text-white/65 mt-0.5">
@@ -667,7 +667,7 @@ export default function PricingDemPro({ onSelectPlan }) {
                         34 900 F
                       </span>
                     )}
-                    <span className="text-[#FFD700] font-black">
+                    <span className="text-[#00D2FF] font-black">
                       {billingCycle === 'monthly' ? '23 900 F/m' : '9 900 F/s'}
                     </span>
                     <span className="block text-[10px] font-['Poppins',sans-serif] font-normal normal-case text-white/65 mt-0.5">
