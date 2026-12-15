@@ -223,3 +223,6 @@
 @media (prefers-reduced-motion: reduce) {
   .mm-rise, .mm-tabbar .badge, .mm-cartbar, .mm-box, .mm-scrim, .mm-toast, .mo-dot i + i, .mo-bar span, .mk-qty { animation: none; }
 }
+
+/* Mes commandes : Annuler tant que la boutique n'a pas confirmé (15/12) */
+.mk .mo-cancel { flex: none; height: 46px; padding: 0 14px; border-radius: 14px; border: 1.5px solid #F6C9C4; background: #FFFFFF; color: #B91C1C; font: 800 13px Montserrat, system-ui, sans-serif; cursor: pointer; }

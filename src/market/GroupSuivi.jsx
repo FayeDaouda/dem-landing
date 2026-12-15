@@ -2,6 +2,7 @@
 // (dem.sn/market/suivi/:id). Planches 4 (suivi en direct) et 5 (une boutique
 // n'a pas répondu) de la maquette validée le 14/12. Données :
 // GET /public/market/group/:id, relu toutes les 5 s tant que ce n'est pas fini.
+import { CancelSheet } from './cancel.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { fetchGroup } from './api.js'
@@ -40,6 +41,8 @@ export default function GroupSuivi() {
   const [data, setData] = useState(null)
   const [failure, setFailure] = useState(null) // 404 | 410 | 'network'
   const [view, setView] = useState('live') // live | detail
+  const [asking, setAsking] = useState(false) // fenêtre d'annulation
+  const [nonce, setNonce] = useState(0) // relecture après l'annulation
   const seenKey = `dem.market.groupe.vu.${id}`
 
   useEffect(() => {
@@ -68,7 +71,7 @@ export default function GroupSuivi() {
     }
     load()
     return () => { off = true; clearTimeout(timer); ctrl.abort() }
-  }, [id, seenKey])
+  }, [id, seenKey, nonce])
 
   const ended = data && ['DELIVERED', 'CANCELLED'].includes(data.status)
   const now = useNow(!!data && !ended)
@@ -235,6 +238,11 @@ function Live({ data, refLabel, now, onDetail }) {
             <button type="button" onClick={onDetail}>Détail</button>
           </div>
           {ended && <Link to="/market" className="mg-go wide">Retour au Market<Arrow /><span className="mg-shine" /></Link>}
+          {data.cancellable && <button type="button" className="cx-link" onClick={() => setAsking(true)}>Annuler la commande</button>}
+          {asking && (
+            <CancelSheet kind="group" id={data.id} summary={`Commande groupée · ${price(data.totalAmount)}`}
+              onClose={() => setAsking(false)} onCancelled={() => { setAsking(false); setNonce(n => n + 1) }} />
+          )}
         </div>
       </div>
     </div>

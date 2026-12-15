@@ -1,6 +1,7 @@
 // DEM Market — « Mes commandes » (dem.sn/market/commandes). Maquette validée
 // le 14/12 (canevas 27DK9fXJFwLwGDt4GsUx4r, planche 3). Les commandes passées
 // sur ce téléphone (7 jours, 10 au plus), état relu au serveur.
+import { CancelSheet } from './cancel.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import './market.css'
@@ -47,6 +48,7 @@ function fromRequest(o, d) {
     ini: initials(d.merchant?.name || o.merchantName),
     meta: `N° ${String(d.reference || refOf(o.id)).slice(0, 5)} · envoyée à ${hhmm(d.times?.received || o.at)}`,
     total: d.total, step, status, hint, ended,
+    cancel: d.cancellable ? { kind: 'request', paid: !!d.payment?.paidAt } : null,
   }
 }
 
@@ -69,6 +71,7 @@ function fromGroup(o, g) {
     ini: String(names.length || 2),
     meta: `Commande groupée · N° ${refOf(o.id)}`,
     total: g.totalAmount, step, status, hint, ended,
+    cancel: g.cancellable ? { kind: 'group', paid: false } : null,
   }
 }
 
@@ -86,6 +89,8 @@ export default function MesCommandes() {
   const orders = useMemo(() => recentOrders(), [])
   const [info, setInfo] = useState({}) // id → carte | { gone } | { error }
   const [view, setView] = useState(null) // cur | past (choisi au premier chargement)
+  const [asking, setAsking] = useState(null) // { o, c } : fenêtre d'annulation
+  const [nonce, setNonce] = useState(0) // relecture après une annulation
 
   useEffect(() => {
     const prev = document.title
@@ -113,7 +118,7 @@ export default function MesCommandes() {
     }
     if (orders.length) run()
     return () => { ctrl.abort(); clearTimeout(timer) }
-  }, [orders])
+  }, [orders, nonce])
 
   const ready = orders.every(o => info[o.id])
   const isLive = o => {
@@ -148,7 +153,7 @@ export default function MesCommandes() {
           <><div className="mo-skel" /><div className="mo-skel" style={{ opacity: .6 }} /></>
         ) : cur ? (
           <>
-            {live.length ? live.map((o, i) => <LiveCard key={o.id} o={o} c={info[o.id]} i={i} />) : (
+            {live.length ? live.map((o, i) => <LiveCard key={o.id} o={o} c={info[o.id]} i={i} onCancel={(oo, cc) => setAsking({ o: oo, c: cc })} />) : (
               <Empty title="Aucune commande en cours" text="Vos commandes en cours s’affichent ici, avec leur suivi en direct." />
             )}
             {offerApp() && (
@@ -167,12 +172,17 @@ export default function MesCommandes() {
         )}
       </main>
 
+      {asking && (
+        <CancelSheet kind={asking.c.cancel.kind} id={asking.o.id} paid={asking.c.cancel.paid}
+          summary={[asking.c.meta?.split(' · ')[0], asking.c.shop, asking.c.total > 0 ? price(asking.c.total) : null].filter(Boolean).join(' · ')}
+          onClose={() => setAsking(null)} onCancelled={() => { setAsking(null); setNonce(n => n + 1) }} />
+      )}
       <MarketTabs active="orders" cart={cart} />
     </div>
   )
 }
 
-function LiveCard({ o, c, i }) {
+function LiveCard({ o, c, i, onCancel }) {
   const unknown = c.error
   const step = unknown ? 0 : c.step
   const help = `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(`Bonjour, j'ai besoin d'aide pour ma commande N° ${refOf(o.id)}.`)}`
@@ -200,7 +210,8 @@ function LiveCard({ o, c, i }) {
         </div>
       </div>
       <div className="mo-acts">
-        <Link to={trackPath(o)} className="mo-follow">Suivre ma commande</Link>
+        <Link to={trackPath(o)} className="mo-follow">{c.cancel ? 'Suivre' : 'Suivre ma commande'}</Link>
+        {c.cancel && <button type="button" className="mo-cancel" onClick={() => onCancel(o, c)}>Annuler</button>}
         <a href={help} target="_blank" rel="noopener noreferrer" className="mo-help" aria-label="Besoin d’aide">
           <Svg d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" size={18} width={2} strokeLinecap="round" strokeLinejoin="round" />Aide
         </a>
