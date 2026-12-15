@@ -153,7 +153,14 @@ export default function PricingDemPro({ onSelectPlan }) {
       desc: 'Volume illimité, API DEM pour connecter votre site et accompagnement dédié. Pensé pour les gros vendeurs et e-commerçants.',
       highlights: [
         <span className="bg-[#006091] text-white px-2 py-0.5 font-bold tracking-tight">Toutes les fonctionnalités de l'offre <span className="font-bold text-[#99d9fa]">Business</span></span>,
-        <Link to="/developpeurs" className="underline font-bold text-dark decoration-[#0086C8]/40 underline-offset-2 hover:text-[#0086C8] transition-colors">API DEM (brancher son site) · 60 / min, 200 / jour</Link>,
+        <Link
+          to="/developpeurs"
+          className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#021520] hover:bg-[#0086C8] !text-white font-bold text-xs uppercase tracking-wider transition-colors"
+        >
+          <Code2 size={14} className="text-cyan shrink-0" />
+          <span>API DEM (brancher son site)</span>
+          <ArrowRight size={14} className="shrink-0" />
+        </Link>,
         'Courses groupées & programmées illimitées',
         'Catalogues & produits illimités',
         'Wallet (plafond de retrait 350 000 F / sem.)',

@@ -102,25 +102,25 @@ export default function ChefDeFlotte() {
     };
   }, [isModalOpen, fleetViews]);
 
-  // Définition des 3 offres officielles de Pass Prépayé
+  // Définition des 2 offres officielles de Pass Prépayé Chef de Flotte
   const OFFERS = {
     '10days': {
       name: 'Formule 10 jours',
       days: 10,
-      pricePerDay: 1200,
-      totalPerCourier: 12000,
+      pricePerDay: 1290,
+      totalPerCourier: 12900,
       badge: 'Pour démarrer',
       role: 'Engagement léger',
-      savingsVsMarket: '-45%'
+      savingsVsMarket: '-53%'
     },
     'month': {
       name: 'Formule 1 mois',
-      days: 30, // Utilisé pour le calcul de totalCA (même si 26 payés + 4 dimanches)
-      pricePerDay: 1040,
-      totalPerCourier: 31200,
+      days: 30,
+      pricePerDay: 1197,
+      totalPerCourier: 35900,
       badge: 'Pour faire tourner votre flotte',
-      role: 'Tarif le plus avantageux',
-      savingsVsMarket: '-45%'
+      role: 'Rapport hebdo inclus',
+      savingsVsMarket: '-56%'
     }
   };
 
@@ -297,18 +297,6 @@ export default function ChefDeFlotte() {
     }
   };
 
-  // Tableau officiel de projection du revenu Pass par flotte / mois (Page 5 du dossier)
-  const PROJECTION_TABLE = [
-    { count: 3, pass5: 28500, pass15: 63000, passMonth: 117000, miseRel: 46800 },
-    { count: 4, pass5: 38000, pass15: 84000, passMonth: 156000, miseRel: 62400 },
-    { count: 5, pass5: 47500, pass15: 105000, passMonth: 195000, miseRel: 78000 },
-    { count: 6, pass5: 57000, pass15: 126000, passMonth: 234000, miseRel: 93600 },
-    { count: 7, pass5: 66500, pass15: 147000, passMonth: 273000, miseRel: 109200 },
-    { count: 8, pass5: 76000, pass15: 168000, passMonth: 312000, miseRel: 124800 },
-    { count: 9, pass5: 85500, pass15: 189000, passMonth: 351000, miseRel: 140400 },
-    { count: 10, pass5: 95000, pass15: 210000, passMonth: 390000, miseRel: 156000 },
-  ];
-
   return (
     <div ref={pageRef} className="w-full bg-white text-dark min-h-screen font-['DM_Sans',sans-serif] selection:bg-cyan selection:text-dark">
 
@@ -370,16 +358,16 @@ export default function ChefDeFlotte() {
 
                   <input
                     type="range"
-                    min="3"
+                    min="5"
                     max="10"
                     value={motosCount}
                     onChange={(e) => setMotosCount(Number(e.target.value))}
                     className="w-full accent-[#00D2FF] cursor-pointer h-2 bg-white/20 rounded-none"
                   />
 
-                  {/* Boutons rapides 3 à 10 */}
+                  {/* Boutons rapides 5 à 10 */}
                   <div className="flex flex-wrap gap-1.5 mt-3">
-                    {[3, 4, 5, 6, 7, 8, 9, 10].map((count) => (
+                    {[5, 6, 7, 8, 9, 10].map((count) => (
                       <button
                         key={count}
                         type="button"
@@ -395,7 +383,7 @@ export default function ChefDeFlotte() {
                     ))}
                   </div>
                   <p className="text-[11px] text-white/50 mt-2 italic font-['Poppins',sans-serif]">
-                    * Éligibilité standard : 3 à 10 motos. Au-delà de 10 motos, extension soumise à validation préalable de la direction DEM.
+                    * Conditions : 5 motos électriques minimum avec papiers à jour. Candidature auprès du DEM Office.
                   </p>
                 </div>
 
@@ -406,8 +394,8 @@ export default function ChefDeFlotte() {
                   </span>
                   <div className="grid grid-cols-2 gap-3">
                     {[
-                      { key: '10days', label: '10 jours', price: '12 000 F', sub: '1 200 F/j' },
-                      { key: 'month', label: '26j + 4 dimanches offerts', price: '31 200 F', sub: '1 040 F/j' }
+                      { key: '10days', label: '10 jours', price: '12 900 F', sub: '1 290 F/j · par coursier' },
+                      { key: 'month', label: '1 mois · Rapport inclus', price: '35 900 F', sub: '~1 197 F/j · par coursier' }
                     ].map((plan) => (
                       <button
                         key={plan.key}
@@ -557,9 +545,9 @@ export default function ChefDeFlotte() {
         <div data-cdf="metrics-grid" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-white/10">
           {[
             { num: "0%", label: "Commission sur les courses", sub: "Principe intangible : vos coursiers gardent 100% de leurs revenus" },
-            { num: "-53%", label: "Écart vs commissions marché", sub: "1 300 F/j chez DEM contre ~2 755 F/j sur le marché à 19%" },
-            { num: "3 à 10", label: "Motos par flotte externe", sub: "Un coursier par moto inscrite. Tout agrandissement du parc nécessite l'accord de DEM." },
-            { num: "100%", label: "Prépayé & Zéro impayé", sub: "Le chef achète son pass d'avance. Trésorerie saine et autonomie totale" }
+            { num: "-56%", label: "Écart vs commissions marché", sub: "Dès 35 900 F/mois (~1 197 F/j) chez DEM contre ~2 755 F/j sur le marché à 19%" },
+            { num: "5 min.", label: "Motos électriques minimum", sub: "Minimum 5 motos électriques avec papiers à jour. Candidature au DEM Office." },
+            { num: "100%", label: "Prépayé & Zéro impayé", sub: "Le chef achète son pass d'avance. Tous nos coursiers sont formés et équipés par DEM." }
           ].map((item, idx) => (
             <div key={idx} className="p-8 lg:p-10 flex flex-col justify-between hover:bg-white/[0.02] transition-colors">
               <span className="font-['DM_Sans',sans-serif] font-black text-4xl lg:text-5xl text-cyan mb-3 block">
@@ -948,8 +936,8 @@ export default function ChefDeFlotte() {
               {
                 num: "01",
                 title: "Éligibilité & Parc",
-                rule: "3 à 10 motos",
-                desc: "En dessous de 3 motos : pas de statut chef de flotte. Au-delà de 10 motos : extension soumise à validation préalable de DEM."
+                rule: "5 motos électriques min.",
+                desc: "Minimum 5 motos électriques avec papiers à jour pour accéder au statut chef de flotte. Candidature validée auprès du DEM Office."
               },
               {
                 num: "02",
@@ -983,9 +971,9 @@ export default function ChefDeFlotte() {
               },
               {
                 num: "07",
-                title: "Inclus dans le Pass",
-                rule: "Cockpit + Tee-shirts",
-                desc: "Accès complet aux outils et application de gestion + tee-shirts DEM fournis pour vos livreurs. Zéro surcoût d'onboarding."
+                title: "Intégration & Équipement",
+                rule: "15 000 F / coursier",
+                desc: "Frais d'intégration de 15 000 F par coursier (payés une seule fois). Tous les coursiers DEM sont formés et équipés par DEM avant leur première course."
               },
               {
                 num: "08",
@@ -1042,7 +1030,7 @@ export default function ChefDeFlotte() {
             {[
               {
                 q: "Combien de motos puis-je inscrire au démarrage ?",
-                a: "Le statut de Chef de flotte externe est accessible pour les parcs comptant entre 3 et 10 motos. Chaque moto est rattachée à un coursier (règle 1:1). Au-delà de 10 motos, toute extension est soumise à validation formelle de l'équipe DEM."
+                a: "Le statut de Chef de flotte est accessible à partir de 5 motos électriques minimum avec papiers à jour. Chaque moto est rattachée à un coursier (règle 1:1). La candidature se fait directement auprès du DEM Office (pas d'inscription en ligne)."
               },
               {
                 q: "Comment fonctionne le système de pass prépayé ?",
@@ -1062,7 +1050,7 @@ export default function ChefDeFlotte() {
               },
               {
                 q: "Puis-je changer d'offre de pass d'un cycle à l'autre ?",
-                a: "Oui, totalement. Les 2 offres (10 jours, 30 jours) sont indépendantes. Vous pouvez par exemple prendre une offre 10 jours au démarrage pour évaluer vos équipes, puis basculer sur l'offre 30 jours pour maximiser votre marge à 1 000 F/jour."
+                a: "Oui, totalement. Les 2 offres (10 jours à 12 900 F et 1 mois à 35 900 F par coursier) sont indépendantes. Vous pouvez démarrer sur 10 jours puis basculer sur la formule 1 mois avec le rapport hebdomadaire inclus."
               }
             ].map((faq, idx) => (
               <div key={idx} data-cdf="faq-item" className="p-6 lg:p-8 bg-white/[0.03] hover:bg-white/[0.07] transition-colors">
@@ -1089,20 +1077,23 @@ export default function ChefDeFlotte() {
         </div>
       </section>
 
-      {/* ── 10. SECTION TÉLÉCHARGEMENT & ONBOARDING CHEF DE FLOTTE ── */}
-      <DownloadAppCTA
+      {/* ── 10. CANDIDATURE CHEF DE FLOTTE AU DEM OFFICE ── */}
+      <ContactCTA
         theme="white"
         watermark="FLOTTE"
-        subtitle="Profil Gestionnaire de Parc Externe"
-        title="Enregistrez votre parc de motos"
-        highlight="sur le réseau DEM."
-        description="Téléchargez l’application DEM sur iOS ou Android. Sélectionnez le profil « Chef de flotte », téléversez les pièces de vos véhicules et de vos coursiers (3 à 10 motos), et activez vos pass prépayés pour commencer à rouler."
+        subtitle="Candidature Chef de Flotte"
+        title="Candidatez auprès du"
+        highlight="DEM Office."
+        description="Conditions : 5 motos électriques minimum et papiers à jour. Pas d'inscription en ligne — présentez votre dossier au DEM Office. Tous les coursiers DEM sont formés et équipés par DEM avant leur première course."
         bullets={[
-          "Sélectionnez le profil « Chef de flotte » lors de l'inscription",
-          "Validation des pièces justificatives de votre flotte sous 48h",
-          "Achat de vos pass prépayés (10j ou 30j) par Wave ou Orange Money",
-          "Dotation tee-shirts DEM offerte et activation immédiate des coursiers"
+          "5 motos électriques minimum avec papiers à jour",
+          "Pass prépayé : 12 900 F (10 jours) ou 35 900 F (1 mois, rapport hebdo inclus)",
+          "Frais d'intégration : 15 000 F par coursier (formation + équipement officiel)",
+          "Validation du dossier et accompagnement au DEM Office"
         ]}
+        primaryBtnText="Candidater"
+        primaryBtnLink="/contact?subject=Programme%20Chef%20de%20Flotte"
+        primaryBtnIcon="arrow"
         id="download"
       />
 
