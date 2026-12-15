@@ -14,6 +14,7 @@ import { loadClient, saveClient, shopStatus } from '../shop/boutique/format.js'
 import { AccountAddresses, AccountPill, AfterOrderSheet, AppBanner } from './appUi.jsx'
 import { PayLogo } from './payLogos.jsx'
 import { isPhone } from './mobileHome.jsx'
+import { LandmarkField, uploadLandmarkVoice, useVoiceNote } from './landmarkVoice.jsx'
 import './panier.css'
 import { inApp } from './appBridge.js'
 
@@ -73,6 +74,7 @@ function SingleCommande() {
   // Téléphone : coordonnées et panier repliés (résumé d'une ligne)
   const [openCoord, setOpenCoord] = useState(() => !isPhone())
   const [openCart, setOpenCart] = useState(() => !isPhone())
+  const voice = useVoiceNote() // repère vocal, envoyé après la commande
   const [touched, setTouched] = useState(false)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState(null)
@@ -178,6 +180,7 @@ function SingleCommande() {
     const data = r.data || {}
     saveClient({ name: name.trim(), phone, address: address.trim(), coords, landmark: landmark.trim() })
     if (data.id) rememberOrder({ id: data.id, merchantId: shopId, merchantName: merchant.name })
+    if (data.id && voice.blob) await uploadLandmarkVoice('request', data.id, voice.blob)
     const shopName = merchant.name
     cart.clear()
     // Payer maintenant : le suivi ouvre Wave / Orange Money
@@ -253,9 +256,7 @@ function SingleCommande() {
               </Row>
               <Row icon="pin" label="Livrer à" value={coords ? (address || 'Point placé sur la carte') : ''} empty="Choisir l’adresse de livraison"
                 bad={touched && !coords} sub={zoneLine} onRetry={() => setQuoteNonce(n => n + 1)} onEdit={() => setEditing(true)} />
-              <label className="pc-landmark">Repère pour le coursier (facultatif)
-                <input type="text" value={landmark} maxLength={120} placeholder="Ex. : portail bleu, à côté de la pharmacie" onChange={e => setLandmark(e.target.value)} />
-              </label>
+              <LandmarkField text={landmark} onText={setLandmark} voice={voice} />
               <span className="pc-hint">{inApp() ? 'Le livreur vous appelle à l’arrivée.' : 'Sans compte. Le livreur vous appelle à l’arrivée.'}</span>
               </>}
               <input type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="mc-hp" value={website} onChange={e => setWebsite(e.target.value)} />
