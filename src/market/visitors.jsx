@@ -8,7 +8,7 @@ import './visitors.css'
 const VID_KEY = 'dem_mk_vid'
 
 // Identifiant au hasard de ce navigateur (rien de personnel)
-function visitorId() {
+export function visitorId() {
   try {
     let id = localStorage.getItem(VID_KEY)
     if (!id || !/^[A-Za-z0-9-]{16,64}$/.test(id)) {
