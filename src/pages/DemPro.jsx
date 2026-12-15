@@ -24,6 +24,8 @@ export default function DemPro() {
         watermark="DEM PRO"
         buttonText={"Voir nos formules"}
         buttonLink={"/dem-pro#tarifs"}
+        secondaryButtonText={"Accéder à l'espace DEM Pro"}
+        secondaryButtonHref={"https://pro.dem.sn"}
         rightContent={
           <div className="relative bg-[#021520] text-white border border-cyan/30 p-8 sm:p-10 shadow-2xl">
             <span className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-[#00D2FF]" />

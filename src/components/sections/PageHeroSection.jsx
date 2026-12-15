@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Link } from 'react-router-dom';
+import { ExternalLink } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -12,6 +13,8 @@ export default function PageHeroSection({
     watermark = 'DEM',
     buttonText,
     buttonLink = '#',
+    secondaryButtonText,
+    secondaryButtonHref,
     rightContent = null,
 }) {
     const sectionRef = useRef(null);
@@ -144,18 +147,30 @@ export default function PageHeroSection({
                             </h2>
                         )}
 
-                        {/* Bouton Optionnel */}
-                        {buttonText && (
-                            <div data-hero="btn" className="mt-8 sm:mt-10">
-                                <Link
-                                    to={buttonLink}
-                                    className="inline-flex items-center justify-center gap-3 bg-[#021520] hover:bg-[#0086C8] !text-white hover:!text-white px-8 py-4 text-xs sm:text-sm font-bold uppercase tracking-widest transition-all duration-300"
-                                >
-                                    <span className='text-white'>
-                                        {buttonText}
-                                    </span>
-
-                                </Link>
+                        {/* Boutons Optionnels */}
+                        {(buttonText || secondaryButtonText) && (
+                            <div data-hero="btn" className="mt-8 sm:mt-10 flex flex-wrap items-center gap-3 sm:gap-4">
+                                {buttonText && (
+                                    <Link
+                                        to={buttonLink}
+                                        className="inline-flex items-center justify-center gap-3 bg-[#021520] hover:bg-[#0086C8] !text-white hover:!text-white px-8 py-4 text-xs sm:text-sm font-bold uppercase tracking-widest transition-all duration-300"
+                                    >
+                                        <span className='text-white'>
+                                            {buttonText}
+                                        </span>
+                                    </Link>
+                                )}
+                                {secondaryButtonText && secondaryButtonHref && (
+                                    <a
+                                        href={secondaryButtonHref}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center justify-center gap-2.5 bg-white hover:bg-[#0086C8] border-2 border-[#0086C8] !text-[#0086C8] hover:!text-white px-7 py-3.5 text-xs sm:text-sm font-bold uppercase tracking-widest transition-all duration-300"
+                                    >
+                                        <span>{secondaryButtonText}</span>
+                                        <ExternalLink size={15} className="shrink-0" />
+                                    </a>
+                                )}
                             </div>
                         )}
 
