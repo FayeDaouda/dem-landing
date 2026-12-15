@@ -36,7 +36,10 @@ export default function Panier() {
         const open = !m.shop.paused && st?.open !== false
         setInfo(v => ({ ...v, [id]: { area: m.shop.area || m.pickupArea || 'Dakar', state: m.shop.paused ? 'En pause' : open ? 'Ouverte' : 'Fermée', open, logo: m.shop.logo ?? null } }))
         cart.sync(id, new Map(products.map(p => [p.id, { name: p.name, price: p.defaultPrice ?? 0, quantity: p.quantity ?? null }])))
-      }).catch(() => {})
+      }).catch(e => {
+        // Boutique mise hors ligne depuis l'ajout au panier
+        if (!off && e?.code === 'SHOP_OFFLINE') setInfo(v => ({ ...v, [id]: { area: 'Dakar', state: 'Hors ligne', open: false, offline: true, logo: null } }))
+      })
     }
     return () => { off = true }
   }, [ids]) // eslint-disable-line react-hooks/exhaustive-deps

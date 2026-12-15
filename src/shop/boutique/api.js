@@ -52,6 +52,8 @@ export async function fetchMerchant(merchantId) {
   if (!res.ok) {
     const err = new Error(data.message || 'not found')
     err.status = res.status
+    // SHOP_OFFLINE : boutique mise hors ligne (par le commerçant ou DEM)
+    err.code = data.code || null
     throw err
   }
   const demo = await demoModule()
