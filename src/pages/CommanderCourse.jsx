@@ -257,6 +257,7 @@ function InteractiveDakarMap({
   pickup,
   delivery,
   driverLocation,
+  orderStatus,
   routeCoords,
   placementTarget, // 'pickup' | 'delivery'
   isMapPlacementMode,
@@ -274,6 +275,7 @@ function InteractiveDakarMap({
     deliveryMarker: null,
     driverMarker: null,
     polyline: null,
+    secondaryPolyline: null,
   });
   const onMapPickRef = useRef(onMapPick);
   const onMarkerDragRef = useRef(onMarkerDrag);
@@ -375,11 +377,13 @@ function InteractiveDakarMap({
     const gmaps = window.google?.maps;
     if (!map || !gmaps) return;
 
+    let cancelled = false;
     const ov = overlaysRef.current;
     if (ov.pickupMarker) { ov.pickupMarker.setMap(null); ov.pickupMarker = null; }
     if (ov.deliveryMarker) { ov.deliveryMarker.setMap(null); ov.deliveryMarker = null; }
     if (ov.driverMarker) { ov.driverMarker.setMap(null); ov.driverMarker = null; }
     if (ov.polyline) { ov.polyline.setMap(null); ov.polyline = null; }
+    if (ov.secondaryPolyline) { ov.secondaryPolyline.setMap(null); ov.secondaryPolyline = null; }
 
     const bounds = new gmaps.LatLngBounds();
     let count = 0;
@@ -445,19 +449,71 @@ function InteractiveDakarMap({
     }
 
     // Tracé de l'itinéraire sur Google Maps
-    if (pickup?.lat != null && delivery?.lat != null) {
-      const origin = { lat: Number(pickup.lat), lng: Number(pickup.lng) };
-      const destination = { lat: Number(delivery.lat), lng: Number(delivery.lng) };
+    // Si un coursier est assigné (position connue) sur une course en cours,
+    // on calcule l'itinéraire directement depuis sa position en temps réel :
+    // - ACCEPTED  : Coursier → Départ (collecte) + aperçu discret Départ → Destination
+    // - PICKED_UP : Coursier → Destination
+    // Sinon (création / attente / terminée) : Départ → Destination
+    const hasDriverPos =
+      driverLocation?.lat != null &&
+      driverLocation?.lng != null &&
+      orderStatus !== 'DELIVERED' &&
+      orderStatus !== 'CANCELLED';
 
+    let routeOrigin = null;
+    let routeDestination = null;
+    let routeStrokeColor = '#0066CC';
+    let isDriverRoute = false;
+
+    if (hasDriverPos && orderStatus === 'ACCEPTED' && pickup?.lat != null && pickup?.lng != null) {
+      routeOrigin = { lat: Number(driverLocation.lat), lng: Number(driverLocation.lng) };
+      routeDestination = { lat: Number(pickup.lat), lng: Number(pickup.lng) };
+      routeStrokeColor = '#38BDF8';
+      isDriverRoute = true;
+
+      // Aperçu discret du trajet restant Départ → Destination
+      if (delivery?.lat != null && delivery?.lng != null) {
+        ov.secondaryPolyline = new gmaps.Polyline({
+          path: [
+            { lat: Number(pickup.lat), lng: Number(pickup.lng) },
+            { lat: Number(delivery.lat), lng: Number(delivery.lng) },
+          ],
+          geodesic: true,
+          strokeColor: '#94A3B8',
+          strokeOpacity: 0,
+          icons: [
+            {
+              icon: { path: 'M 0,-1 0,1', strokeOpacity: 0.7, scale: 3 },
+              offset: '0',
+              repeat: '14px',
+            },
+          ],
+          map,
+        });
+      }
+    } else if (hasDriverPos && delivery?.lat != null && delivery?.lng != null) {
+      routeOrigin = { lat: Number(driverLocation.lat), lng: Number(driverLocation.lng) };
+      routeDestination = { lat: Number(delivery.lat), lng: Number(delivery.lng) };
+      routeStrokeColor = '#F97316';
+      isDriverRoute = true;
+    } else if (pickup?.lat != null && pickup?.lng != null && delivery?.lat != null && delivery?.lng != null) {
+      routeOrigin = { lat: Number(pickup.lat), lng: Number(pickup.lng) };
+      routeDestination = { lat: Number(delivery.lat), lng: Number(delivery.lng) };
+      routeStrokeColor = '#00D2FF';
+    }
+
+    if (routeOrigin && routeDestination) {
       const drawFallbackPath = () => {
+        if (cancelled) return;
         const path =
           routeCoords && routeCoords.length >= 2
             ? routeCoords.map(([lat, lng]) => ({ lat, lng }))
-            : [origin, destination];
+            : [routeOrigin, routeDestination];
+        if (ov.polyline) ov.polyline.setMap(null);
         ov.polyline = new gmaps.Polyline({
           path,
           geodesic: true,
-          strokeColor: '#00D2FF',
+          strokeColor: routeStrokeColor,
           strokeOpacity: 0.9,
           strokeWeight: 4,
           map,
@@ -468,23 +524,24 @@ function InteractiveDakarMap({
         const directionsService = new gmaps.DirectionsService();
         directionsService.route(
           {
-            origin,
-            destination,
+            origin: routeOrigin,
+            destination: routeDestination,
             travelMode: gmaps.TravelMode.DRIVING,
           },
           (result, status) => {
+            if (cancelled) return;
             if (status === 'OK' && result?.routes?.[0]?.overview_path) {
               if (ov.polyline) ov.polyline.setMap(null);
               ov.polyline = new gmaps.Polyline({
                 path: result.routes[0].overview_path,
                 geodesic: true,
-                strokeColor: '#00D2FF',
+                strokeColor: routeStrokeColor,
                 strokeOpacity: 0.95,
                 strokeWeight: 4.5,
                 map,
               });
               const legMeters = result.routes[0].legs?.[0]?.distance?.value;
-              if (legMeters && onRouteDistanceRef.current) {
+              if (!isDriverRoute && legMeters && onRouteDistanceRef.current) {
                 onRouteDistanceRef.current(Math.round((legMeters / 1000) * 10) / 10);
               }
             } else {
@@ -503,7 +560,11 @@ function InteractiveDakarMap({
       map.setCenter(bounds.getCenter());
       map.setZoom(14);
     }
-  }, [gmapsReady, pickup, delivery, driverLocation, routeCoords]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [gmapsReady, pickup, delivery, driverLocation, orderStatus, routeCoords]);
 
   return (
     <div className="relative w-full h-full min-h-[380px] lg:min-h-[600px] bg-white border border-slate-200 shadow-sm overflow-hidden flex flex-col">
@@ -1162,15 +1223,46 @@ export default function CommanderCourse() {
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [loadingHistory, setLoadingHistory] = useState(false);
 
-  // ── Calcul du tracé routier OSRM dès que les 2 points sont connus ──
+  // ── Position en direct du coursier assigné ──
+  const liveDriverLocation = useMemo(() => {
+    const lat = activeOrder?.driver?.latitude ?? activeOrder?.driverLatitude ?? null;
+    const lng = activeOrder?.driver?.longitude ?? activeOrder?.driverLongitude ?? null;
+    if (lat == null || lng == null) return null;
+    return { lat: Number(lat), lng: Number(lng) };
+  }, [
+    activeOrder?.driver?.latitude,
+    activeOrder?.driver?.longitude,
+    activeOrder?.driverLatitude,
+    activeOrder?.driverLongitude,
+  ]);
+
+  // ── Calcul du tracé routier OSRM (depuis la position coursier si en cours, sinon Départ → Arrivée) ──
   useEffect(() => {
-    if (pickupCoords.lat == null || deliveryCoords.lat == null) {
+    const st = activeOrder?.status;
+    const useDriverOrigin =
+      liveDriverLocation != null && st !== 'DELIVERED' && st !== 'CANCELLED';
+
+    let from = null;
+    let to = null;
+
+    if (useDriverOrigin && st === 'ACCEPTED' && pickupCoords.lat != null && pickupCoords.lng != null) {
+      from = liveDriverLocation;
+      to = pickupCoords;
+    } else if (useDriverOrigin && deliveryCoords.lat != null && deliveryCoords.lng != null) {
+      from = liveDriverLocation;
+      to = deliveryCoords;
+    } else if (pickupCoords.lat != null && deliveryCoords.lat != null) {
+      from = pickupCoords;
+      to = deliveryCoords;
+    }
+
+    if (!from || !to) {
       setRouteCoords([]);
       setOsrmDistanceKm(null);
       return;
     }
     let cancelled = false;
-    const url = `https://router.project-osrm.org/route/v1/driving/${pickupCoords.lng},${pickupCoords.lat};${deliveryCoords.lng},${deliveryCoords.lat}?overview=full&geometries=geojson`;
+    const url = `https://router.project-osrm.org/route/v1/driving/${from.lng},${from.lat};${to.lng},${to.lat}?overview=full&geometries=geojson`;
     fetch(url)
       .then(r => r.json())
       .then(data => {
@@ -1179,7 +1271,7 @@ export default function CommanderCourse() {
         if (route?.geometry?.coordinates) {
           const latLngs = route.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
           setRouteCoords(latLngs);
-          if (route.distance) {
+          if (!useDriverOrigin && route.distance) {
             setOsrmDistanceKm(Math.round((route.distance / 1000) * 10) / 10);
           }
         }
@@ -1190,7 +1282,14 @@ export default function CommanderCourse() {
     return () => {
       cancelled = true;
     };
-  }, [pickupCoords.lat, pickupCoords.lng, deliveryCoords.lat, deliveryCoords.lng]);
+  }, [
+    pickupCoords.lat,
+    pickupCoords.lng,
+    deliveryCoords.lat,
+    deliveryCoords.lng,
+    liveDriverLocation,
+    activeOrder?.status,
+  ]);
 
   // ── Devis local immédiat + Devis officiel serveur si connecté ──
   const localQuotes = useMemo(() => {
@@ -2611,14 +2710,8 @@ export default function CommanderCourse() {
                 lat: deliveryCoords.lat,
                 lng: deliveryCoords.lng,
               }}
-              driverLocation={
-                activeOrder?.driver?.latitude && activeOrder?.driver?.longitude
-                  ? {
-                      lat: activeOrder.driver.latitude,
-                      lng: activeOrder.driver.longitude,
-                    }
-                  : null
-              }
+              driverLocation={liveDriverLocation}
+              orderStatus={activeOrder?.status}
               routeCoords={routeCoords}
               placementTarget={placementTarget}
               isMapPlacementMode={isMapPlacementMode}
