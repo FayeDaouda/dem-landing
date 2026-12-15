@@ -13,10 +13,10 @@ export default function AncragePricingSection({ embedded = false }) {
             <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-black/10 border border-black/10">
               <div className="p-5">
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-slate-500">
+                  <span className="text-[10px] font-['Raleway',sans-serif] font-bold uppercase tracking-widest text-slate-500">
                     DEM Pro Starter
                   </span>
-                  <span className="px-1.5 py-0.5 bg-black text-[#FFD700] text-[9px] font-mono font-black uppercase">
+                  <span className="px-1.5 py-0.5 bg-black text-[#FFD700] text-[9px] font-['DM_Sans',sans-serif] font-black uppercase tracking-wider">
                     Promo Découverte -30%
                   </span>
                 </div>
@@ -24,20 +24,20 @@ export default function AncragePricingSection({ embedded = false }) {
                 <span className="text-xl font-black text-dark block mb-0.5">
                   6 900 FCFA <span className="text-xs font-normal text-slate-500">/ mois</span>
                 </span>
-                <span className="text-[11px] font-mono text-[#0086C8] block mb-2">
+                <span className="text-[11px] font-['Poppins',sans-serif] font-medium text-[#0086C8] block mb-2">
                   ou 2 900 FCFA / semaine
                 </span>
-                <p className="text-xs text-slate-600 m-0 leading-relaxed">
+                <p className="text-xs text-slate-600 m-0 leading-relaxed font-['Poppins',sans-serif]">
                   Produit d'appel, accessible à tous pour démarrer sans risque.
                 </p>
               </div>
 
               <div className="p-5 bg-cyan/10">
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-[#0086C8] font-bold">
+                  <span className="text-[10px] font-['Raleway',sans-serif] uppercase tracking-widest text-[#0086C8] font-bold">
                     DEM Pro Business (Cible)
                   </span>
-                  <span className="px-1.5 py-0.5 bg-black text-[#FFD700] text-[9px] font-mono font-black uppercase">
+                  <span className="px-1.5 py-0.5 bg-black text-[#FFD700] text-[9px] font-['DM_Sans',sans-serif] font-black uppercase tracking-wider">
                     Promo Découverte -30%
                   </span>
                 </div>
@@ -45,20 +45,20 @@ export default function AncragePricingSection({ embedded = false }) {
                 <span className="text-xl font-black text-dark block mb-0.5">
                   10 900 FCFA <span className="text-xs font-normal text-slate-500">/ mois</span>
                 </span>
-                <span className="text-[11px] font-mono text-[#006091] font-bold block mb-2">
+                <span className="text-[11px] font-['Poppins',sans-serif] text-[#006091] font-semibold block mb-2">
                   ou 4 500 FCFA / semaine
                 </span>
-                <p className="text-xs text-slate-700 m-0 leading-relaxed font-semibold">
+                <p className="text-xs text-slate-700 m-0 leading-relaxed font-semibold font-['Poppins',sans-serif]">
                   Le best-seller — 0 % de commission sur vos ventes, boutique en ligne, wallet et DEM Market.
                 </p>
               </div>
 
               <div className="p-5">
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-slate-500">
+                  <span className="text-[10px] font-['Raleway',sans-serif] font-bold uppercase tracking-widest text-slate-500">
                     DEM Pro Premium · API
                   </span>
-                  <span className="px-1.5 py-0.5 bg-black text-[#FFD700] text-[9px] font-mono font-black uppercase">
+                  <span className="px-1.5 py-0.5 bg-black text-[#FFD700] text-[9px] font-['DM_Sans',sans-serif] font-black uppercase tracking-wider">
                     Promo Découverte -30%
                   </span>
                 </div>
@@ -66,10 +66,10 @@ export default function AncragePricingSection({ embedded = false }) {
                 <span className="text-xl font-black text-dark block mb-0.5">
                   23 900 FCFA <span className="text-xs font-normal text-slate-500">/ mois</span>
                 </span>
-                <span className="text-[11px] font-mono text-[#0086C8] block mb-2">
+                <span className="text-[11px] font-['Poppins',sans-serif] font-medium text-[#0086C8] block mb-2">
                   ou 9 900 FCFA / semaine
                 </span>
-                <p className="text-xs text-slate-600 m-0 leading-relaxed">
+                <p className="text-xs text-slate-600 m-0 leading-relaxed font-['Poppins',sans-serif]">
                   Pour les gros vendeurs et ceux qui ont déjà un site : volumes illimités, API DEM, facturation groupée et support Premium.
                 </p>
               </div>
