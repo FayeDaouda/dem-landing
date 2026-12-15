@@ -25,7 +25,9 @@
   .mm-intro { display: flex; flex-direction: column; gap: 4px; order: 4; flex: 1 1 100%; animation: mm-rise .5s both; }
   .mm-intro h1 { margin: 0; font-size: 23px; line-height: 1.2; font-weight: 900; font-style: italic; letter-spacing: -.4px; color: #03045E; }
   .mm-intro p { margin: 0; font-size: 13px; line-height: 1.5; font-weight: 500; color: #5A6480; }
-  .mk-head.is-scrolled .mm-intro { display: none; }
+  /* En-tête : il remonte avec la page, seule la recherche reste collée
+     (top négatif mesuré par useSearchSticks) ; rien ne se replie */
+  .mk.mm-tabs .mk-head { top: calc(-1 * var(--mk-hide, 0px)); }
 
   /* Recherche premium */
   .mk.mm-tabs .mk-search { height: 54px; border-radius: 18px; background: #FFFFFF; border: 1.5px solid #CAF0F8; box-shadow: 0 10px 28px -14px rgba(0,119,182,.45); padding: 0 7px 0 16px; transition: border-color .2s, box-shadow .2s; }

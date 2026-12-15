@@ -68,8 +68,6 @@
   .mk.mm-tabs .mk-search > svg { stroke: #03045E; stroke-width: 2.2; }
   .mk.mm-tabs .mk-search input { font-weight: 500; }
   .mk.mm-tabs .mk-search input::placeholder { color: #5A6480; }
-  .mk.mm-tabs .mk-head.is-scrolled .mk-logo, .mk.mm-tabs .mk-head.is-scrolled .mk-where { display: none; }
-  .mk.mm-tabs .mk-head.is-scrolled .mk-head-row { padding-top: 10px; padding-bottom: 10px; }
   .mk.mm-tabs .mk-main { padding-top: 18px; gap: 22px; }
 
   .mm-cats { display: flex; flex-direction: column; gap: 12px; margin: 0 -16px; }

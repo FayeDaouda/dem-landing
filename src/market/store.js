@@ -71,6 +71,26 @@ export function useScrolled(threshold = 80) {
   return scrolled
 }
 
+// Téléphone : l'en-tête remonte avec la page et seule la recherche reste
+// collée en haut (top négatif = hauteur au-dessus de la recherche). Rien ne
+// se replie pendant le défilement : plus de saut ni de tremblement.
+export function useSearchSticks(headRef, searchRef) {
+  useEffect(() => {
+    const head = headRef.current
+    const form = searchRef.current?.closest('form')
+    if (!head || !form) return undefined
+    const set = () => {
+      const hide = form.getBoundingClientRect().top - head.getBoundingClientRect().top - 10
+      head.style.setProperty('--mk-hide', `${Math.max(0, Math.round(hide))}px`)
+    }
+    set()
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(set)
+    ro?.observe(head)
+    window.addEventListener('resize', set)
+    return () => { ro?.disconnect(); window.removeEventListener('resize', set) }
+  }, [headRef, searchRef])
+}
+
 // Tous les onglets ouverts partagent le même panier
 // (un seul état en mémoire, chaque écran abonné)
 const listeners = new Set()
