@@ -3,6 +3,9 @@ import { useParams, useLocation, Link } from 'react-router-dom'
 import { L, baseMap, destIcon, driverIcon } from './shop/map.js'
 import './shop/shop.css'
 import './shop/tracking.css'
+import './shop/trackingPremium.css'
+import { CancelSheet } from './market/cancel.jsx'
+import { PayLogo } from './market/payLogos.jsx'
 import {
   API_URL, Icon, MerchantAvatar, PAYMENT_METHODS, SUPPORT_WHATSAPP, formatFcfa, useLightPage, useNoZoom,
 } from './shop/ui.jsx'
@@ -76,7 +79,9 @@ function statusOf(t) {
     case 'DELIVERED':
       return { icon: 'check', title: 'Commande livrée', text: `${when(t.times.delivered)}. Merci de votre confiance !`, tone: 'green' }
     case 'CANCELLED':
-      return { icon: 'x', title: 'Commande annulée', text: `Cette livraison a été annulée. Contactez ${t.merchant ? name : 'le support'} si besoin.`, tone: 'red' }
+      return t.cancelledBy === 'CLIENT'
+        ? { icon: 'x', title: 'Commande annulée', text: paidOnline ? `Vous avez annulé cette commande. ${name} est prévenue et votre paiement vous est remboursé.` : `Vous avez annulé cette commande. ${name} est prévenue.`, tone: 'red' }
+        : { icon: 'x', title: 'Commande annulée', text: `Cette livraison a été annulée. Contactez ${t.merchant ? name : 'le support'} si besoin.`, tone: 'red' }
     case 'REJECTED':
       return { icon: 'x', title: 'Commande non acceptée', text: paidOnline
         ? `${name} n'a pas pu accepter cette commande. Votre paiement vous est remboursé automatiquement.`
@@ -195,7 +200,7 @@ export default function Tracking() {
             <div className="dt-panel-inner">
               {offline && <div className="dt-offline"><Icon name="refresh" size={15} /> Connexion perdue — nouvelle tentative en cours…</div>}
               <AppBanner />
-              {state === 'loading' ? <PanelSkeleton /> : <Panel data={data} autoPayment={autoPayment} />}
+              {state === 'loading' ? <PanelSkeleton /> : <Panel data={data} autoPayment={autoPayment} onReload={load} />}
             </div>
           </div>
         </div>
@@ -236,28 +241,61 @@ function TopBar({ data, dark, onToggleTheme }) {
   )
 }
 
-function Panel({ data, autoPayment }) {
+// Barre d'avancement de la carte d'état : 5 grandes étapes
+const BAR = ['Envoyée', 'Confirmée', 'Récupérée', 'En route', 'Livrée']
+const BAR_STEP = { AWAITING_PAYMENT: 0, RECEIVED: 0, CONFIRMED: 1, PREPARING: 1, READY: 1, SCHEDULED: 1, SEARCHING: 1, PICKUP: 2, ON_THE_WAY: 3, DELIVERED: 4 }
+const KICKER = {
+  AWAITING_PAYMENT: 'PAIEMENT EN ATTENTE', RECEIVED: 'EN ATTENTE DE LA BOUTIQUE', CONFIRMED: 'COMMANDE CONFIRMÉE', PREPARING: 'EN PRÉPARATION',
+  READY: 'COMMANDE PRÊTE', SCHEDULED: 'LIVRAISON PROGRAMMÉE', SEARCHING: 'RECHERCHE DU COURSIER', PICKUP: 'COURSIER EN CHEMIN',
+  ON_THE_WAY: 'COURSIER EN ROUTE', DELIVERED: 'LIVRÉE', CANCELLED: 'ANNULÉE', REJECTED: 'NON ACCEPTÉE', EXPIRED: 'NON PAYÉE',
+}
+const hhmm = d => new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+
+function Panel({ data, autoPayment, onReload }) {
   const s = statusOf(data)
   const payment = PAYMENT_METHODS.find(m => m.value === data.paymentMethod)
   const help = `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(`Bonjour, j'ai besoin d'aide pour ma commande N° ${data.reference}.`)}`
+  const [asking, setAsking] = useState(false)
+  const step = BAR_STEP[data.stage]
+  const ended = ['CANCELLED', 'REJECTED', 'EXPIRED'].includes(data.stage)
+  const onTheWay = data.stage === 'ON_THE_WAY' && data.etaMin != null
+  const [copied, setCopied] = useState(false)
+  async function share() {
+    const url = window.location.href
+    try {
+      if (navigator.share) { await navigator.share({ title: 'Suivi de commande DEM', url }); return }
+      await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2000)
+    } catch { /* annulé */ }
+  }
 
   return (
     <div className="ds-fade" key={data.stage}>
-      <div className="ds-card">
-        <div className="dt-status">
-          <span className={`dt-status-ico ${s.tone ? `is-${s.tone}` : ''} ${s.live ? 'is-live' : ''}`}>
-            <Icon name={s.icon} size={24} strokeWidth={2} />
-          </span>
-          <div style={{ minWidth: 0 }}>
-            <h1>{s.title}</h1>
-            <p>{s.text}</p>
-          </div>
+      <section className={`tk-hero${ended ? ' is-ended' : data.stage === 'DELIVERED' ? ' is-done' : ''}`} aria-live="polite">
+        <span className="tk-kicker">{KICKER[data.stage] ?? 'SUIVI DE COMMANDE'}{ACTIVE.has(data.stage) && <i className="tk-live" aria-label="Mis à jour en direct" />}</span>
+        <div className="tk-title">
+          <strong>{onTheWay ? `Arrive dans ~${data.etaMin} min` : s.title}</strong>
+          {onTheWay && data.etaAt && <span>vers {hhmm(data.etaAt)}</span>}
         </div>
-        {data.stage === 'ON_THE_WAY' && data.etaMin != null && (
-          <div className="dt-eta"><b>~{data.etaMin} min</b><span>avant l'arrivée estimée</span></div>
+        {!onTheWay && s.text && <p>{s.text}</p>}
+        {step != null && !ended && (
+          <>
+            <div className="tk-bar"><i style={{ width: `${Math.max(8, (step / (BAR.length - 1)) * 100)}%` }} /></div>
+            <div className="tk-bar-lbl">{BAR.map((b, i) => <span key={b} className={i === step ? 'on' : ''}>{b}</span>)}</div>
+          </>
         )}
-        {ACTIVE.has(data.stage) && <span className="dt-live"><i /> Mis à jour en direct</span>}
-      </div>
+      </section>
+
+      {data.courier?.firstName && ['PICKUP', 'ON_THE_WAY'].includes(data.stage) && (
+        <section className="tk-courier">
+          <span className="tk-moto" aria-hidden="true"><svg width="28" height="20" viewBox="0 0 120 80" fill="none" stroke="#FFFFFF" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round"><circle cx="30" cy="58" r="14" /><circle cx="92" cy="58" r="14" /><path d="M30 58h26l14-22h16l6 22" /></svg></span>
+          <span className="tk-courier-txt">
+            <small>Votre coursier DEM</small>
+            <strong>{data.courier.firstName}</strong>
+            {data.times.pickedUp ? <span className="ok">A récupéré votre commande à {hhmm(data.times.pickedUp)}</span> : <span>En route vers la boutique</span>}
+          </span>
+          <a href={help} target="_blank" rel="noopener noreferrer" className="tk-help">Aide</a>
+        </section>
+      )}
 
       <PaymentCard data={data} autoPayment={autoPayment} />
 
@@ -305,7 +343,7 @@ function Panel({ data, autoPayment }) {
         )}
         {payment && data.payment?.productPayment !== 'ONLINE' && (
           <div className="dt-kv" style={{ borderTop: data.items.length ? '1px solid var(--ds-line)' : 'none', marginTop: data.items.length ? 10 : 0 }}>
-            <span className="ds-pay-dot" style={{ background: payment.color }}>{payment.mark}</span>
+            {['WAVE', 'ORANGE_MONEY'].includes(payment.value) ? <PayLogo k={payment.value} size={30} /> : <span className="ds-pay-dot" style={{ background: payment.color }}>{payment.mark}</span>}
             <div style={{ fontSize: 14, lineHeight: 1.45 }}>
               <b>Paiement à la réception</b>
               <div style={{ color: 'var(--ds-muted)', fontSize: 13 }}>{payment.label}</div>
@@ -325,9 +363,19 @@ function Panel({ data, autoPayment }) {
         </div>
       </div>
 
-      <a className="ds-btn ds-btn-secondary" href={help} target="_blank" rel="noopener noreferrer" style={{ marginTop: 14 }}>
-        <Icon name="chat" size={18} /> Besoin d'aide ? Écrire au support DEM
-      </a>
+      <div className="tk-acts">
+        <div className="two">
+          <button type="button" onClick={share}>{copied ? 'Lien copié' : 'Partager le suivi'}</button>
+          <Link to="/market" className="grad">Continuer mes achats</Link>
+        </div>
+        <a className="tk-help-wide" href={help} target="_blank" rel="noopener noreferrer"><Icon name="chat" size={18} /> Besoin d’aide ? Écrire au support DEM</a>
+        {data.cancellable && <button type="button" className="cx-link" onClick={() => setAsking(true)}>Annuler la commande</button>}
+      </div>
+      {asking && (
+        <CancelSheet kind="request" id={data.id} paid={!!data.payment?.paidAt}
+          summary={[`N° ${String(data.reference).slice(0, 5)}`, data.merchant?.name, data.total != null ? formatFcfa(data.total) : null].filter(Boolean).join(' · ')}
+          onClose={() => setAsking(false)} onCancelled={() => { setAsking(false); onReload() }} />
+      )}
       <p className="ds-footer" style={{ padding: '18px 0 0' }}>
         Livraison assurée par <Link to="/">DEM — Delivery Express Mobility</Link>
       </p>
