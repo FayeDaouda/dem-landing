@@ -86,15 +86,16 @@ export default function Market() {
   const labelOf = key => home?.universes.find(u => u.key === key)?.label ?? ''
   const iconOf = p => universeIcon(p.shop?.universe, home?.universes.find(u => u.key === p.shop?.universe)?.icon)
 
-  // ── Annonces : boutiques à la une (bannière Business/Premium), DEM, à louer
-  const branded = (home?.shops ?? []).filter(s => s.branded && s.banner)
-  // Espaces pub vendus (étape 5) d'abord, puis boutiques à la une, DEM, à louer
+  // ── Annonces : seulement les publicités créées par l'équipe (admin › DEM
+  // Market › Publicités), entre leurs dates. Rien d'affiché d'office (15/12) :
+  // ni bannière de boutique, ni « Information DEM », ni « Espace à louer » ;
+  // un emplacement vide est masqué.
   const adSet = home?.ads ?? { hero: [], tile: null, banner: null, grid: [] }
-  const slides = [...adSet.hero.map(ad => ({ kind: 'ad', ad })), ...branded.slice(0, 3).map(s => ({ kind: 'shop', s })), { kind: 'dem' }, { kind: 'rent' }]
-  const tileShop = branded[3] ?? null
-  // Téléphone (et app) : seulement les vraies annonces ; rien → pas de bannière
+  const shownSlides = adSet.hero.map(ad => ({ kind: 'ad', ad }))
   const phone = useMemo(() => isPhone(), [])
-  const shownSlides = phone ? slides.filter(s => s.kind === 'ad' || s.kind === 'shop') : slides
+  // Téléphone : la tuile n'est pas affichée (pas de place), seulement le carrousel
+  const showTile = !!adSet.tile && !phone
+  const showAds = shownSlides.length > 0 || showTile
   const cur = Math.min(slide, Math.max(0, shownSlides.length - 1))
   const go = i => setSlide((i + shownSlides.length) % shownSlides.length)
   useEffect(() => {
@@ -138,7 +139,6 @@ export default function Market() {
     ...sponsored.map(a => ({ ...a.product, sponsoredAd: a.id })),
     ...grid.items.filter(p => !sponsoredIds.has(p.id)),
   ]
-  const withAd = !phone && !showFavs && !q && items.length >= 4
   const newShops = home?.newShops?.length ? home.newShops : (home?.shops ?? []).slice(0, 8)
 
   return (
@@ -233,8 +233,8 @@ export default function Market() {
           </Link>
         )}
 
-        {shownSlides.length > 0 && <section aria-label="Annonces" className="mk-ads">
-          <div className="mk-hero" aria-roledescription="carrousel">
+        {showAds && <section aria-label="Annonces" className={`mk-ads${!showTile ? ' no-tile' : ''}${!shownSlides.length ? ' no-hero' : ''}`}>
+          {shownSlides.length > 0 && <div className="mk-hero" aria-roledescription="carrousel">
             <Slide data={shownSlides[cur]} />
             <div className="mk-hero-nav">
               {shownSlides.map((_, i) => (
@@ -243,38 +243,20 @@ export default function Market() {
               <button type="button" className="mk-arrow first" aria-label="Annonce précédente" onClick={() => go(cur - 1)}><Svg d={PATHS.left} size={18} width={2.2} /></button>
               <button type="button" className="mk-arrow" aria-label="Annonce suivante" onClick={() => go(cur + 1)}><Svg d={PATHS.right} size={18} width={2.2} /></button>
             </div>
-          </div>
+          </div>}
           {shownSlides.length > 1 && <div className="mk-dots-m">
             {shownSlides.map((_, i) => <button key={i} type="button" aria-label={`Annonce ${i + 1}`} aria-current={i === cur} onClick={() => go(i)} />)}
           </div>}
-          <div className="mk-tiles">
-            {adSet.tile ? (
+          {showTile && (
+            <div className="mk-tiles">
               <AdLink ad={adSet.tile} className={`mk-tile navy${adSet.tile.image ? ' img' : ''}`} style={adSet.tile.image ? { backgroundImage: `url("${adSet.tile.image}")` } : undefined}>
                 <span className="pub">Sponsorisé</span>
                 {!adSet.tile.image && <Svg size={150} stroke="rgba(72,202,228,0.5)" width={0.6} className="deco" d={PATHS.star} />}
                 <span className="kicker">{adSet.tile.advertiser}</span>
                 <strong>{adSet.tile.title}</strong>
               </AdLink>
-            ) : tileShop ? (
-              <Link to={`/commander/${tileShop.id}`} className="mk-tile navy img" style={{ backgroundImage: `url("${tileShop.banner}")` }}>
-                <span className="pub">À la une</span>
-                <span className="kicker">{tileShop.name}</span>
-                <strong>{tileShop.bannerText || 'Découvrir la boutique'}</strong>
-              </Link>
-            ) : (
-              <Link to="/essai-gratuit-dem-pro" className="mk-tile navy">
-                <span className="pub">Information DEM</span>
-                <Svg size={150} stroke="rgba(72,202,228,0.5)" width={0.6} className="deco" d={PATHS.bag} />
-                <span className="kicker">DEM Pro</span>
-                <strong>Vendez sur DEM Market, livré à moto par DEM</strong>
-              </Link>
-            )}
-            <Link to={RENT_URL} className="mk-tile rent">
-              <span className="pub rent">Espace à louer</span>
-              <strong>Une info à faire passer ?</strong>
-              <span>Louer cette tuile →</span>
-            </Link>
-          </div>
+            </div>
+          )}
         </section>}
 
         {home?.promos?.length > 0 && (
@@ -380,10 +362,8 @@ export default function Market() {
           {items.length > 0 ? (
             <div className="mk-grid">
               {items.map((p, i) => (
-                <FragmentWithAd key={p.id} ad={withAd && i === 3}>
-                  <ProductCard p={p} icon={iconOf(p)} cart={cart} fav={fav} sponsored={!!p.sponsoredAd} onOpen={sheet.open}
-                    onShow={p.sponsoredAd ? () => adClick(p.sponsoredAd) : undefined} />
-                </FragmentWithAd>
+                <ProductCard key={p.id} p={p} icon={iconOf(p)} cart={cart} fav={fav} sponsored={!!p.sponsoredAd} onOpen={sheet.open}
+                  onShow={p.sponsoredAd ? () => adClick(p.sponsoredAd) : undefined} />
               ))}
             </div>
           ) : grid.loading && !showFavs ? (
@@ -444,21 +424,6 @@ function Countdown({ to }) {
   )
 }
 
-function FragmentWithAd({ ad, children }) {
-  if (!ad) return children
-  return (
-    <>
-      <Link to={RENT_URL} className="mk-adcard">
-        <span className="pub rent">Annonce dans la grille</span>
-        <strong>Mettez votre produit en tête des résultats.</strong>
-        <p>Produit sponsorisé, payé à la semaine.</p>
-        <span>En savoir plus →</span>
-      </Link>
-      {children}
-    </>
-  )
-}
-
 // Lien d'une annonce : compte le clic, puis ouvre la boutique ou l'adresse
 function AdLink({ ad, className, style, children }) {
   const t = ad.target
@@ -470,7 +435,7 @@ function AdLink({ ad, className, style, children }) {
 }
 
 function Slide({ data }) {
-  if (data.kind === 'ad') {
+  if (data?.kind === 'ad') {
     const ad = data.ad
     return (
       <AdLink ad={ad} className={`mk-slide cta${ad.image ? ' shop' : ''}`} style={ad.image ? { backgroundImage: `url("${ad.image}")` } : undefined}>
@@ -483,35 +448,7 @@ function Slide({ data }) {
       </AdLink>
     )
   }
-  if (data.kind === 'shop') {
-    const s = data.s
-    return (
-      <Link to={`/commander/${s.id}`} className="mk-slide shop" style={{ backgroundImage: `url("${s.banner}")` }}>
-        <span className="pub">À la une</span>
-        <span className="kicker">{s.name}{s.area ? ` · ${s.area}` : ''}</span>
-        <strong>{s.bannerText || `Découvrez ${s.name}`}</strong>
-        <span className="go white">Voir la boutique</span>
-      </Link>
-    )
-  }
-  if (data.kind === 'dem') {
-    return (
-      <Link to="/essai-gratuit-dem-pro" className="mk-slide dem">
-        <span className="pub">Information DEM</span>
-        <span className="kicker">DEM Pro</span>
-        <strong>Ouvrez votre boutique, essai gratuit 14 jours</strong>
-        <span className="go cta">Je me lance</span>
-      </Link>
-    )
-  }
-  return (
-    <Link to={RENT_URL} className="mk-slide rent">
-      <span className="pub rent">Espace à louer</span>
-      <strong>Votre annonce ici, vue par tout Dakar.</strong>
-      <p>Grande bannière d’accueil : à la semaine ou au mois, ciblée par quartier ou par univers.</p>
-      <span className="go cta">Réserver cet emplacement</span>
-    </Link>
-  )
+  return null
 }
 
 function ShopCard({ s, label }) {

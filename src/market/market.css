@@ -89,6 +89,9 @@
 .mk-arrow { width: 44px; height: 44px; border: 0; border-radius: 999px; background: rgba(255,255,255,.92); display: flex; align-items: center; justify-content: center; }
 .mk-arrow.first { margin-left: 6px; }
 .mk-tiles { display: flex; flex-direction: column; gap: 16px; }
+/* Emplacement vide : masqué (15/12) — carrousel seul ou tuile seule en pleine largeur */
+.mk-ads.no-tile .mk-hero { grid-column: 1 / -1; }
+.mk-ads.no-hero .mk-tiles { grid-column: 1 / -1; flex-direction: row; }
 .mk-tile { flex: 1; position: relative; border-radius: 28px; padding: 22px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; overflow: hidden; min-height: 132px; }
 .mk-tile.navy { background: #03045E; color: #FFFFFF !important; }
 .mk-tile.navy .kicker { font-size: 12px; font-weight: 800; color: #48CAE4; text-transform: uppercase; letter-spacing: .6px; position: relative; }
