@@ -264,7 +264,19 @@ export function VitrineSkeleton() {
   )
 }
 
-export function NotFoundShop() {
+// offline : boutique mise hors ligne (404 SHOP_OFFLINE) — elle reviendra,
+// on propose le DEM Market en attendant
+export function NotFoundShop({ offline = false }) {
+  if (offline) {
+    return (
+      <main className="bq-wrap bq-notfound">
+        <p className="bq-eyebrow"><span aria-hidden="true" />Boutique en ligne</p>
+        <h1 className="bq-h1">Cette boutique est momentanément hors ligne<span className="bq-dot">.</span></h1>
+        <p className="bq-lead">Elle ne prend pas de commande pour le moment. Revenez un peu plus tard, ou trouvez d'autres boutiques de Dakar sur DEM Market.</p>
+        <Link to="/market" className="bq-btn is-inline">Voir DEM Market <Icon name="arrowRight" size={18} /></Link>
+      </main>
+    )
+  }
   return (
     <main className="bq-wrap bq-notfound">
       <p className="bq-eyebrow"><span aria-hidden="true" />Lien de commande</p>

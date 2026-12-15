@@ -1,0 +1,83 @@
+/* DEM Market — accueil du téléphone et de l'app (maquette du 14/12,
+   canevas 2cpVYwhZtxB4RVRptN4wnw). Style de l'app DEM Pro : dégradé cyan,
+   cartes blanches, Montserrat. */
+@keyframes mm-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+.mm-intro, .mm-cancel, .mm-filter { display: none; }
+
+/* Boutons Ajouter en dégradé cyan (toutes tailles d'écran) */
+.mk .mk-add { border: 0; color: #FFFFFF; background: linear-gradient(135deg, #00B4D8, #0096C7 45%, #0077B6); box-shadow: 0 10px 20px -12px rgba(0,119,182,.8), inset 0 1px 0 rgba(255,255,255,.3); }
+.mk .mk-add:hover { filter: brightness(1.05); }
+.mm-addsm, .mm-qtysm { flex: none; height: 34px; border-radius: 12px; font-family: Montserrat, system-ui, sans-serif; }
+.mm-addsm { border: 0; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; background: linear-gradient(135deg, #00B4D8, #0096C7 45%, #0077B6); color: #FFFFFF; font-size: 12.5px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 16px -8px rgba(0,119,182,.75), inset 0 1px 0 rgba(255,255,255,.3); }
+.mm-qtysm { padding: 3px; display: inline-flex; align-items: center; gap: 4px; background: linear-gradient(135deg, #00B4D8, #0077B6); color: #FFFFFF; }
+.mm-qtysm button { width: 28px; height: 28px; border: 0; border-radius: 9px; background: rgba(255,255,255,.2); color: #FFFFFF; font: 900 16px Montserrat, system-ui, sans-serif; cursor: pointer; }
+.mm-qtysm span { min-width: 18px; text-align: center; font-size: 13px; font-weight: 900; }
+.mm-addsm.full, .mm-qtysm.full { width: 100%; height: 36px; }
+.mm-qtysm.full { justify-content: space-between; }
+
+.mm-mini .body { padding-bottom: 6px; }
+.mm-mini .mm-name { font-size: 14px; }
+.mm-mini-act { padding: 0 14px 14px; }
+.mm-mini .pic .mk-off, .mm-mini .pic .mk-badge-new { position: absolute; z-index: 1; }
+
+@media (max-width: 760px) {
+  .mm-intro { display: flex; flex-direction: column; gap: 4px; order: 4; flex: 1 1 100%; animation: mm-rise .5s both; }
+  .mm-intro h1 { margin: 0; font-size: 23px; line-height: 1.2; font-weight: 900; font-style: italic; letter-spacing: -.4px; color: #03045E; }
+  .mm-intro p { margin: 0; font-size: 13px; line-height: 1.5; font-weight: 500; color: #5A6480; }
+  /* En-tête : il remonte avec la page, seule la recherche reste collée
+     (top négatif mesuré par useSearchSticks) ; rien ne se replie */
+  .mk.mm-tabs .mk-head { top: calc(-1 * var(--mk-hide, 0px)); }
+
+  /* Recherche premium */
+  .mk.mm-tabs .mk-search { height: 54px; border-radius: 18px; background: #FFFFFF; border: 1.5px solid #CAF0F8; box-shadow: 0 10px 28px -14px rgba(0,119,182,.45); padding: 0 7px 0 16px; transition: border-color .2s, box-shadow .2s; }
+  .mk.mm-tabs .mk-search:focus-within { border-color: #00B4D8; box-shadow: 0 10px 28px -14px rgba(0,119,182,.45); }
+  .mk.mm-tabs .mk-search > svg { stroke: #0077B6; }
+  .mk.mm-tabs .mk-search input { font-size: 16px; font-weight: 600; }
+  .mm-filter { display: flex; flex: none; width: 40px; height: 40px; border: 0; border-radius: 13px; background: linear-gradient(135deg, #00B4D8, #0077B6); align-items: center; justify-content: center; cursor: pointer; }
+  .mk-head-row.is-searching .mm-intro, .mk-head-row.is-searching .mk-logo, .mk-head-row.is-searching .mk-where, .mk-head-row.is-searching .mm-filter { display: none; }
+  .mk-head-row.is-searching .mk-search { flex: 1 1 0; min-width: 0; }
+  .mm-cancel { order: 6; flex: none; border: 0; background: none; padding: 8px 2px; font: 800 14px Montserrat, system-ui, sans-serif; color: #0077B6; cursor: pointer; }
+  .mk-head-row.is-searching .mm-cancel:not([hidden]) { display: block; }
+
+  .mm-live { position: absolute; left: 12px; right: 12px; top: calc(100% + 6px); z-index: 45; overflow-y: auto; overscroll-behavior: contain; border-radius: 20px; background: #FFFFFF; border: 1px solid #E3EAF2; box-shadow: 0 24px 50px -24px rgba(3,4,94,.55); animation: mm-rise .25s both; font-family: Montserrat, system-ui, sans-serif; }
+  .mm-live-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 8px; border-bottom: 1px solid #EEF3F8; }
+  .mm-live-go { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; border: 0; padding: 0; background: none; text-align: left; cursor: pointer; color: #03045E; font-family: inherit; }
+  .mm-live-go .ph { position: relative; flex: none; width: 44px; height: 44px; border-radius: 14px; overflow: hidden; background: linear-gradient(135deg, #00B4D8, #0077B6); display: flex; align-items: center; justify-content: center; }
+  .mm-live-go .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .mm-live-go .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .mm-live-go .tx strong { font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mm-live-go .tx span { font-size: 11.5px; font-weight: 600; color: #5A6480; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mm-live-go b { flex: none; font-size: 13px; font-weight: 900; }
+  .mm-live-row .mm-addsm { width: 34px; padding: 0; font-size: 0; gap: 0; }
+  .mm-live-empty { margin: 0; padding: 18px 16px; font-size: 13px; font-weight: 600; color: #5A6480; text-align: center; }
+  .mm-live-all { width: 100%; height: 48px; border: 0; background: #F2FBFD; color: #0077B6; font: 800 13.5px Montserrat, system-ui, sans-serif; cursor: pointer; }
+
+  /* Catégories : tuiles en dégradé qui défilent seules */
+  .mm-cats-head { display: flex; justify-content: space-between; align-items: baseline; padding: 0 20px; }
+  .mm-cats-head h2 { margin: 0; font-size: 17px; font-weight: 800; }
+  .mm-cats-head button { border: 0; background: none; padding: 4px 0; font: 700 12.5px Montserrat, system-ui, sans-serif; color: #0077B6; cursor: pointer; }
+  .mm-marq { display: flex; gap: 12px; overflow-x: auto; padding: 6px 20px 10px; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+  .mm-marq::-webkit-scrollbar { display: none; }
+  .mm-marq button { flex: none; width: 78px; border: 0; padding: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; color: #03045E; font-family: Montserrat, system-ui, sans-serif; }
+  .mm-marq .ico { width: 62px; height: 62px; border-radius: 21px; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 22px -12px rgba(0,119,182,.7), inset 0 1px 0 rgba(255,255,255,.35); animation: mm-float 3.2s ease-in-out infinite; transition: box-shadow .2s; }
+  .mm-marq button[aria-pressed="true"] .ico { box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #00B4D8; }
+  .mm-marq .lbl { max-width: 100%; font-size: 11.5px; font-weight: 700; text-align: center; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .mk-rail > .mm-mini { width: 160px; border-radius: 20px; }
+  .mm-mini-act { padding: 0 10px 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-marq .ico, .mm-intro, .mm-live { animation: none; }
+}
+
+/* Retours iPhone du 14/12 : un seul cadre autour des champs de recherche */
+.mk .mk-search input:focus, .mk .mk-search input:focus-visible,
+.mc-search input:focus, .mc-search input:focus-visible { outline: none; box-shadow: none; }
+/* Clavier ouvert : rien ne flotte au-dessus (onglets, barre du panier) */
+@media (max-width: 760px) {
+  .mk:has(.mk-search input:focus) .mm-tabbar, .mk:has(.mk-search input:focus) .mk-dock { display: none; }
+}
+/* Peu de catégories : réparties sur la largeur, sans défilement */
+.mm-marq.few { justify-content: space-evenly; }

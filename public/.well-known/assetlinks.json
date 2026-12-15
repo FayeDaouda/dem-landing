@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "sn.dem.demapp",
+      "sha256_cert_fingerprints": [
+        "75:B5:42:14:66:04:1F:5E:81:14:68:5B:E1:CD:24:7A:17:62:48:05:24:F6:4E:B4:11:D6:C6:B4:0A:B7:DA:2F"
+      ]
+    }
+  }
+]

@@ -112,12 +112,22 @@ export const PAYMENT_METHODS = [
 const STORE_KEY = 'dem.commandes'
 const KEEP_MS = 7 * 24 * 60 * 60 * 1000
 
-export function rememberOrder({ id, merchantId, merchantName }) {
+// kind 'group' : panier à plusieurs boutiques (suivi /market/suivi/:id)
+export function rememberOrder({ id, merchantId, merchantName, kind }) {
   try {
     const list = recentOrders().filter(o => o.id !== id)
-    list.unshift({ id, merchantId, merchantName, at: Date.now() })
+    list.unshift({ id, merchantId, merchantName, ...(kind ? { kind } : {}), at: Date.now() })
     localStorage.setItem(STORE_KEY, JSON.stringify(list.slice(0, 10)))
   } catch { /* stockage indisponible (navigation privée) : rien de grave */ }
+}
+
+// Commande finie (livrée, annulée) : plus de pastille « en cours »
+export function markOrderDone(id) {
+  try {
+    const list = recentOrders()
+    if (!list.some(o => o.id === id && !o.done)) return
+    localStorage.setItem(STORE_KEY, JSON.stringify(list.map(o => (o.id === id ? { ...o, done: true } : o))))
+  } catch { /* stockage indisponible */ }
 }
 
 export function recentOrders() {

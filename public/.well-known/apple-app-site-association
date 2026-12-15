@@ -1,0 +1,11 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "89L4HXWSU5.sn.dem.demapp",
+        "paths": ["/market", "/market/*"]
+      }
+    ]
+  }
+}
