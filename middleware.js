@@ -9,7 +9,7 @@
 export const config = { matcher: ['/commander/:path*', '/suivi/:path*'] }
 
 const PREVIEW_BOTS = /facebookexternalhit|facebot|whatsapp|twitterbot|telegrambot|slackbot|linkedinbot|discordbot|skypeuripreview|snapchat|viber|pinterest|redditbot|embedly|applebot/i
-const API_URL = process.env.VITE_API_URL2 || process.env.VITE_API_URL || 'https://api.dem.sn'
+const API_URL = process.env.VITE_API_URL || 'https://api.dem.sn'
 const ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))

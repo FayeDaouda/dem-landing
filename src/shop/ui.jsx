@@ -1,7 +1,7 @@
 // Briques partagées par la boutique publique et la page de suivi.
 import { useEffect } from 'react'
 
-export const API_URL = import.meta.env.VITE_API_URL2 || import.meta.env.VITE_API_URL || 'https://api.dem.sn'
+export const API_URL = import.meta.env.VITE_API_URL || 'https://api.dem.sn'
 export const SUPPORT_WHATSAPP = '221710131926' // chatbot WhatsApp (07/10)
 
 // Icônes ligne dessinées à la main (aucune dépendance externe).

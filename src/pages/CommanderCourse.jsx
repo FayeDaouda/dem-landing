@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 
 const IS_DEV = import.meta.env.DEV;
-let API_URL = import.meta.env.VITE_API_URL2 || import.meta.env.VITE_API_URL || (IS_DEV ? 'http://localhost:3000' : 'https://api.dem.sn');
+let API_URL = import.meta.env.VITE_API_URL || (IS_DEV ? 'http://localhost:3000' : 'https://api.dem.sn');
 const ENV_GOOGLE_MAPS_KEY = (
   import.meta.env.VITE_GOOGLE_MAPS_API_KEY ||
   import.meta.env.VITE_MAPS_API_KEY ||
