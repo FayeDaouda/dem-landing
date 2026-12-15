@@ -1,0 +1,54 @@
+/* DEM Market — commande envoyée (maquette 2cpVYwhZtxB4RVRptN4wnw, planche 7) */
+@keyframes sx-ring { 0% { transform: scale(.7); opacity: .7; } 100% { transform: scale(1.9); opacity: 0; } }
+@keyframes sx-pop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes sx-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes sx-shim { from { background-position: 0 -120px; } to { background-position: 0 120px; } }
+@keyframes sx-dot { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); } }
+
+.sx { min-height: 100dvh; background: #F5FAFC; color: #03045E; font-family: Montserrat, system-ui, sans-serif; display: flex; flex-direction: column; }
+.sx *, .sx *::before, .sx *::after { box-sizing: border-box; }
+.sx a { text-decoration: none; }
+.sx button { font-family: inherit; cursor: pointer; }
+.sx-hero { position: relative; overflow: hidden; padding: 46px 20px 66px; background: radial-gradient(130% 110% at 85% 0%, #48CAE4 0%, #00B4D8 30%, #0077B6 70%, #023E8A 100%); color: #FFFFFF; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.sx-streets { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .14; }
+.sx-streets path { stroke: #FFFFFF; stroke-width: 10; fill: none; }
+.sx-mark { position: relative; width: 104px; height: 104px; display: flex; align-items: center; justify-content: center; }
+.sx-mark .ring { position: absolute; inset: 0; border-radius: 999px; border: 2px solid rgba(255,255,255,.6); animation: sx-ring 2.4s ease-out infinite; }
+.sx-mark .ring.b { animation-delay: 1.2s; }
+.sx-check { position: relative; width: 84px; height: 84px; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 16px 30px -12px rgba(3,4,94,.6); animation: sx-pop .7s cubic-bezier(.2,.8,.2,1) both; }
+.sx-hero h1 { position: relative; margin: 4px 0 0; font-size: 26px; line-height: 1.15; font-weight: 900; font-style: italic; letter-spacing: -.5px; animation: sx-rise .55s both; }
+.sx-hero p { position: relative; margin: 0; max-width: 300px; font-size: 13.5px; line-height: 1.5; font-weight: 600; color: #E0F7FC; animation: sx-rise .55s .08s both; }
+.sx-body { position: relative; flex: 1; width: 100%; max-width: 560px; margin: -40px auto 0; padding: 0 16px max(24px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
+.sx-card { background: #FFFFFF; border-radius: 22px; border: 1px solid #E3EAF2; animation: sx-rise .55s cubic-bezier(.2,.8,.2,1) both; }
+.sx-shop { padding: 14px 16px; display: flex; align-items: center; gap: 12px; border: 0; box-shadow: 0 16px 34px -20px rgba(3,4,94,.45); animation-delay: .12s; }
+.sx-ring { flex: none; width: 44px; height: 44px; border-radius: 999px; padding: 2px; background: linear-gradient(135deg, #00B4D8, #0077B6); }
+.sx-ring > span { width: 100%; height: 100%; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; font-style: italic; color: #0077B6; }
+.sx-shop-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sx-shop-txt strong { font-size: 14.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sx-shop-txt span { font-size: 11.5px; font-weight: 600; color: #5A6480; }
+.sx-amount { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.sx-amount b { font-size: 16px; font-weight: 900; }
+.sx-amount span { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: #5A6480; }
+.sx-steps { list-style: none; margin: 0; padding: 16px; display: flex; flex-direction: column; animation-delay: .18s; }
+.sx-steps li { position: relative; display: flex; gap: 12px; padding-bottom: 18px; opacity: .55; }
+.sx-steps li:last-child { padding-bottom: 0; }
+.sx-steps li.done, .sx-steps li.now { opacity: 1; }
+.sx-steps li:not(:last-child)::after { content: ''; position: absolute; left: 13px; top: 30px; bottom: 2px; width: 3px; border-radius: 3px; background: #E3EAF2; }
+.sx-steps li.done::after { background: linear-gradient(#0077B6, #00B4D8); }
+.sx-steps li.now::after { background: linear-gradient(180deg, #00B4D8 0%, #CAF0F8 40%, #00B4D8 80%); background-size: 100% 120px; animation: sx-shim 1.6s linear infinite; }
+.sx-steps .dot { flex: none; width: 28px; height: 28px; border-radius: 999px; border: 2px solid #CAD6E2; background: #FFFFFF; display: flex; align-items: center; justify-content: center; }
+.sx-steps li.done .dot { border: 0; background: linear-gradient(135deg, #00B4D8, #0077B6); }
+.sx-steps li.now .dot { border: 3px solid #00B4D8; }
+.sx-steps li.now .dot i { width: 10px; height: 10px; border-radius: 999px; background: #00B4D8; animation: sx-dot 1.4s ease-in-out infinite; }
+.sx-steps .t { padding-top: 4px; display: flex; flex-direction: column; gap: 2px; }
+.sx-steps .t strong { font-size: 14px; font-weight: 800; }
+.sx-steps li:not(.done):not(.now) .t strong { font-weight: 700; font-size: 13.5px; }
+.sx-steps .t small { font-size: 11.5px; font-weight: 600; color: #5A6480; }
+.sx-steps li.now .t small { color: #0077B6; font-weight: 700; }
+.sx-acts { display: flex; flex-direction: column; gap: 10px; animation: sx-rise .55s .24s both; }
+.sx-go { height: 56px; border-radius: 18px; background: linear-gradient(135deg, #00B4D8, #0096C7 45%, #0077B6); box-shadow: 0 14px 26px -12px rgba(0,119,182,.8), inset 0 1px 0 rgba(255,255,255,.35); display: flex; align-items: center; justify-content: center; color: #FFFFFF !important; font-size: 15.5px; font-weight: 800; }
+.sx-acts .two { display: flex; gap: 10px; }
+.sx-acts .two > * { flex: 1; height: 48px; border-radius: 16px; border: 1px solid #E3EAF2; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 13.5px; font-weight: 800; color: #03045E !important; }
+@media (prefers-reduced-motion: reduce) {
+  .sx-mark .ring, .sx-check, .sx-hero h1, .sx-hero p, .sx-card, .sx-acts, .sx-steps li.now::after, .sx-steps li.now .dot i { animation: none; }
+}

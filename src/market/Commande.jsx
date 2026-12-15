@@ -15,6 +15,8 @@ import { AccountAddresses, AccountPill, AfterOrderSheet, AppBanner } from './app
 import { PayLogo } from './payLogos.jsx'
 import { isPhone } from './mobileHome.jsx'
 import { LandmarkField, uploadLandmarkVoice, useVoiceNote } from './landmarkVoice.jsx'
+import { CancelSheet, CancelledView } from './cancel.jsx'
+import './sent.css'
 import './panier.css'
 import { inApp } from './appBridge.js'
 
@@ -192,7 +194,10 @@ function SingleCommande() {
       id: data.id ?? null,
       shopName,
       total: data.totalAmount ?? (data.productAmount ?? itemsTotal) + (data.delivery?.total ?? deliveryTotal ?? 0),
-      pay: LABEL[choice.key],
+      pay: `${LABEL[choice.key]}${choice.timing === 'NOW' ? '' : ' · à l’arrivée'}`,
+      payKey: choice.key,
+      count: cart.count,
+      at: Date.now(),
     })
     window.scrollTo({ top: 0 })
   }
@@ -460,6 +465,8 @@ export function AddressSheet({ initial, coords, onClose, onPick }) {
 // ── 2. Envoyée ───────────────────────────────────────────────────────────────
 function Sent({ result }) {
   const [copied, setCopied] = useState(false)
+  const [asking, setAsking] = useState(false)
+  const [cancelled, setCancelled] = useState(null)
   const link = result.id ? `${window.location.origin}/suivi/${result.id}` : null
   async function share() {
     if (!link) return
@@ -468,30 +475,53 @@ function Sent({ result }) {
       else { await navigator.clipboard.writeText(link); setCopied(true) }
     } catch { /* partage annulé */ }
   }
-  const ref = result.id ? `N° ${result.id.replace(/-/g, '').slice(0, 5).toUpperCase()} · ` : ''
+  const ref = result.id ? result.id.replace(/-/g, '').slice(0, 5).toUpperCase() : null
+  if (cancelled) return <CancelledView reference={ref} shopName={result.shopName} total={result.total} refunded={cancelled.refunded} />
+  const at = new Date(result.at ?? Date.now()).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
   return (
-    <div className="mk mc-sent">
-      <div className="mc-sent-top">
-        <span className="mc-check"><span><Svg d="M5 12l5 5 9-10" size={44} stroke="#03045E" width={2.6} /></span></span>
-        <h1>C’est envoyé.</h1>
-        <p>{result.shopName} confirme votre commande, puis un livreur DEM part à moto.</p>
-        <span className="mc-ref">{ref}{price(result.total)} · {result.pay}</span>
-      </div>
-      <ol className="mc-track">
-        <li className="done"><span><Svg d="M5 12l5 5 9-10" size={14} stroke="#03045E" width={3} /></span><strong>Envoyée à la boutique</strong></li>
-        <li className="now"><span><i /></span><span className="t"><strong>Confirmation de la boutique</strong><small>En cours</small></span></li>
-        <li><span /><span className="t">Livreur en route</span></li>
-        <li><span /><span className="t">Livrée</span></li>
-      </ol>
-      <div className="mc-sent-actions">
-        <span className="mc-sent-note">{copied ? 'Lien de suivi copié.' : 'Gardez ce lien pour suivre votre commande en direct.'}</span>
-        {result.id && <Link to={`/suivi/${result.id}`} className="mc-confirm"><Moto size={22} stroke="#03045E" width={1.9} />Suivre ma commande</Link>}
-        <div className="two">
-          <button type="button" onClick={share} disabled={!link}>Partager</button>
-          <Link to="/market">Continuer</Link>
+    <div className="sx">
+      <AppBanner />
+      <section className="sx-hero">
+        <svg className="sx-streets" viewBox="0 0 390 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-10 80 L400 120 M-10 220 L400 180 M120 -10 L90 320 M300 -10 L330 320" /></svg>
+        <span className="sx-mark" aria-hidden="true">
+          <i className="ring" /><i className="ring b" />
+          <span className="sx-check"><Svg d="M5 12l5 5L20 7" size={40} stroke="#0077B6" width={2.8} strokeLinecap="round" strokeLinejoin="round" /></span>
+        </span>
+        <h1>Commande envoyée</h1>
+        <p>{result.shopName} la confirme, puis un coursier DEM part la chercher à moto.</p>
+      </section>
+
+      <main className="sx-body">
+        <section className="sx-card sx-shop">
+          <span className="sx-ring"><span>{initialsOf(result.shopName)}</span></span>
+          <span className="sx-shop-txt"><strong>{result.shopName}</strong><span>{[ref && `N° ${ref}`, result.count ? `${result.count} article${result.count > 1 ? 's' : ''}` : null].filter(Boolean).join(' · ')}</span></span>
+          <span className="sx-amount"><b>{price(result.total)}</b><span>{result.payKey && <PayLogo k={result.payKey} size={18} />}{result.pay}</span></span>
+        </section>
+
+        <ol className="sx-card sx-steps" aria-label="Étapes">
+          <li className="done"><span className="dot"><Svg d="M5 12l5 5L20 7" size={14} stroke="#FFFFFF" width={3} strokeLinecap="round" strokeLinejoin="round" /></span><span className="t"><strong>Envoyée à la boutique</strong><small>{at}</small></span></li>
+          <li className="now"><span className="dot"><i /></span><span className="t"><strong>La boutique confirme</strong><small>En cours · suivez-la en direct</small></span></li>
+          <li><span className="dot" /><span className="t"><strong>Préparation</strong></span></li>
+          <li><span className="dot" /><span className="t"><strong>Coursier en route</strong></span></li>
+          <li><span className="dot" /><span className="t"><strong>Livrée</strong></span></li>
+        </ol>
+
+        <div className="sx-acts">
+          {result.id && <Link to={`/suivi/${result.id}`} className="sx-go">Suivre ma commande</Link>}
+          <div className="two">
+            <button type="button" onClick={share} disabled={!link}>{copied ? 'Lien copié' : 'Partager le suivi'}</button>
+            <Link to="/market">Continuer mes achats</Link>
+          </div>
+          {result.id && <button type="button" className="cx-link" onClick={() => setAsking(true)}>Annuler la commande</button>}
         </div>
-      </div>
+      </main>
+      {asking && (
+        <CancelSheet kind="request" id={result.id} summary={[ref && `N° ${ref}`, result.shopName, price(result.total)].filter(Boolean).join(' · ')}
+          onClose={() => setAsking(false)} onCancelled={r => { setAsking(false); setCancelled(r); window.scrollTo({ top: 0 }) }} />
+      )}
       {result.id && <AfterOrderSheet path={`/suivi/${result.id}`} />}
     </div>
   )
 }
+
+const initialsOf = name => String(name || 'DEM').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase()
