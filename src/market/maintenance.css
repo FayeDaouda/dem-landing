@@ -1,0 +1,52 @@
+/* Page de maintenance du DEM Market (Maintenance.jsx) */
+.mkm { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 20px 16px calc(28px + env(safe-area-inset-bottom, 0px)); font-family: Montserrat, system-ui, sans-serif; color: #03045E; background: radial-gradient(120% 60% at 50% -10%, #DDF3FA 0%, #F5FAFC 55%); }
+.mkm *, .mkm *::before, .mkm *::after { box-sizing: border-box; }
+.mkm a { text-decoration: none; }
+.mkm-top { width: 100%; max-width: 560px; display: flex; align-items: center; padding-top: env(safe-area-inset-top, 0px); }
+.mkm-logo { display: flex; align-items: center; gap: 8px; color: #03045E; }
+.mkm-logo b { font-size: 24px; font-weight: 900; font-style: italic; letter-spacing: -.8px; }
+.mkm-logo span { border: 2px solid #00B4D8; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 800; color: #0077B6; }
+
+.mkm-card { width: 100%; max-width: 560px; margin-top: 4vh; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 34px 24px 26px; border-radius: 28px; background: #FFFFFF; border: 1px solid #E3EAF2; box-shadow: 0 30px 60px -36px rgba(3,4,94,.45); animation: mkm-rise .6s cubic-bezier(.2,.8,.2,1) both; }
+.mkm-art { position: relative; width: 112px; height: 112px; margin-bottom: 6px; }
+.mkm-art .ring { position: absolute; inset: 0; border-radius: 999px; border: 2px dashed #90E0EF; animation: mkm-spin 14s linear infinite; }
+.mkm-art .core { position: absolute; inset: 12px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: linear-gradient(160deg, #03045E, #023E8A 58%, #0077B6); box-shadow: 0 18px 30px -16px rgba(3,4,94,.8); }
+.mkm-art .core svg { animation: mkm-ride 2.4s ease-in-out infinite; }
+.mkm-pill { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 14px; border-radius: 999px; background: #EEF7FB; color: #0077B6; font-size: 12px; font-weight: 800; letter-spacing: .2px; }
+.mkm-pill i { position: relative; width: 8px; height: 8px; border-radius: 999px; background: #00B4D8; }
+.mkm-pill i::after { content: ''; position: absolute; inset: 0; border-radius: 999px; background: #00B4D8; animation: mkm-ping 1.8s ease-out infinite; }
+.mkm-card h1 { margin: 4px 0 0; font-size: 30px; line-height: 1.15; font-weight: 900; font-style: italic; letter-spacing: -.6px; text-wrap: balance; }
+.mkm-msg { margin: 0; max-width: 420px; font-size: 15px; line-height: 1.6; font-weight: 500; color: #5A6480; text-wrap: pretty; }
+
+.mkm-back { width: 100%; max-width: 380px; margin-top: 6px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: #F5FAFC; border: 1px solid #E3EAF2; text-align: left; }
+.mkm-back .ic { flex: none; width: 40px; height: 40px; border-radius: 12px; background: #EEF7FB; display: flex; align-items: center; justify-content: center; }
+.mkm-back .tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.mkm-back small { font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #8A94AD; }
+.mkm-back strong { font-size: 14.5px; font-weight: 800; }
+.mkm-back span { font-size: 12.5px; font-weight: 700; color: #0077B6; }
+
+.mkm-acts { width: 100%; max-width: 380px; margin-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+.mkm-btn { height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; color: #FFFFFF !important; background: linear-gradient(135deg, #00B4D8, #0077B6); box-shadow: 0 14px 26px -14px rgba(0,119,182,.8); transition: transform .15s; }
+.mkm-btn:active { transform: scale(.98); }
+.mkm-btn.ghost { color: #0077B6 !important; background: #FFFFFF; border: 1px solid #CAF0F8; box-shadow: none; }
+
+.mkm-facts { width: 100%; max-width: 560px; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; animation: mkm-rise .6s .12s cubic-bezier(.2,.8,.2,1) both; }
+.mkm-facts li { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 18px; background: #FFFFFF; border: 1px solid #E3EAF2; }
+.mkm-facts li > svg { flex: none; margin-top: 2px; }
+.mkm-facts span { display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 1.45; font-weight: 500; color: #5A6480; }
+.mkm-facts strong { font-size: 13px; font-weight: 800; color: #03045E; }
+.mkm-foot { margin-top: auto; font-size: 12px; font-weight: 700; color: #8A94AD; }
+
+@keyframes mkm-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes mkm-spin { to { transform: rotate(360deg); } }
+@keyframes mkm-ride { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
+@keyframes mkm-ping { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(2.6); opacity: 0; } }
+@media (max-width: 520px) {
+  .mkm-card { margin-top: 2vh; padding: 28px 18px 22px; border-radius: 24px; }
+  .mkm-card h1 { font-size: 25px; }
+  .mkm-msg { font-size: 14px; }
+  .mkm-facts { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mkm-card, .mkm-facts, .mkm-art .ring, .mkm-art .core svg, .mkm-pill i::after { animation: none; }
+}
