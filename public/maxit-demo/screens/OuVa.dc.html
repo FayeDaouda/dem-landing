@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Où va le colis</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Montserrat',system-ui,sans-serif;color:#03045E;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.scroll{overflow-y:auto;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}.scroll>*{flex-shrink:0}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.rise{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}.pop{animation:pop .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes blink{50%{opacity:0}}.caret{animation:blink 1s step-end infinite}
+.press{transition:transform .16s ease}.press:active{transform:scale(.97)}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F5FAFC;display:flex;flex-direction:column;overflow:hidden;position:relative">
+  <span aria-hidden="true" style="position:absolute;top:12px;right:12px;width:87px;height:32px;box-sizing:border-box;border-radius:99px;border:1px solid #E3EAF2;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:space-around;color:#8A94AD;font-size:14px;font-weight:800;z-index:5"><span>•••</span><span style="width:1px;height:16px;background:#E3EAF2"></span><span>×</span></span>
+  <header class="rise" style="display:flex;align-items:center;gap:12px;padding:56px 20px 0;flex-shrink:0">
+    <a href="Accueil.dc.html" aria-label="Retour" style="width:44px;height:44px;border-radius:14px;border:1px solid #E3EAF2;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#03045E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <span style="flex:1;min-width:0"><span style="display:block;font-size:24px;font-weight:800;font-style:italic;letter-spacing:-.02em">Où va le colis ?</span><span style="display:block;font-size:12px;font-weight:600;color:#5A6480;margin-top:1px">Départ : Médina, rue 22 (votre position)</span></span>
+  </header>
+  <div style="padding:14px 20px 0;flex-shrink:0">
+    <div class="rise" style="height:56px;box-sizing:border-box;border-radius:16px;border:1.5px solid #00B4D8;background:#FFFFFF;display:flex;align-items:center;gap:10px;padding:0 8px 0 14px;box-shadow:0 0 0 4px rgba(0,180,216,.10)">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0077B6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3"/></svg>
+      <input type="search" enterkeyhint="search" placeholder="Quartier, rue, lieu connu…" autocomplete="off" autocorrect="off" aria-label="Où va le colis ?" onInput="{{onQuery}}" style="flex:1;min-width:0;border:0;outline:0;background:transparent;font-family:inherit;font-size:16px;font-weight:700;color:#03045E;padding:0;-webkit-appearance:none">
+      <span style="width:40px;height:40px;border-radius:12px;background:#EEF7FB;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0077B6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM19 11a7 7 0 0 1-14 0M12 18v3"/></svg></span>
+    </div>
+  </div>
+  <div class="scroll" style="flex:1;padding:14px 20px 28px;display:flex;flex-direction:column;gap:16px">
+    <div class="rise" style="animation-delay:.05s;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,#03045E 0%,#023E8A 58%,#0077B6 100%);color:#FFFFFF;padding:16px;position:relative">
+      <span aria-hidden="true" style="position:absolute;right:-36px;top:14px;width:120px;height:26px;border-radius:99px;border:2px solid rgba(144,224,239,.25)"></span>
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        <span style="width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.7 7.1L4 20l1-4.6A8 8 0 1 1 21 12zM12 8.5v4M12 15.5h.01"/></svg></span>
+        <span style="flex:1"><span style="display:block;font-size:16px;font-weight:800">Il envoie sa position</span><span style="display:block;font-size:13px;font-weight:600;line-height:1.45;color:#CAF0F8;margin-top:3px">Vous ne connaissez pas l’adresse ? On lui envoie un SMS, il partage sa position en un geste.</span></span>
+      </div>
+      <sc-if value="{{notSent}}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;gap:8px;margin-top:14px">
+          <span class="num" style="flex:1;height:46px;box-sizing:border-box;border-radius:13px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;padding:0 12px;font-size:14px;font-weight:700">+221 77 412 09 88</span>
+          <button type="button" class="press" onClick="{{sendSms}}" style="height:46px;border:0;border-radius:13px;background:#FFFFFF;color:#03045E;padding:0 14px;font-size:13px;font-weight:800;cursor:pointer">Envoyer le SMS</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{sent}}" hint-placeholder-val="{{ false }}">
+        <div class="pop" style="display:flex;align-items:center;gap:10px;margin-top:14px;background:rgba(255,255,255,.12);border-radius:14px;padding:10px 12px">
+          <span style="width:26px;height:26px;border-radius:99px;background:#00B4D8;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#03045E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>
+          <span style="flex:1;font-size:13px;font-weight:700">SMS envoyé · on vous prévient dès qu’il a partagé sa position</span>
+        </div>
+      </sc-if>
+    </div>
+    <div class="rise" style="animation-delay:.1s"><div style="display:flex;align-items:baseline;justify-content:space-between;margin:0 4px 8px"><h2 style="margin:0;font-size:11px;font-weight:700;letter-spacing:.1em;color:#5A6480">{{listTitle}}</h2><span style="font-size:11px;font-weight:700;color:#8A94AD">{{listTag}}</span></div>
+      <div style="background:#FFFFFF;border:1px solid #E3EAF2;border-radius:20px;overflow:hidden">
+        <sc-for list="{{results}}" as="r" hint-placeholder-count="4">
+          <a href="PointExact.dc.html" onClick="{{r.pick}}" style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:{{r.border}};text-decoration:none;color:#03045E">
+            <span style="width:40px;height:40px;border-radius:12px;background:#EEF7FB;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0077B6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icon}}"/></svg></span>
+            <span style="flex:1;min-width:0"><span style="display:block;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.name}}</span><span style="display:block;font-size:12px;font-weight:600;color:#5A6480;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.sub}}</span></span>
+            <span class="num" style="font-size:12px;font-weight:700;color:#5A6480">{{r.km}}</span>
+          </a>
+        </sc-for>
+        <sc-if value="{{message}}" hint-placeholder-val="{{ false }}"><div style="padding:16px 14px;font-size:13px;font-weight:600;color:#5A6480;text-align:center">{{message}}</div></sc-if>
+      </div>
+    </div>
+    <a href="PointExact.dc.html" class="press rise" style="animation-delay:.14s;display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:#FFFFFF;border:1.5px dashed #90E0EF;text-decoration:none;color:#03045E">
+      <span style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#00B4D8 0%,#0096C7 45%,#0077B6 100%);display:flex;align-items:center;justify-content:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg></span>
+      <span style="flex:1"><span style="display:block;font-size:14px;font-weight:800">Choisir sur la carte</span><span style="display:block;font-size:12px;font-weight:600;color:#5A6480">Placez le point vous-même</span></span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C3CEDC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// Démo : vraie recherche d'adresse DEM (région de Dakar), voir ../demo.js
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sent: false, q: '', items: null, loading: false, error: '' };
+    DEMO.popular().then((items) => { if (!this.state.q) this.setState({ items }); }).catch(() => this.setState({ items: [], error: 'Recherche indisponible pour le moment.' }));
+  }
+  onQuery(e) {
+    const q = e.target.value;
+    this.setState({ q });
+    clearTimeout(this._t);
+    if (q.trim().length < 2) { DEMO.popular().then((items) => { if (this.state.q === q) this.setState({ items, loading: false, error: '' }); }).catch(() => {}); return; }
+    this.setState({ loading: true });
+    this._t = setTimeout(() => {
+      DEMO.search(q).then((items) => { if (this.state.q === q) this.setState({ items, loading: false, error: '' }); })
+        .catch(() => { if (this.state.q === q) this.setState({ items: [], loading: false, error: 'Recherche indisponible pour le moment.' }); });
+    }, 350);
+  }
+  renderVals() {
+    const s = this.state;
+    const items = s.items || [];
+    const searching = s.q.trim().length >= 2;
+    let message = '';
+    if (s.error) message = s.error;
+    else if (!s.items) message = 'Chargement des lieux…';
+    else if (searching && !s.loading && !items.length) message = 'Aucun lieu trouvé dans la région de Dakar. Essayez un quartier ou un repère.';
+    return {
+      notSent: !s.sent, sent: s.sent, sendSms: () => this.setState({ sent: true }),
+      onQuery: (e) => this.onQuery(e),
+      listTitle: searching ? 'RÉSULTATS' : 'LIEUX POPULAIRES',
+      listTag: s.loading ? 'Recherche…' : 'Région de Dakar',
+      message,
+      results: items.slice(0, 8).map((r, i) => ({
+        name: r.name, sub: r.sub, km: r.km, icon: r.icon,
+        border: i ? '1px solid #EEF3F8' : '0',
+        pick: () => DEMO.choose(r),
+      })),
+    };
+  }
+}
+</script>
+</body>
+</html>
