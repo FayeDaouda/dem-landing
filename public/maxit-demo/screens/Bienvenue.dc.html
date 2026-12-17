@@ -67,13 +67,13 @@ const P = [
   ['Paiement Orange Money', 'Dans Max it, avant le départ du coursier', 'M3 7h18v12H3zM3 11h18M7 15h3'],
 ];
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { show: true, wo: false, ok: false }; }
+  constructor(props) { super(props); this.state = { show: true, wo: !!(window.DEMO_LANG && window.DEMO_LANG.get() === 'wo'), ok: false }; }
   renderVals() {
     const s = this.state;
     return {
       runs: s.show ? [{ id: 1 }] : [],
             segX: s.wo ? '100%' : '0%', frFg: s.wo ? '#5A6480' : '#03045E', woFg: s.wo ? '#03045E' : '#5A6480',
-      fr: () => this.setState({ wo: false }), wo: () => this.setState({ wo: true }),
+      fr: () => { this.setState({ wo: false }); if (window.DEMO_LANG) window.DEMO_LANG.set('fr'); }, wo: () => { this.setState({ wo: true }); if (window.DEMO_LANG) window.DEMO_LANG.set('wo'); },
       promises: P.map(([title, text, icon], i) => ({ title, text, icon, border: i ? '1px solid #EEF3F8' : '0' })),
       waiting: !s.ok, allowed: s.ok, allow: () => this.setState({ ok: true }),
     };
