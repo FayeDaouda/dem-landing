@@ -13,6 +13,28 @@
   const badge = document.getElementById('demo-badge');
   let current = null; // { name, comp, root }
 
+  // ── Langue (français / wolof) ───────────────────────────────────────────
+  // Les écrans restent écrits en français ; en wolof, chaque texte et chaque
+  // attribut lisible est traduit au rendu (dictionnaire i18n-wo.js).
+  const LANG_KEY = 'dem_maxit_demo_lang';
+  const TR_ATTRS = new Set(['placeholder', 'aria-label', 'title', 'alt']);
+  const getLang = () => { try { return localStorage.getItem(LANG_KEY) === 'wo' ? 'wo' : 'fr'; } catch (_) { return 'fr'; } };
+  const T = (s) => (getLang() === 'wo' && window.DEMO_WO ? window.DEMO_WO.toWolof(s) : s);
+  function applyLang() {
+    const wo = getLang() === 'wo';
+    document.documentElement.lang = wo ? 'wo' : 'fr';
+    document.title = T('DEM dans Max it — démo');
+    const text = document.getElementById('demo-badge-text');
+    if (text) text.textContent = T('Démo · aucune vraie course');
+    document.querySelectorAll('[data-demo-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-demo-lang') === (wo ? 'wo' : 'fr'))));
+    if (current && current.comp.__render) current.comp.__render();
+  }
+  window.DEMO_LANG = {
+    get: getLang,
+    set(lang) { try { localStorage.setItem(LANG_KEY, lang === 'wo' ? 'wo' : 'fr'); } catch (_) { /* navigation privée */ } applyLang(); },
+  };
+  document.querySelectorAll('[data-demo-lang]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); window.DEMO_LANG.set(b.getAttribute('data-demo-lang')); }));
+
   class DCLogic {
     constructor(props) { this.props = props || {}; this.state = {}; }
     setState(patch) {
@@ -62,7 +84,7 @@
   // Construit l'arbre rendu (détaché) à partir du modèle
   function build(node, scope, out) {
     for (const child of node.childNodes) {
-      if (child.nodeType === 3) { out.appendChild(document.createTextNode(fill(child.nodeValue, scope))); continue; }
+      if (child.nodeType === 3) { out.appendChild(document.createTextNode(T(fill(child.nodeValue, scope)))); continue; }
       if (child.nodeType !== 1) continue;
       const tag = child.localName;
       if (tag === 'sc-for') {
@@ -84,7 +106,7 @@
           if (typeof fn === 'function') (el.__h = el.__h || {})[a.name.slice(2)] = fn;
           continue;
         }
-        el.setAttribute(a.name, fill(a.value, scope));
+        el.setAttribute(a.name, TR_ATTRS.has(a.name) ? T(fill(a.value, scope)) : fill(a.value, scope));
       }
       build(child, scope, el);
       out.appendChild(el);
@@ -173,5 +195,6 @@
   window.addEventListener('resize', fit);
   window.addEventListener('hashchange', () => show(screenFromHash()));
   fit();
+  applyLang();
   show(screenFromHash());
 })();
