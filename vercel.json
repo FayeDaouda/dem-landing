@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/maxit-demo",
+      "destination": "/maxit-demo/index.html"
+    },
+    {
+      "source": "/maxit-demo/",
+      "destination": "/maxit-demo/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
@@ -25,6 +33,24 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/maxit-demo/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/maxit-demo",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     }

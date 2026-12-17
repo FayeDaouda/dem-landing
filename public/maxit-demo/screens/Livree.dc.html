@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Colis livré</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Montserrat',system-ui,sans-serif;color:#03045E;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.scroll{overflow-y:auto;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}.scroll>*{flex-shrink:0}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.rise{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}.pop{animation:pop .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes burst{0%{transform:scale(.6);opacity:.55}100%{transform:scale(2.2);opacity:0}}
+.burst{position:absolute;inset:0;border-radius:99px;background:#15803D;animation:burst 1.2s cubic-bezier(.2,.8,.2,1) .2s both}
+@keyframes fall{0%{transform:translateY(-40px) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(190px) rotate(320deg);opacity:0}}
+.conf{position:absolute;top:0;width:7px;height:12px;border-radius:2px;animation:fall 1.8s cubic-bezier(.3,.6,.4,1) both}
+.press{transition:transform .16s ease}.press:active{transform:scale(.97)}
+.tile{transition:background-color .25s ease,border-color .25s ease,transform .16s ease}.tile:active{transform:scale(.97)}
+.star{transition:transform .2s cubic-bezier(.2,.8,.2,1)}.star:active{transform:scale(1.2)}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F5FAFC;display:flex;flex-direction:column;overflow:hidden;position:relative">
+  <span aria-hidden="true" style="position:absolute;top:12px;right:12px;width:87px;height:32px;box-sizing:border-box;border-radius:99px;border:1px solid #E3EAF2;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:space-around;color:#8A94AD;font-size:14px;font-weight:800;z-index:5"><span>•••</span><span style="width:1px;height:16px;background:#E3EAF2"></span><span>×</span></span>
+  <div style="position:relative;flex-shrink:0;padding:58px 20px 6px;display:flex;flex-direction:column;align-items:center;text-align:center;background:linear-gradient(180deg,#CAF0F8 0%,#F5FAFC 100%)">
+    <div aria-hidden="true" style="position:absolute;inset:0;overflow:hidden;pointer-events:none">
+      <sc-for list="{{confetti}}" as="c" hint-placeholder-count="14"><span class="conf" style="left:{{c.x}};background:{{c.bg}};animation-delay:{{c.d}}"></span></sc-for>
+    </div>
+    <span class="pop" style="position:relative;width:72px;height:72px;border-radius:99px;background:#15803D;display:flex;align-items:center;justify-content:center"><span class="burst"></span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:relative"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>
+    <span class="rise" style="display:block;margin-top:12px;font-size:26px;font-weight:800;font-style:italic;letter-spacing:-.02em;animation-delay:.12s">Colis livré</span>
+    <span class="rise num" style="display:block;font-size:13px;font-weight:600;color:#5A6480;animation-delay:.16s">Mermoz, rue MZ-14 · remis à 18:41 avec le code</span>
+  </div>
+  <div class="scroll" style="flex:1;padding:12px 20px 12px;display:flex;flex-direction:column;gap:14px">
+    <div class="rise" style="animation-delay:.2s"><div style="display:flex;align-items:baseline;justify-content:space-between;margin:0 4px 8px"><h2 style="margin:0;font-size:11px;font-weight:700;letter-spacing:.1em;color:#5A6480">PHOTO DE REMISE</h2><span style="font-size:11px;font-weight:700;color:#0077B6">Agrandir</span></div>
+      <div style="background:#FFFFFF;border:1px solid #E3EAF2;border-radius:20px;padding:10px;display:flex;gap:12px;align-items:center">
+        <svg width="88" height="88" viewBox="0 0 88 88" role="img" aria-label="Photo du colis remis devant la porte" style="border-radius:14px;flex-shrink:0;display:block">
+          <rect width="88" height="88" fill="#DCE9F2"/><rect x="0" y="62" width="88" height="26" fill="#C9D8E4"/><rect x="18" y="10" width="40" height="60" rx="3" fill="#0077B6"/><circle cx="51" cy="42" r="2.4" fill="#CAF0F8"/>
+          <rect x="34" y="50" width="34" height="26" rx="3" fill="#E9C99A"/><path d="M34 58h34M51 50v26" stroke="#C9A06A" stroke-width="2"/>
+        </svg>
+        <span style="flex:1;min-width:0"><span style="display:block;font-size:14px;font-weight:800">Colis devant la porte bleue</span><span class="num" style="display:block;font-size:12px;font-weight:600;color:#5A6480;margin-top:2px">Prise par le coursier à 18:41</span><span style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:11px;font-weight:700;color:#15803D;background:#ECFDF3;border-radius:99px;padding:4px 8px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Code 4827 validé</span></span>
+      </div>
+    </div>
+    <div class="rise" style="animation-delay:.24s"><div style="display:flex;align-items:baseline;justify-content:space-between;margin:0 4px 8px"><h2 style="margin:0;font-size:11px;font-weight:700;letter-spacing:.1em;color:#5A6480">NOTEZ LE COURSIER</h2></div>
+      <div style="background:#FFFFFF;border:1px solid #E3EAF2;border-radius:20px;padding:14px">
+        <div style="display:flex;justify-content:center;gap:10px">
+          <sc-for list="{{stars}}" as="s" hint-placeholder-count="5">
+            <button type="button" class="star" onClick="{{s.tap}}" aria-label="{{s.aria}}" style="width:44px;height:44px;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="34" height="34" viewBox="0 0 24 24" fill="{{s.fill}}" stroke="{{s.stroke}}" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg></button>
+          </sc-for>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px">
+          <sc-for list="{{tags}}" as="t" hint-placeholder-count="4">
+            <button type="button" class="tile" onClick="{{t.tap}}" style="height:34px;padding:0 12px;border-radius:99px;border:1.5px solid {{t.border}};background:{{t.bg}};font-size:12px;font-weight:800;color:{{t.fg}};cursor:pointer">{{t.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+    <div class="rise" style="animation-delay:.28s"><div style="display:flex;align-items:baseline;justify-content:space-between;margin:0 4px 8px"><h2 style="margin:0;font-size:11px;font-weight:700;letter-spacing:.1em;color:#5A6480">POURBOIRE</h2><span style="font-size:11px;font-weight:700;color:#8A94AD">100 % pour le coursier</span></div>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+        <sc-for list="{{tips}}" as="p" hint-placeholder-count="4">
+          <button type="button" class="tile num" onClick="{{p.tap}}" style="height:48px;border-radius:14px;border:1.5px solid {{p.border}};background:{{p.bg}};font-size:14px;font-weight:800;cursor:pointer">{{p.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+  <div style="flex-shrink:0;padding:12px 20px 30px;background:#FFFFFF;border-top:1px solid #EEF3F8;display:flex;flex-direction:column;gap:6px">
+    <sc-if value="{{hasTip}}" hint-placeholder-val="{{ true }}">
+      <button type="button" class="press" style="width:100%;height:54px;border:0;border-radius:16px;background:#FF7900;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:800;box-shadow:0 12px 22px -12px rgba(255,121,0,.7);cursor:pointer"><span aria-hidden="true" style="width:26px;height:26px;border-radius:8px;background:#FFFFFF;color:#FF7900;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900">OM</span>{{tipCta}}</button>
+    </sc-if>
+    <a href="Accueil.dc.html" class="press" style="height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:800;color:#0077B6;text-decoration:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0077B6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Recommander la même course</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const COLORS = ['#00B4D8', '#03045E', '#90E0EF', '#0077B6', '#48CAE4', '#15803D'];
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { rate: 5, tags: { 'Rapide': true }, tip: 500 }; }
+  renderVals() {
+    const s = this.state;
+    const TAGS = ['Rapide', 'Poli', 'Colis intact', 'Bien guidé'];
+    return {
+      confetti: Array.from({ length: 14 }, (_, i) => ({ x: (6 + i * 6.6).toFixed(1) + '%', bg: COLORS[i % COLORS.length], d: (i % 5 * 0.12).toFixed(2) + 's' })),
+      stars: [1, 2, 3, 4, 5].map((n) => ({ aria: n + ' étoile' + (n > 1 ? 's' : ''), fill: n <= s.rate ? '#00B4D8' : 'none', stroke: n <= s.rate ? '#00B4D8' : '#C3CEDC', tap: () => this.setState({ rate: n }) })),
+      tags: TAGS.map((label) => { const on = !!s.tags[label]; return { label, border: on ? '#00B4D8' : '#E3EAF2', bg: on ? '#F2FBFE' : '#FFFFFF', fg: on ? '#0077B6' : '#5A6480', tap: () => this.setState({ tags: Object.assign({}, s.tags, { [label]: !on }) }) }; }),
+      tips: [[200, '200 F'], [500, '500 F'], [1000, '1 000 F'], [-1, 'Autre']].map(([v, label]) => { const on = s.tip === v; return { label, border: on ? '#00B4D8' : '#E3EAF2', bg: on ? '#F2FBFE' : '#FFFFFF', tap: () => this.setState({ tip: on ? 0 : v }) }; }),
+      hasTip: s.tip !== 0,
+      tipCta: s.tip === -1 ? 'Choisir le montant · Orange Money' : 'Envoyer ' + (s.tip === 1000 ? '1 000' : s.tip) + ' F avec Orange Money',
+    };
+  }
+}
+</script>
+</body>
+</html>

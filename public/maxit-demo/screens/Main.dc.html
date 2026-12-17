@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ouverture DEM dans Max it</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Montserrat',system-ui,sans-serif;color:#03045E;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+@keyframes draw{from{stroke-dashoffset:900}to{stroke-dashoffset:0}}.ln{stroke-dasharray:900;animation:draw 1s cubic-bezier(.45,0,.2,1) both}
+@keyframes zoom{0%{transform:scale(1);opacity:1}100%{transform:scale(3.4);opacity:0}}
+.cam{transform-origin:212px 430px;animation:zoom .75s cubic-bezier(.6,0,.3,1) 1.25s forwards}
+@keyframes dot{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}.dotin{transform-box:fill-box;transform-origin:center;animation:dot .35s cubic-bezier(.2,.8,.2,1) .85s both}
+@keyframes ping{0%{transform:scale(1);opacity:.55}100%{transform:scale(3);opacity:0}}.ping{transform-box:fill-box;transform-origin:center;animation:ping 1s ease-out 1s 2 both}
+@keyframes logo{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}.logo{animation:logo .5s cubic-bezier(.2,.8,.2,1) 1.75s both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}.rise{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.press{transition:transform .16s ease}.press:active{transform:scale(.97)}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F5FAFC;overflow:hidden;position:relative">
+  <span aria-hidden="true" style="position:absolute;top:12px;right:12px;width:87px;height:32px;box-sizing:border-box;border-radius:99px;border:1px solid #E3EAF2;background:#FFFFFF;display:flex;align-items:center;justify-content:space-around;color:#8A94AD;font-size:14px;font-weight:800;z-index:5"><span>•••</span><span style="width:1px;height:16px;background:#E3EAF2"></span><span>×</span></span>
+  <sc-for list="{{runs}}" as="r" hint-placeholder-count="1">
+    <div style="position:absolute;inset:0">
+      <svg viewBox="0 0 390 844" width="390" height="844" aria-hidden="true" style="position:absolute;inset:0">
+        <g class="cam">
+          <path class="ln" d="M60 120C40 220 30 320 70 400S40 560 90 640 230 760 360 780" stroke="#90E0EF" stroke-width="2" fill="none"/>
+          <g stroke="#03045E" stroke-opacity=".35" fill="none" stroke-linecap="round">
+            <path class="ln" d="M40 470C120 440 220 420 400 380" stroke-width="1.6" style="animation-delay:.05s"/>
+            <path class="ln" d="M60 340C140 360 250 330 400 300" stroke-width="1.4" style="animation-delay:.12s"/>
+            <path class="ln" d="M160 100C170 220 150 300 210 400S260 620 250 820" stroke-width="1.6" style="animation-delay:.18s"/>
+            <path class="ln" d="M330 90C320 200 340 300 300 420S330 700 360 820" stroke-width="1.4" style="animation-delay:.24s"/>
+            <path class="ln" d="M20 560C120 540 220 560 400 520" stroke-width="1.2" style="animation-delay:.3s"/>
+            <path class="ln" d="M90 420C120 520 170 600 230 700" stroke-width="1.2" style="animation-delay:.36s"/>
+            <path class="ln" d="M100 250C160 270 230 250 300 220" stroke-width="1" style="animation-delay:.42s"/>
+            <path class="ln" d="M240 470C260 520 300 560 360 590" stroke-width="1" style="animation-delay:.48s"/>
+          </g>
+          <g font-family="Montserrat" font-size="9" font-weight="700" fill="#8A94AD" letter-spacing="1.4" style="animation:rise .5s ease .6s both"><text x="296" y="290">PIKINE</text><text x="74" y="380">YOFF</text><text x="150" y="458">MERMOZ</text><text x="34" y="548">OUAKAM</text><text x="250" y="640">PLATEAU</text></g>
+          <circle class="ping" cx="212" cy="430" r="10" fill="#00B4D8"/>
+          <circle class="dotin" cx="212" cy="430" r="8" fill="#00B4D8" stroke="#FFFFFF" stroke-width="3"/>
+        </g>
+      </svg>
+      <div style="position:absolute;left:0;right:0;top:360px;display:flex;flex-direction:column;align-items:center;gap:14px">
+        <span class="logo" style="display:flex;align-items:center;gap:8px">
+          <span aria-hidden="true" style="display:flex;flex-direction:column;gap:6px;margin-top:4px"><span style="display:block;width:40px;height:5px;border-radius:99px;background:#00B4D8"></span><span style="display:block;width:26px;height:5px;border-radius:99px;background:#48CAE4;margin-left:14px"></span><span style="display:block;width:32px;height:5px;border-radius:99px;background:#90E0EF;margin-left:8px"></span></span>
+          <span style="font-size:80px;line-height:1;font-weight:900;font-style:italic;letter-spacing:-.04em">DEM</span>
+        </span>
+        <span class="rise" style="font-size:15px;font-weight:700;color:#5A6480;text-align:center;line-height:1.4;animation-delay:2s">Livraison express à moto,<br>dans Max it</span>
+      </div>
+    </div>
+  </sc-for>
+  <a href="Bienvenue.dc.html" class="press rise" style="position:absolute;left:24px;right:24px;bottom:40px;height:54px;border-radius:16px;background:linear-gradient(135deg,#00B4D8 0%,#0096C7 45%,#0077B6 100%);color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;box-shadow:0 12px 22px -12px rgba(0,119,182,.7);text-decoration:none;text-shadow:0 1px 2px rgba(3,4,94,.25);animation-delay:2.3s">Commencer</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { runs: [{ id: 1 }] };
+  }
+}
+</script>
+</body>
+</html>

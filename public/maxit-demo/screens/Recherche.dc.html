@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Recherche du coursier</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Montserrat',system-ui,sans-serif;color:#FFFFFF;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.rise{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}.pop{animation:pop .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes spin{to{transform:rotate(360deg)}}.orbit1{animation:spin 6s linear infinite}.orbit2{animation:spin 9s linear infinite reverse}
+@keyframes counter{to{transform:rotate(-360deg)}}.c1{animation:counter 6s linear infinite}.c2{animation:counter 9s linear infinite reverse}
+@keyframes pulse{0%{transform:scale(.85);opacity:.6}100%{transform:scale(1.6);opacity:0}}.pulse{animation:pulse 2s ease-out infinite}
+.press{transition:transform .16s ease}.press:active{transform:scale(.97)}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#03045E;display:flex;flex-direction:column;align-items:center;overflow:hidden;position:relative">
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden"><defs><linearGradient id="beam-grad-R" x1="0.5" y1="1" x2="0.5" y2="0"><stop offset="0%" stop-color="#00D2FF" stop-opacity="0.6"></stop><stop offset="60%" stop-color="#00D2FF" stop-opacity="0.22"></stop><stop offset="100%" stop-color="#00D2FF" stop-opacity="0"></stop></linearGradient><linearGradient id="moto-body-R" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b283e"></stop><stop offset="50%" stop-color="#041724"></stop><stop offset="100%" stop-color="#020d14"></stop></linearGradient><linearGradient id="rider-jacket-R" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0e4361"></stop><stop offset="100%" stop-color="#051f2e"></stop></linearGradient><radialGradient id="helmet-grad-R" cx="50%" cy="40%" r="55%"><stop offset="0%" stop-color="#1e5270"></stop><stop offset="70%" stop-color="#071d2b"></stop><stop offset="100%" stop-color="#020e16"></stop></radialGradient><symbol id="moto-R" viewBox="0 0 120 180" style="overflow:visible"><polygon points="60,35 5,-20 115,-20" fill="url(#beam-grad-R)"></polygon><g><rect x="54" y="16" width="12" height="30" rx="6" fill="#080d12" stroke="#1c2b36" stroke-width="1.5"></rect><line x1="60" y1="20" x2="60" y2="42" stroke="#00D2FF" stroke-width="1.5" opacity="0.6" stroke-dasharray="3 2"></line><path d="M52 28 C52 22, 68 22, 68 28 L66 40 C66 40, 54 40, 54 40 Z" fill="#00D2FF" opacity="0.85"></path><line x1="48" y1="36" x2="55" y2="44" stroke="#486577" stroke-width="3" stroke-linecap="round"></line><line x1="72" y1="36" x2="65" y2="44" stroke="#486577" stroke-width="3" stroke-linecap="round"></line><path d="M28 44 Q60 48 92 44" stroke="#162834" stroke-width="5" stroke-linecap="round" fill="none"></path><path d="M28 44 Q60 48 92 44" stroke="#00D2FF" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.9"></path><rect x="22" y="41" width="10" height="6" rx="2" fill="#02080c" stroke="#00D2FF" stroke-width="1"></rect><rect x="88" y="41" width="10" height="6" rx="2" fill="#02080c" stroke="#00D2FF" stroke-width="1"></rect><rect x="16" y="36" width="7" height="4" rx="1.5" fill="#0086C8" stroke="#00D2FF" stroke-width="0.8"></rect><line x1="23" y1="39" x2="26" y2="43" stroke="#486577" stroke-width="1.5"></line><rect x="97" y="36" width="7" height="4" rx="1.5" fill="#0086C8" stroke="#00D2FF" stroke-width="0.8"></rect><line x1="97" y1="39" x2="94" y2="43" stroke="#486577" stroke-width="1.5"></line><ellipse cx="60" cy="38" rx="10" ry="4" fill="rgba(0, 210, 255, 0.4)"></ellipse><ellipse cx="60" cy="38" rx="8" ry="3.2" fill="#FFFFFF"></ellipse><ellipse cx="60" cy="38" rx="5" ry="1.8" fill="#00D2FF"></ellipse><path d="M48 46 L72 46 L76 90 L68 140 L52 140 L44 90 Z" fill="url(#moto-body-R)" stroke="#00D2FF" stroke-width="1.2" stroke-opacity="0.5"></path><path d="M46 54 L44 80 L48 84 L50 56 Z" fill="#00D2FF" opacity="0.85"></path><path d="M74 54 L76 80 L72 84 L70 56 Z" fill="#00D2FF" opacity="0.85"></path><rect x="38" y="85" width="6" height="12" rx="2" fill="#0e1f2b" stroke="#00D2FF" stroke-width="0.8"></rect><rect x="76" y="85" width="6" height="12" rx="2" fill="#0e1f2b" stroke="#00D2FF" stroke-width="0.8"></rect><path d="M42 74 C34 70, 26 58, 28 46" stroke="url(#rider-jacket-R)" stroke-width="9" stroke-linecap="round" fill="none"></path><path d="M36 66 C32 60, 28 54, 29 48" stroke="#00D2FF" stroke-width="2" fill="none" opacity="0.95"></path><path d="M78 74 C86 70, 94 58, 92 46" stroke="url(#rider-jacket-R)" stroke-width="9" stroke-linecap="round" fill="none"></path><path d="M84 66 C88 60, 92 54, 91 48" stroke="#00D2FF" stroke-width="2" fill="none" opacity="0.95"></path><ellipse cx="28" cy="44" rx="4.5" ry="4.5" fill="#07151e" stroke="#00D2FF" stroke-width="0.8"></ellipse><ellipse cx="92" cy="44" rx="4.5" ry="4.5" fill="#07151e" stroke="#00D2FF" stroke-width="0.8"></ellipse><ellipse cx="60" cy="80" rx="22" ry="16" fill="url(#rider-jacket-R)" stroke="#00D2FF" stroke-width="0.8" stroke-opacity="0.4"></ellipse><ellipse cx="43" cy="78" rx="3.5" ry="6" fill="#00D2FF" opacity="0.85"></ellipse><ellipse cx="77" cy="78" rx="3.5" ry="6" fill="#00D2FF" opacity="0.85"></ellipse><text x="60" y="94" text-anchor="middle" fill="#FFFFFF" font-size="7.5" font-weight="900" font-family="system-ui, -apple-system, sans-serif" letter-spacing="1.5" opacity="0.9" > DEM </text><ellipse cx="60" cy="67" rx="14" ry="16" fill="url(#helmet-grad-R)" stroke="#00D2FF" stroke-width="1.2"></ellipse><path d="M50 56 Q60 51 70 56 Q60 59 50 56" fill="#00D2FF" opacity="0.95"></path><path d="M58 52 L62 52 L62 82 L58 82 Z" fill="#00D2FF" opacity="0.8"></path><path d="M59.5 52 L60.5 52 L60.5 82 L59.5 82 Z" fill="#FFFFFF" opacity="0.95"></path><rect x="40" y="105" width="40" height="34" rx="5" fill="#051926" stroke="#00D2FF" stroke-width="1.5"></rect><rect x="43" y="108" width="34" height="28" rx="3" fill="#020e17" stroke="rgba(0,210,255,0.3)" stroke-width="1"></rect><text x="60" y="123" text-anchor="middle" fill="#00D2FF" font-size="10" font-weight="900" font-family="system-ui, -apple-system, sans-serif" letter-spacing="1" > DEM </text><rect x="49" y="128" width="22" height="3.5" rx="1.5" fill="#000000" stroke="rgba(0,224,140,0.5)" stroke-width="0.6"></rect><rect x="50" y="129" width="16" height="1.5" rx="0.7" fill="#00E08C"></rect><rect x="54" y="142" width="12" height="28" rx="6" fill="#080d12" stroke="#1c2b36" stroke-width="1.5"></rect><line x1="60" y1="145" x2="60" y2="166" stroke="#486577" stroke-width="1.5" stroke-dasharray="3 2"></line><rect x="50" y="138" width="20" height="7" rx="3.5" fill="rgba(255,51,75,0.4)"></rect><rect x="52" y="140" width="16" height="3" rx="1.5" fill="#FF334B"></rect></g></symbol></defs></svg>
+  <span aria-hidden="true" style="position:absolute;top:12px;right:12px;width:87px;height:32px;box-sizing:border-box;border-radius:99px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-around;color:rgba(255,255,255,.7);font-size:14px;font-weight:800;z-index:5"><span>•••</span><span style="width:1px;height:16px;background:rgba(255,255,255,.25)"></span><span>×</span></span>
+  <span aria-hidden="true" style="position:absolute;left:-50px;top:110px;width:150px;height:32px;border-radius:99px;border:2px solid rgba(144,224,239,.18)"></span>
+  <span aria-hidden="true" style="position:absolute;right:-56px;bottom:230px;width:170px;height:32px;border-radius:99px;border:2px solid rgba(144,224,239,.14)"></span>
+  <span class="rise num" style="margin-top:64px;display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:7px 12px"><span style="width:18px;height:18px;border-radius:99px;background:#15803D;display:flex;align-items:center;justify-content:center"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>Paiement reçu · 2 100 F</span>
+
+  <div style="position:relative;width:320px;height:320px;margin-top:34px" aria-hidden="true">
+    <span style="position:absolute;inset:0;border-radius:99px;border:1px solid rgba(144,224,239,.2)"></span>
+    <span style="position:absolute;inset:55px;border-radius:99px;border:1px dashed rgba(144,224,239,.28)"></span>
+    <span class="pulse" style="position:absolute;left:110px;top:110px;width:100px;height:100px;border-radius:99px;background:#00B4D8"></span>
+    <span style="position:absolute;left:120px;top:120px;width:80px;height:80px;border-radius:99px;background:linear-gradient(135deg,#00B4D8 0%,#0096C7 45%,#0077B6 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 8px rgba(0,180,216,.18)"><span style="font-size:22px;font-weight:900;font-style:italic">DEM</span></span>
+    <div class="orbit1" style="position:absolute;inset:0">
+      <span style="position:absolute;left:144px;top:-16px;width:34px;height:34px;display:flex;align-items:center;justify-content:center"><svg width="26" height="39" viewBox="0 0 120 180" style="overflow:visible;transform:rotate(90deg)"><use href="#moto-R" width="120" height="180" style="overflow:visible"></use></svg></span>
+      <span style="position:absolute;left:30px;top:226px;width:30px;height:30px;display:flex;align-items:center;justify-content:center"><svg width="26" height="39" viewBox="0 0 120 180" style="overflow:visible;transform:rotate(-35deg)"><use href="#moto-R" width="120" height="180" style="overflow:visible"></use></svg></span>
+    </div>
+    <div class="orbit2" style="position:absolute;inset:55px">
+      <span style="position:absolute;left:180px;top:120px;width:30px;height:30px;display:flex;align-items:center;justify-content:center"><svg width="26" height="39" viewBox="0 0 120 180" style="overflow:visible;transform:rotate(18deg)"><use href="#moto-R" width="120" height="180" style="overflow:visible"></use></svg></span>
+    </div>
+  </div>
+
+  <sc-if value="{{searching}}" hint-placeholder-val="{{ true }}">
+    <div style="flex:1;width:100%;box-sizing:border-box;padding:24px 24px 34px;display:flex;flex-direction:column;align-items:center;text-align:center">
+      <h1 class="rise" style="margin:0;font-size:26px;font-weight:800;font-style:italic;letter-spacing:-.02em">On cherche votre coursier</h1>
+      <p class="rise" style="margin:8px 0 0;font-size:14px;font-weight:600;line-height:1.5;color:#CAF0F8;animation-delay:.05s">Les coursiers proches de Médina reçoivent votre course. En général moins de 2 min.</p>
+      <div style="margin-top:auto;width:100%;display:flex;flex-direction:column;gap:10px">
+        <button type="button" class="press" onClick="{{found}}" style="height:48px;border:1px dashed rgba(144,224,239,.5);border-radius:14px;background:transparent;color:#90E0EF;font-size:13px;font-weight:800;cursor:pointer">Simuler : coursier trouvé</button>
+        <button type="button" class="press" style="height:54px;border:1.5px solid rgba(255,255,255,.35);border-radius:16px;background:transparent;color:#FFFFFF;font-size:15px;font-weight:800;cursor:pointer">Annuler la course</button>
+        <span style="font-size:11px;font-weight:600;color:#90E0EF">Annulation gratuite tant qu’aucun coursier n’a accepté · remboursement automatique sur votre Orange Money</span>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{isFound}}" hint-placeholder-val="{{ false }}">
+    <div style="flex:1;width:100%;box-sizing:border-box;padding:24px 20px 34px;display:flex;flex-direction:column;align-items:center;text-align:center">
+      <h1 class="pop" style="margin:0;font-size:26px;font-weight:800;font-style:italic;letter-spacing:-.02em">Coursier trouvé</h1>
+      <div class="rise" style="margin-top:16px;width:100%;box-sizing:border-box;background:#FFFFFF;color:#03045E;border-radius:20px;padding:14px;display:flex;align-items:center;gap:12px;text-align:left">
+        <span style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#00B4D8 0%,#0096C7 45%,#0077B6 100%);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 20a2.7 2.7 0 1 0 0-5.4a2.7 2.7 0 1 0 0 5.4zM18.5 20a2.7 2.7 0 1 0 0-5.4a2.7 2.7 0 1 0 0 5.4zM4.2 5.4H7.4a1.2 1.2 0 0 1 1.2 1.2V8.7a1.2 1.2 0 0 1-1.2 1.2H4.2a1.2 1.2 0 0 1-1.2-1.2V6.6a1.2 1.2 0 0 1 1.2-1.2zM5 9.9V12.2M3.3 14.7L5.6 12.2M5.6 12.2H11.8M8.4 17.3H13.2M13.2 17.3L16 10.3M15.6 6.8L18.5 17.3M14 6.8H17"/></svg></span>
+        <span style="flex:1;min-width:0"><span style="display:block;font-size:15px;font-weight:800">Votre coursier arrive</span><span class="num" style="display:block;font-size:12px;font-weight:600;color:#5A6480">Moto DK-2841-A · note 4,9 · à 6 min</span></span>
+      </div>
+      <a href="Suivi.dc.html" class="press rise" style="margin-top:auto;width:100%;height:54px;border-radius:16px;background:linear-gradient(135deg,#00B4D8 0%,#0096C7 45%,#0077B6 100%);color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;box-shadow:0 12px 22px -12px rgba(0,180,216,.7);text-decoration:none;text-shadow:0 1px 2px rgba(3,4,94,.25)">Voir le suivi</a>
+      <button type="button" onClick="{{reset}}" style="margin-top:8px;border:0;background:transparent;height:40px;font-size:12px;font-weight:700;color:#90E0EF;cursor:pointer">Revenir à la recherche</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { found: false }; }
+  renderVals() {
+    return { searching: !this.state.found, isFound: this.state.found, found: () => this.setState({ found: true }), reset: () => this.setState({ found: false }) };
+  }
+}
+</script>
+</body>
+</html>
